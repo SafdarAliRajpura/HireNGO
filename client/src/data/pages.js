@@ -1,3 +1,5 @@
+import { site } from './site.js'
+
 // Tab titles, meta descriptions and copy for each page. A page without a title
 // uses "HireNGO | <tagline>" (see usePageMeta.js).
 export const pages = {
@@ -10,7 +12,35 @@ export const pages = {
       description:
         'Meet the people behind HireNGO, the values we work by and the story of how we started.',
     },
-    heading: { lead: 'About', emphasis: 'Us' },
+    eyebrow: 'About HireNGO',
+    heading: { lead: 'We weave', emphasis: 'purpose', trail: 'into work' },
+    purpose: {
+      label: 'Our mission and vision',
+      mission: 'Our mission',
+      vision: 'Our vision',
+    },
+    values: {
+      eyebrow: 'Our values',
+      heading: { lead: 'What holds us', emphasis: 'together' },
+      subtext: 'Six threads run through everything we build.',
+      hint: 'Hover, focus or tap a swatch to turn it over.', // only shown when swatches can flip
+    },
+    story: {
+      eyebrow: 'Our story',
+      heading: { lead: 'Woven one', emphasis: 'year', trail: 'at a time' },
+    },
+    advisors: {
+      eyebrow: 'Guidance',
+      heading: { lead: 'Our advisory', emphasis: 'board' },
+      subtext: 'People from public health, technology, finance and the field who keep our work honest.',
+      linkedIn: 'on LinkedIn', // read as "<name> on LinkedIn"
+    },
+    cta: {
+      heading: { lead: 'Ready to add', emphasis: 'your thread', trail: '?' },
+      body: 'Find a role that fits your time and skills, or bring your NGO into the weave.',
+      primary: { label: 'Find opportunities', to: '/#search' },
+      secondary: { label: 'Partner with us', href: `mailto:${site.email}` },
+    },
   },
   terms: {
     meta: {
