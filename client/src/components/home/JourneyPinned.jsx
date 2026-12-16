@@ -56,7 +56,8 @@ export default function JourneyPinned() {
   const step = journey[current]
 
   return (
-    <div ref={trackRef} className="relative h-[400vh]">
+    // data-thread-skip: the page's scroll thread stops at the heading and skips this stage.
+    <div ref={trackRef} data-thread-skip="" className="relative h-[400vh]">
       {/* All four steps for screen readers; the animated panel below is visual only. */}
       <ol className="sr-only">
         {journey.map((item) => (

@@ -69,6 +69,7 @@
   --animate-marquee: marquee 60s linear infinite;
   --animate-marquee-reverse: marquee 72s linear infinite reverse;
   --animate-knot-pulse: knot-pulse 2.4s var(--ease-thread) infinite;
+  --animate-knot-pulse-once: knot-pulse 1.2s var(--ease-thread) both;
   --animate-stitch-run: stitch-run 0.8s linear infinite;
   --animate-weft-draw: weft-draw 0.9s var(--ease-thread);
   --animate-stitch-spin: stitch-spin 8s linear infinite;
