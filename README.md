@@ -15,15 +15,16 @@
 <a href="#tech-stack"><img alt="React 18.3" src="https://img.shields.io/badge/React-18.3-f2a20c?style=flat-square&logo=react&logoColor=white&labelColor=1b1f4b"></a>
 <a href="#tech-stack"><img alt="Vite 8" src="https://img.shields.io/badge/Vite-8-f2a20c?style=flat-square&logo=vite&logoColor=white&labelColor=1b1f4b"></a>
 <a href="#tech-stack"><img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind%20CSS-v4-f2a20c?style=flat-square&logo=tailwindcss&logoColor=white&labelColor=1b1f4b"></a>
+<a href="#tech-stack"><img alt="three.js 0.187" src="https://img.shields.io/badge/three.js-0.187-f2a20c?style=flat-square&logo=threedotjs&logoColor=white&labelColor=1b1f4b"></a>
 <a href="#tech-stack"><img alt="Express 5" src="https://img.shields.io/badge/Express-5-f2a20c?style=flat-square&logo=express&logoColor=white&labelColor=1b1f4b"></a>
 <a href="#tech-stack"><img alt="MongoDB Atlas" src="https://img.shields.io/badge/MongoDB-Atlas-f2a20c?style=flat-square&logo=mongodb&logoColor=white&labelColor=1b1f4b"></a>
 <a href="#prerequisites"><img alt="Node.js 20.19 or newer" src="https://img.shields.io/badge/Node.js-%E2%89%A5%2020.19-f2a20c?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1b1f4b"></a>
-<a href="#roadmap"><img alt="Status: in development" src="https://img.shields.io/badge/status-in%20development-f6f1e7?style=flat-square&labelColor=1b1f4b"></a>
+<a href="#completed-this-week"><img alt="Week 1: complete" src="https://img.shields.io/badge/week%201-complete-f6f1e7?style=flat-square&labelColor=1b1f4b"></a>
 
 <br />
 <br />
 
-[Overview](#overview) · [Preview](#preview) · [Features](#features) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [API](#api) · [Design system](#design-system-the-thread) · [Roadmap](#roadmap)
+[Overview](#overview) · [The Thread](#the-thread) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Routes](#routes) · [Accessibility](#accessibility-and-reduced-motion) · [Completed this week](#completed-this-week) · [Placeholders](#placeholders-to-replace)
 
 </div>
 
@@ -33,17 +34,12 @@
 
 HireNGO is a home for work that does good. NGOs can share paid roles and volunteering opportunities, and people who want to give their time, or build a career in the social sector, can find the causes that matter to them.
 
-The whole interface is built around one idea, **"The Thread"**: every person and every cause is a thread, and HireNGO weaves them together like cloth on a handloom. Stitches, knots, woven textures and a marigold thread run through the design, in a warm khadi day theme and a deep indigo night theme.
-
-> [!NOTE]
-> HireNGO is in active development. The design system, the client foundations and the API skeleton are in place; the job and volunteering features come next. See the [roadmap](#roadmap).
-
-## Preview
+This repository is a MERN monorepo: a React single-page app in `client/` and an Express and MongoDB Atlas API in `server/`. Week 1 delivers the public face of the platform (a landing page, an About page, Terms and Privacy pages, a shared navbar and footer) and the API foundation that the job and volunteering features will build on.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/preview-light.png" alt="HireNGO hero section in the day (khadi) theme"></td>
-    <td width="50%"><img src="docs/preview-dark.png" alt="HireNGO hero section in the night (indigo) theme"></td>
+    <td width="50%"><img src="docs/preview-light.png" alt="HireNGO landing hero in the day (khadi) theme: the headline 'Find meaningful work with NGOs that change lives', a job search bar and a loom of threads behind them"></td>
+    <td width="50%"><img src="docs/preview-dark.png" alt="The same landing hero in the night (indigo) theme"></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Day</b> · khadi</sub></td>
@@ -51,68 +47,115 @@ The whole interface is built around one idea, **"The Thread"**: every person and
   </tr>
 </table>
 
-## Features
+## The Thread
 
-What is built so far:
+The whole interface grows from one idea: **every person and every cause is a thread, and HireNGO weaves them together like cloth on a handloom.** Stitched borders, glowing knots, woven textures and a single marigold thread run through the design, in a warm khadi day theme and a deep indigo night theme. The motifs stay modern and quiet, so the idea is felt rather than spelled out.
 
-- 🧵 **"The Thread" design system** with colour tokens, Fraunces and Manrope type, and a woven-H logo
-- 🌗 **Day and night themes** that follow the OS setting, remember the visitor's choice and never flash the wrong theme on reload
-- 🪡 **Thread motifs**: stitched borders, hand-drawn underlines, glowing knots and woven backgrounds as reusable components
-- ✨ **Considered motion**: staggered section reveals and Lenis smooth scrolling, all turned off for reduced motion
-- 🧊 **3D-ready**: a three.js stage helper that caps pixel ratio, renders only while visible and cleans up fully
-- ♿ **Accessible by default**: semantic landmarks, labelled icon buttons, visible focus rings and AA colour contrast
-- 🔌 **REST API skeleton**: Express 5 and MongoDB Atlas through Mongoose 9, with a health check and JSON errors
-- 🔁 **Smooth local setup**: the Vite dev server proxies `/api` to the API, so there is no CORS juggling
+| Section | What it does |
+| :-- | :-- |
+| **Navbar** | A transparent bar that turns into a floating pill once the page scrolls, and slips away while you read down the page. It holds a stitched-outline button, a day/night toggle and a mobile menu that keeps keyboard focus inside it. |
+| **Hero** | The headline rises word by word over a 3D loom of swaying warps, marigold wefts and glowing knots. Choosing a cause tag dyes the loom in that cause's colour, and the search bar leads to the jobs listing. |
+| **Partner ribbon** | Twelve partner NGO logos on a tilted woven ribbon, in two rows sliding in opposite directions like warp and weft. It is pure CSS, pauses on hover or focus and has a "Pause logos" switch. |
+| **Impact metrics** | NGOs, jobs and volunteers count up once, each over a small cloth that weaves itself row by row as its number grows. |
+| **How it works** | A pinned, scroll-driven 3D journey: the thread passes through a needle (Search), twists with a second thread (Match), weaves into cloth (Join) and blooms (Impact). |
+| **Scroll thread** | One marigold thread draws itself down the landing page as you scroll, looping past each heading on alternate sides. |
+| **About, "The Weave"** | A weave header that drifts with the pointer, mission and vision cards tied by a knotted thread, values as fabric swatches that turn over, a story timeline stitched on scroll and advisor cards that tilt toward the cursor. |
+| **Terms and Privacy** | Readable legal pages with a sticky contents list that follows the reader along a thread, a reading-progress bar and an "On this page" box on small screens. |
+| **Footer** | A deep indigo band that opens with a woven selvedge. It has link columns, social links, a newsletter sign-up with inline validation and a giant cropped wordmark. |
+| **Page transitions** | Internal links close a curtain of indigo threads over the page and part it on the new one. Focus moves to the new page's content and its title is announced. |
+| **Needle cursor** | On a mouse or trackpad, a small needle dot trails a fading thread and becomes a stitched ring over links and buttons. |
+| **Loom loader** | On the first visit of a session, the woven-H logo draws itself, then the two halves of the loader part to reveal the page. |
+
+Reusable motifs live in `client/src/components/thread/`: `StitchBorder`, `ThreadUnderline`, `Knot`, `WovenPattern`, `ScrollThread`, `Selvedge`, `StitchLine`, `ThreadLine`, `LooseThread` and `TyingKnot`.
+
+<details>
+<summary><b>Design tokens</b></summary>
+
+<br />
+
+<img src="docs/palette.png" alt="HireNGO colour palette: day (khadi) and night (indigo) theme tokens, plus a dye colour for each cause" width="100%">
+
+- **Colour.** CSS variables switch with `data-theme` on `<html>` and are exposed to Tailwind as `bg-bg`, `text-fg`, `text-accent-ink` and so on. `accent-ink` keeps marigold text at WCAG AA contrast on khadi. Each cause has its own dye colour in `client/src/data/categories.js`.
+- **Type.** Fraunces, with its soft and "wonky" axes, sets the headings, and emphasis words turn italic and marigold. Manrope handles body text and UI.
+- **Surfaces.** Cards lift on hover and reveal a stitched hem, primary buttons catch a "thread pull" shine, and a faint grain gives every page a handmade, fabric feel.
+- **Motion.** Sections fade and rise into view with a gentle stagger, and Lenis smooths scrolling. Every animation has a reduced-motion fallback.
+
+</details>
 
 ## Tech stack
 
-| Layer | Tools |
-| :-- | :-- |
-| **Frontend** | React 18.3 · Vite 8 · React Router 7 · Tailwind CSS v4 |
-| **Motion & 3D** | Motion · Lenis · three.js |
-| **Icons & type** | Lucide · Simple Icons · Fraunces · Manrope |
-| **Backend** | Node.js 20.19+ · Express 5 · Mongoose 9 |
-| **Database** | MongoDB Atlas |
-| **Tooling** | oxlint · nodemon |
+| Layer | Package | Version |
+| :-- | :-- | :-- |
+| **UI** | `react`, `react-dom` | 18.3.1 |
+| | `react-router` | 7.18.7 |
+| **Build** | `vite` | 8.4.4 |
+| | `@vitejs/plugin-react` | 6.3.1 |
+| **Styling** | `tailwindcss`, `@tailwindcss/vite` | 4.3.5 |
+| | `@fontsource-variable/fraunces`, `@fontsource-variable/manrope` | 5.3.2 |
+| **Motion and 3D** | `motion` | 15.0.3 |
+| | `lenis` | 1.3.30 |
+| | `three` (raw three.js, no React wrapper) | 0.187.0 |
+| **Icons** | `lucide-react` | 1.92.0 |
+| | `@icons-pack/react-simple-icons` | 13.16.0 |
+| **Linting** | `oxlint` | 1.98.0 |
+| **API** | `express` | 5.3.0 |
+| | `cors` | 2.8.6 |
+| | `dotenv` | 18.0.10 |
+| | `nodemon` (development) | 3.1.14 |
+| **Database** | `mongoose`, with MongoDB Atlas | 9.13.6 |
+| **Runtime** | Node.js | 20.19 or newer |
+
+React stays on 18.3.1 on purpose. That is why routing uses `react-router` 7 (imported from `"react-router"`) and the 3D scenes use raw three.js: the current React wrappers for three.js need React 19.
 
 ## Project structure
 
 ```text
 HireNGO/
-├── client/                     React app (Vite)
-│   ├── index.html              meta tags, favicon, no-flash theme script
-│   ├── vite.config.js          React + Tailwind plugins, /api dev proxy
+├── package.json                    root scripts: dev:client, dev:server
+├── client/                         React app (Vite)
+│   ├── index.html                  meta tags, favicon, no-flash theme script
+│   ├── vite.config.js              React and Tailwind plugins, /api dev proxy
+│   ├── public/logos/               partner NGO logos (placeholders)
 │   └── src/
+│       ├── main.jsx                entry point
+│       ├── App.jsx                 routes; every page but Home is lazy-loaded
+│       ├── index.css               design tokens (@theme), keyframes, base styles
 │       ├── components/
-│       │   ├── brand/          Logo
-│       │   ├── layout/         SmoothScroll, ThemeToggle
-│       │   └── thread/         StitchBorder, ThreadUnderline, Knot, WovenPattern
-│       ├── data/               all copy and content
-│       ├── hooks/              usePrefersReducedMotion, useScrollTo
-│       ├── lib/motion.js       shared easing and reveal variants
-│       ├── theme/              ThemeProvider, useTheme
-│       ├── three/base.js       three.js stage helper
-│       ├── index.css           design tokens, keyframes, base styles
-│       └── App.jsx
-├── server/                     Express API
-│   ├── .env.example
+│       │   ├── about/              About page parts: swatches, timeline, advisors
+│       │   ├── brand/              woven-H logo
+│       │   ├── home/               hero, loom, partner ribbon, impact, journey
+│       │   ├── icons/              hand-drawn LinkedIn icon
+│       │   ├── layout/             layout, navbar, footer, cursor, loader, announcer
+│       │   ├── legal/              legal page, contents thread, reading progress
+│       │   ├── thread/             reusable thread motifs
+│       │   ├── transitions/        thread curtain and the links that trigger it
+│       │   └── ui/                 buttons, newsletter form, counters, social links
+│       ├── data/                   all copy, numbers, links and lists
+│       │   └── legal/              Terms and Privacy text
+│       ├── hooks/                  reduced motion, media queries, page meta, scrolling
+│       ├── lib/                    shared motion variants, colour helpers
+│       ├── pages/                  Home, About, Terms, Privacy, NotFound
+│       ├── theme/                  ThemeProvider, useTheme
+│       └── three/                  WebGL stage helper and the two 3D scenes
+├── server/                         Express API
+│   ├── .env.example                placeholder settings (copy to .env)
 │   └── src/
-│       ├── config/db.js        MongoDB connection
-│       ├── controllers/
-│       ├── middleware/         notFound, errorHandler
-│       ├── models/
-│       ├── routes/             /api router and route modules
-│       ├── app.js              Express app
-│       └── server.js           entry point
-└── docs/                       images for this README
+│       ├── server.js               entry point: connects to MongoDB, starts listening
+│       ├── app.js                  Express app: CORS, JSON body, /api router, errors
+│       ├── config/db.js            MongoDB connection
+│       ├── controllers/            route handlers
+│       ├── middleware/             notFound, errorHandler
+│       ├── models/                 Mongoose models (coming next)
+│       └── routes/                 /api router and route modules
+└── docs/                           images for this README
 ```
 
 ## Getting started
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) **20.19 or newer**
-- A [MongoDB Atlas](https://www.mongodb.com/atlas) cluster (the free tier is enough)
+- [Node.js](https://nodejs.org/) **20.19 or newer** (Vite 8 and Mongoose 9 need it)
+- A [MongoDB Atlas](https://www.mongodb.com/atlas) cluster (the free tier is enough), with a database user and your IP address on its access list
 
 ### 1. Clone the repository
 
@@ -121,20 +164,15 @@ git clone https://github.com/SafdarAliRajpura/HireNGO.git
 cd HireNGO
 ```
 
-### 2. Install dependencies
+### 2. Set up the server
 
 ```bash
-cd client && npm install
-cd ../server && npm install
+cd server
+npm install
+cp .env.example .env
 ```
 
-### 3. Configure the API
-
-Copy the example environment file and add your Atlas connection string:
-
-```bash
-cp server/.env.example server/.env
-```
+Open `server/.env` and put your Atlas connection string in `MONGODB_URI`. The file is git-ignored, so it stays on your machine.
 
 | Variable | Description | Default |
 | :-- | :-- | :-- |
@@ -146,38 +184,62 @@ cp server/.env.example server/.env
 > [!TIP]
 > If your database password contains special characters such as `@`, `#` or `/`, URL-encode them in `MONGODB_URI` (for example `@` becomes `%40`).
 
+### 3. Set up the client
+
+```bash
+cd ../client
+npm install
+```
+
+The client needs no environment file. During development, Vite passes every `/api` request on to `http://localhost:5000`.
+
 ### 4. Run it
 
-Start the API and the app in two terminals:
+From the repository root, start the API and the app in two terminals:
 
 ```bash
 # Terminal 1: API on http://localhost:5000
-cd server
-npm run dev
+npm run dev:server
 ```
 
 ```bash
 # Terminal 2: app on http://localhost:5173
-cd client
-npm run dev
+npm run dev:client
 ```
 
-Open **http://localhost:5173**. During development, requests to `/api` are proxied to the API.
+Open **http://localhost:5173**. The API's health check is at **http://localhost:5000/api/health**.
 
-### Scripts
+## Scripts
 
-| Folder | Command | What it does |
+| Where | Command | What it does |
 | :-- | :-- | :-- |
-| `client` | `npm run dev` | Start the Vite dev server with hot reload |
-| `client` | `npm run build` | Build for production into `client/dist` |
-| `client` | `npm run preview` | Serve the production build locally |
-| `client` | `npm run lint` | Lint the code with oxlint |
-| `server` | `npm run dev` | Start the API and restart it on changes |
-| `server` | `npm start` | Start the API with Node |
+| root | `npm run dev:client` | Start the client dev server (`npm --prefix client run dev`) |
+| root | `npm run dev:server` | Start the API with auto-restart (`npm --prefix server run dev`) |
+| `client/` | `npm run dev` | Start the Vite dev server with hot reload |
+| `client/` | `npm run build` | Build for production into `client/dist` |
+| `client/` | `npm run preview` | Serve the production build locally |
+| `client/` | `npm run lint` | Lint the code with oxlint |
+| `server/` | `npm run dev` | Start the API and restart it on changes (nodemon) |
+| `server/` | `npm start` | Start the API with Node |
 
-## API
+## Routes
 
-Base URL in development: `http://localhost:5000/api` (or `/api` from the client through the proxy).
+### Client
+
+| Path | Page |
+| :-- | :-- |
+| `/` | Home: hero, partner ribbon, impact metrics, How it works |
+| `/#search`, `/#partners`, `/#how-it-works` | Sections of the home page, used by the navbar, footer and buttons |
+| `/about` | About Us, "The Weave" |
+| `/terms` | Terms of Service |
+| `/privacy` | Privacy Policy |
+| any other path | A "loose thread" 404 page |
+
+About, Terms, Privacy and the 404 page are lazy-loaded. The three.js scenes load in chunks of their own once the browser is idle, so they never block the first paint.
+
+### API
+
+Base URL in development: `http://localhost:5000/api` (or `/api` from the client, through the proxy).
 
 | Method | Endpoint | Description |
 | :-- | :-- | :-- |
@@ -191,33 +253,74 @@ Base URL in development: `http://localhost:5000/api` (or `/api` from the client 
 }
 ```
 
-Errors are returned as JSON, `{ "message": "..." }`, with a stack trace outside production. Unknown routes return `404`.
+Errors come back as JSON, `{ "message": "..." }`, with a stack trace outside production. Unknown routes return `404`.
 
-## Design system: "The Thread"
+## Accessibility and reduced motion
 
-<img src="docs/palette.png" alt="HireNGO colour palette: day (khadi) and night (indigo) theme tokens, plus a dye colour for each cause" width="100%">
+- **Structure.** Every page starts with a "Skip to content" link, has `header`, `nav`, `main` and `footer` landmarks, exactly one `h1` and headings in order.
+- **Keyboard.** Everything works with a keyboard, with a visible focus ring in both themes. The mobile menu keeps focus inside it and hands focus back to the menu button when it closes. After every route change, focus moves to the main content and the new page title is announced to screen readers.
+- **Names and labels.** Icon-only buttons and links carry an `aria-label`, images have alt text, decorative SVGs are hidden from assistive technology and every input has a label.
+- **Colour.** Text meets WCAG AA contrast in both themes. Marigold text on light backgrounds uses the deeper `accent-ink` colour.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, nothing moves on its own:
+  - The partner ribbon becomes static logo grids.
+  - The 3D loom renders a single still frame.
+  - How it works becomes a list of cards joined by a thread.
+  - The scroll thread is drawn in full.
+  - Value swatches show their description under the title instead of turning over, and advisor cards stay flat.
+  - The page curtain, needle cursor, loader and smooth scrolling are switched off.
+- **3D safety net.** Without WebGL, the hero shows a static SVG loom and How it works shows the card list. The scenes render only while they are on screen and the tab is visible, cap the pixel ratio and release their WebGL context when you leave the page.
+- **Mobile first.** Every page is checked at 360px, 768px and 1280px in both themes, with no sideways scrolling.
 
-- **Colour.** CSS variables switch with `data-theme` on `<html>` and are exposed to Tailwind as `bg-bg`, `text-fg`, `text-accent-ink` and friends. `accent-ink` keeps marigold text at WCAG AA contrast on khadi.
-- **Type.** Fraunces, with its soft and "wonky" axes, sets the headings, and emphasis words turn italic and marigold. Manrope handles body text and UI.
-- **Surfaces.** Cards lift on hover and reveal a stitched hem, primary buttons catch a "thread pull" shine, and a faint grain gives every page a handmade, fabric feel.
-- **Motion.** Sections fade and rise into view with a gentle stagger. Every animation has a reduced-motion fallback, and nothing important appears only through animation.
+## Completed this week
 
-| Motif | What it does |
-| :-- | :-- |
-| `StitchBorder` | A dashed stitch outline whose dashes run along on hover |
-| `ThreadUnderline` | A hand-drawn marigold stroke that draws itself under a heading word |
-| `Knot` | A small glowing marigold dot with a soft pulse |
-| `WovenPattern` | A plain-weave SVG background with colour, density and opacity controls |
+The nine parts of the week 1 task:
 
-## Roadmap
+- [x] **1. Client setup:** React 18.3.1 with Vite 8, Tailwind CSS v4, React Router 7 and Lucide icons
+- [x] **2. Express backend:** Express 5 with Mongoose 9 and MongoDB Atlas, a health check, JSON errors and a Vite dev proxy
+- [x] **3. Responsive navbar:** a scroll-aware floating bar, day/night toggle and an accessible mobile menu
+- [x] **4. Landing hero:** a word-by-word headline, job search and cause tags over a 3D loom
+- [x] **5. NGO partner logos carousel:** a pure CSS woven ribbon with two counter-sliding rows and a pause switch
+- [x] **6. Key impact metrics:** count-up numbers over self-weaving cloth
+- [x] **7. About Us page:** "The Weave", with mission and vision, values, a story timeline and the advisory board
+- [x] **8. Footer:** link columns, social links, newsletter sign-up and a selvedge edge
+- [x] **9. Terms of Service and Privacy Policy:** a sticky contents thread, reading progress and a contents box on small screens
 
-- [x] Client scaffold with React 18, Vite and Tailwind CSS v4
-- [x] "The Thread" design system: tokens, day and night themes, motifs and logo
-- [x] Express API with a MongoDB Atlas connection and health check
-- [ ] Home page: hero, cause categories, featured opportunities and a partner NGO marquee
+Extras:
+
+- [x] "The Thread" design system: colour tokens, type, the woven-H logo and reusable thread motifs
+- [x] Interactive 3D loom behind the hero, dyed by the selected cause
+- [x] "How it works" pinned 3D journey through four steps
+- [x] Scroll thread drawn down the landing page
+- [x] Thread curtain page transitions, with focus moved and the page title announced
+- [x] Needle cursor with a trailing thread
+- [x] First-visit loom loader
+- [x] Day and night themes that follow the OS setting, remember the visitor's choice and never flash the wrong theme on reload
+
+## Placeholders to replace
+
+All copy, numbers and lists live in `client/src/data/`, so each of these is a data change, not a code change.
+
+| What | Where | Notes |
+| :-- | :-- | :-- |
+| **Partner logos** | `client/public/logos/partner-1.svg` to `partner-12.svg`, with names in `client/src/data/partners.js` | Twelve fictional NGOs |
+| **Stats** | `client/src/data/stats.js` | Sample figures, used by the hero, partner ribbon and impact metrics |
+| **Advisors** | `client/src/data/advisors.js` | A fictional advisory board |
+| **Legal text** | `client/src/data/legal/terms.js` and `privacy.js` | Placeholder text, to be replaced with text approved by a legal team |
+| Story milestones | `client/src/data/milestones.js` | A sample timeline for the About page |
+| Contact details | `client/src/data/site.js` | `hello@hirengo.example` is a placeholder address |
+| Social links | `client/src/data/socials.js` | Every link points to `#` for now |
+
+Not built yet, and marked with a `TODO` in the code:
+
+- **Job search:** the hero search goes to `/jobs?q=…`, which shows the 404 page until the jobs listing exists.
+- **Newsletter:** the sign-up form validates the address and simulates the request until a `/api/newsletter` endpoint exists.
+
+## What's next
+
 - [ ] Opportunity listings with search and filters by cause and location
 - [ ] NGO profiles and opportunity posting
 - [ ] Sign-up and login for job seekers, volunteers and NGOs
+- [ ] Newsletter endpoint
 - [ ] Deployment
 
 ## Author

@@ -1,0 +1,13 @@
+{
+  "name": "hirengo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HireNGO connects NGOs with job seekers and volunteers.",
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
