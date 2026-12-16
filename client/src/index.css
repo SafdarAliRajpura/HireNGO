@@ -9,6 +9,7 @@
   color-scheme: light;
   --bg: #f6f1e7;
   --surface: #fffdf8;
+  --band: #efe7d8; /* a slightly deeper khadi for feature bands */
   --fg: #1b1f4b;
   --fg-muted: #4a4f75;
   --border: #e3d9c6;
@@ -25,6 +26,7 @@
   color-scheme: dark;
   --bg: #0f1230;
   --surface: #171b45;
+  --band: #171b45;
   --fg: #efe8d8;
   --fg-muted: #a9a6c4;
   --border: #2a2f63;
@@ -42,6 +44,7 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-band: var(--band);
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-border: var(--border);
