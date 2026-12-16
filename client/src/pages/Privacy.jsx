@@ -1,16 +1,11 @@
+import LegalPage from '../components/legal/LegalPage.jsx'
+import { privacy } from '../data/legal/privacy.js'
 import { pages } from '../data/pages.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 
-const { meta, heading } = pages.privacy
-
+/** Privacy Policy: a placeholder policy on the shared legal layout. */
 export default function Privacy() {
-  usePageMeta(meta)
+  usePageMeta(pages.privacy.meta)
 
-  return (
-    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28 lg:px-8">
-      <h1>
-        {heading.lead} <em>{heading.emphasis}</em>
-      </h1>
-    </section>
-  )
+  return <LegalPage {...privacy} />
 }

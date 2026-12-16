@@ -48,14 +48,20 @@ export const pages = {
       description:
         'The terms that apply when you use HireNGO to find work, volunteer or post roles as an NGO.',
     },
-    heading: { lead: 'Terms of', emphasis: 'Service' },
   },
   privacy: {
     meta: {
       title: 'Privacy Policy',
       description: 'How HireNGO collects, uses and protects your personal information.',
     },
-    heading: { lead: 'Privacy', emphasis: 'Policy' },
+  },
+  // Shared by the Terms of Service and Privacy Policy pages (their text is in data/legal/).
+  legal: {
+    notice: 'This is placeholder text for development and is not legal advice.',
+    eyebrow: 'Legal',
+    lastUpdated: 'Last updated:',
+    contents: 'On this page',
+    backToTop: 'Back to top',
   },
   notFound: {
     meta: {
