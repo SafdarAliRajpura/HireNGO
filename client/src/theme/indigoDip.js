@@ -116,7 +116,11 @@ function plan(toNight) {
       mask-size: ${wideA}px ${tall}px, ${wideB}px ${tall}px;
       mask-repeat: repeat-x;
       mask-position: ${frames[0]};
-    }`
+    }
+    /* The needle cursor (NeedleCursor.jsx) keeps following the pointer: only its live view shows. */
+    ::view-transition-group(needle-thread), ::view-transition-group(needle-dot),
+    ::view-transition-new(needle-thread), ::view-transition-new(needle-dot) { animation: none; }
+    ::view-transition-old(needle-thread), ::view-transition-old(needle-dot) { display: none; }`
 
   return { tiles, css, frames, duration: toNight ? DIP_MS : LIFT_MS }
 }

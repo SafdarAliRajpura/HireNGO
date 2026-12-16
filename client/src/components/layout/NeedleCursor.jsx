@@ -26,14 +26,24 @@ function modeFor(target) {
 /**
  * A needle for fine pointers: an 8px marigold dot that sits exactly on the pointer, trailing
  * a fading thread drawn on a full-screen canvas. Over links and buttons the dot grows into a
- * 36px stitched ring; over text fields it steps aside. The native cursor stays visible.
- * Layout renders it only for a fine pointer without reduced motion. The canvas loop pauses
- * after a second without movement and while the tab is hidden.
+ * 36px stitched ring; over text fields it steps aside for the usual text cursor. While it is
+ * shown, the system pointer is hidden (the needle-cursor class, see index.css). It sits above
+ * the page curtain and the loading screen, and has its own view-transition names so it stays
+ * live during the theme's indigo dip. Layout renders it only for a fine pointer without
+ * reduced motion. The canvas loop pauses after a second without movement and while the tab
+ * is hidden.
  */
 export default function NeedleCursor() {
   const canvasRef = useRef(null)
   const needleRef = useRef(null)
   const [mode, setMode] = useState('hidden') // hidden | dot | ring | off
+
+  // The system pointer gives way once the needle has appeared, and comes back if it goes.
+  const active = mode !== 'hidden'
+  useEffect(() => {
+    document.documentElement.classList.toggle('needle-cursor', active)
+    return () => document.documentElement.classList.remove('needle-cursor')
+  }, [active])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -179,12 +189,12 @@ export default function NeedleCursor() {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[90] size-full"
+        className="pointer-events-none fixed inset-0 z-[120] size-full [view-transition-name:needle-thread]"
       />
       <div
         ref={needleRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[91]"
+        className="pointer-events-none fixed top-0 left-0 z-[121] [view-transition-name:needle-dot]"
         style={{ transform: 'translate3d(-100px, -100px, 0)' }}
       >
         <div
