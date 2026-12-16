@@ -68,6 +68,7 @@
   --animate-stitch-run: stitch-run 0.8s linear infinite;
   --animate-weft-draw: weft-draw 0.9s var(--ease-thread);
   --animate-stitch-spin: stitch-spin 8s linear infinite;
+  --animate-thread-fall: thread-fall 2s var(--ease-thread) infinite;
 
   @keyframes marquee {
     from {
@@ -101,6 +102,17 @@
   @keyframes stitch-spin {
     to {
       rotate: 360deg;
+    }
+  }
+
+  /* A short length of thread sliding down its track, over and over (hero scroll cue). */
+  @keyframes thread-fall {
+    from {
+      transform: translateY(-100%);
+    }
+    70%,
+    to {
+      transform: translateY(200%);
     }
   }
 

@@ -3,7 +3,6 @@
 export const pages = {
   home: {
     meta: {},
-    heading: { lead: 'Where purpose meets', emphasis: 'work' },
   },
   about: {
     meta: {

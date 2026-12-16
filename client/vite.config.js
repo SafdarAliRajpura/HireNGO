@@ -11,4 +11,9 @@ export default defineConfig({
       '/api': 'http://localhost:5000',
     },
   },
+  build: {
+    // The 3D scenes bundle three.js (about 570 kB minified, 145 kB gzipped) into a lazy chunk
+    // that loads only when the browser is idle, so it never blocks first paint.
+    chunkSizeWarningLimit: 650,
+  },
 })
