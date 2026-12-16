@@ -1,4 +1,5 @@
 import Hero from '../components/home/Hero.jsx'
+import PartnerMarquee from '../components/home/PartnerMarquee.jsx'
 import { pages } from '../data/pages.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 
@@ -7,5 +8,10 @@ const { meta } = pages.home
 export default function Home() {
   usePageMeta(meta)
 
-  return <Hero />
+  return (
+    <>
+      <Hero />
+      <PartnerMarquee />
+    </>
+  )
 }

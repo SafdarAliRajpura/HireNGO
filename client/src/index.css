@@ -62,8 +62,9 @@
 @theme {
   --ease-thread: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-marquee: marquee 30s linear infinite;
-  --animate-marquee-reverse: marquee 36s linear infinite reverse;
+  /* One loop slides a track by half its width (12 partner logos), about 40px per second. */
+  --animate-marquee: marquee 60s linear infinite;
+  --animate-marquee-reverse: marquee 72s linear infinite reverse;
   --animate-knot-pulse: knot-pulse 2.4s var(--ease-thread) infinite;
   --animate-stitch-run: stitch-run 0.8s linear infinite;
   --animate-weft-draw: weft-draw 0.9s var(--ease-thread);
