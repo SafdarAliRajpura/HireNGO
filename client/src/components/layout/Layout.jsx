@@ -1,9 +1,15 @@
 import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { site } from '../../data/site.js'
+import useMediaQuery from '../../hooks/useMediaQuery.js'
+import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion.js'
+import ThreadCurtain from '../transitions/ThreadCurtain.jsx'
 import Footer from './Footer.jsx'
+import LoomLoader from './LoomLoader.jsx'
 import Navbar from './Navbar.jsx'
+import NeedleCursor from './NeedleCursor.jsx'
 import PageLoader from './PageLoader.jsx'
+import RouteAnnouncer from './RouteAnnouncer.jsx'
 import ScrollToTop from './ScrollToTop.jsx'
 import SmoothScroll from './SmoothScroll.jsx'
 
@@ -17,6 +23,9 @@ function skipToMain(event) {
 export default function Layout() {
   // The navbar is fixed. The home hero sits underneath it; other pages start below it.
   const isHome = useLocation().pathname === '/'
+  // The needle cursor is for a mouse or trackpad, and only when motion is welcome.
+  const finePointer = useMediaQuery('(pointer: fine)')
+  const reducedMotion = usePrefersReducedMotion()
 
   return (
     <SmoothScroll>
@@ -37,7 +46,12 @@ export default function Layout() {
         </main>
         <Footer />
         <ScrollToTop />
+        <RouteAnnouncer />
       </div>
+      {/* Overlays, above the page: the page curtain, the needle cursor and the first-visit loader. */}
+      <ThreadCurtain />
+      {finePointer && !reducedMotion && <NeedleCursor />}
+      <LoomLoader />
     </SmoothScroll>
   )
 }

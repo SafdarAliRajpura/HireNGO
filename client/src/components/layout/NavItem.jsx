@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router'
+import ThreadLink from '../transitions/ThreadLink.jsx'
 import ThreadLine from '../thread/ThreadLine.jsx'
 
 const FOCUS_RING =
@@ -18,8 +18,9 @@ const LOOKS = {
 }
 
 /**
- * One entry from navLinks.js. Routes use NavLink, so the current page gets aria-current="page";
- * hash links such as "/#partners" use Link, since they point at a section rather than a page.
+ * One entry from navLinks.js. Routes link as a NavLink, so the current page gets aria-current="page";
+ * hash links such as "/#partners" link plainly, since they point at a section rather than a page.
+ * Both go through ThreadLink, which plays the thread curtain between pages.
  */
 export default function NavItem({ link, look = 'bar', linkRef }) {
   const styles = LOOKS[look] ?? LOOKS.bar
@@ -31,12 +32,12 @@ export default function NavItem({ link, look = 'bar', linkRef }) {
   )
 
   return link.to.includes('#') ? (
-    <Link ref={linkRef} to={link.to} className={styles.link}>
+    <ThreadLink ref={linkRef} to={link.to} className={styles.link}>
       {content}
-    </Link>
+    </ThreadLink>
   ) : (
-    <NavLink ref={linkRef} to={link.to} end className={styles.link}>
+    <ThreadLink nav ref={linkRef} to={link.to} end className={styles.link}>
       {content}
-    </NavLink>
+    </ThreadLink>
   )
 }

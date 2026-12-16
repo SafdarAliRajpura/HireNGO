@@ -1,7 +1,6 @@
 import { ArrowUp, Mail, MapPin } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useId } from 'react'
-import { Link } from 'react-router'
 import { footer } from '../../data/footer.js'
 import { footerLinks } from '../../data/footerLinks.js'
 import { navbar } from '../../data/navbar.js'
@@ -11,6 +10,7 @@ import { fadeUp, reveal, stagger } from '../../lib/motion.js'
 import Logo from '../brand/Logo.jsx'
 import Selvedge from '../thread/Selvedge.jsx'
 import NewsletterForm from '../ui/NewsletterForm.jsx'
+import ThreadLink from '../transitions/ThreadLink.jsx'
 import SocialLinks from '../ui/SocialLinks.jsx'
 import FooterLink from './FooterLink.jsx'
 
@@ -65,9 +65,9 @@ export default function Footer() {
           className="mt-14 grid gap-10 border-t-2 border-dashed border-fg/15 pt-14 sm:grid-cols-2 lg:grid-cols-4"
         >
           <motion.div variants={fadeUp}>
-            <Link to="/" aria-label={navbar.homeLabel} className={`inline-flex rounded-full ${FOCUS_RING}`}>
+            <ThreadLink to="/" aria-label={navbar.homeLabel} className={`inline-flex rounded-full ${FOCUS_RING}`}>
               <Logo />
-            </Link>
+            </ThreadLink>
             <p className="mt-4 text-fg/70">{site.tagline}</p>
             <address className="mt-6 space-y-3 not-italic">
               <p className="flex items-center gap-3">

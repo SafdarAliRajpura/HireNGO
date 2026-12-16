@@ -1,5 +1,4 @@
 import { motion } from 'motion/react'
-import { Link } from 'react-router'
 import AdvisorCard from '../components/about/AdvisorCard.jsx'
 import MissionVision from '../components/about/MissionVision.jsx'
 import StoryTimeline from '../components/about/StoryTimeline.jsx'
@@ -8,6 +7,7 @@ import WeaveParallax from '../components/about/WeaveParallax.jsx'
 import StitchBorder from '../components/thread/StitchBorder.jsx'
 import ThreadUnderline from '../components/thread/ThreadUnderline.jsx'
 import WovenPattern from '../components/thread/WovenPattern.jsx'
+import ThreadLink from '../components/transitions/ThreadLink.jsx'
 import { advisors } from '../data/advisors.js'
 import { pages } from '../data/pages.js'
 import { site } from '../data/site.js'
@@ -146,9 +146,9 @@ export default function About() {
             variants={fadeUp}
             className="relative mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
           >
-            <Link to={page.cta.primary.to} className={`${BUTTON} thread-shine bg-accent text-indigo ${FOCUS_RING_INDIGO}`}>
+            <ThreadLink to={page.cta.primary.to} className={`${BUTTON} thread-shine bg-accent text-indigo ${FOCUS_RING_INDIGO}`}>
               {page.cta.primary.label}
-            </Link>
+            </ThreadLink>
             <a href={page.cta.secondary.href} className={`${BUTTON} group relative text-fg ${FOCUS_RING_INDIGO}`}>
               <StitchBorder className="text-accent" />
               {page.cta.secondary.label}

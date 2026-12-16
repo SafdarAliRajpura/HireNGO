@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import ThreadLink from '../transitions/ThreadLink.jsx'
 import StitchBorder from '../thread/StitchBorder.jsx'
 
 const BASE =
@@ -16,11 +16,11 @@ const VARIANTS = {
  */
 export default function ButtonLink({ to, variant = 'primary', className = '', children, ...props }) {
   return (
-    <Link to={to} className={`${BASE} ${VARIANTS[variant] ?? VARIANTS.primary} ${className}`} {...props}>
+    <ThreadLink to={to} className={`${BASE} ${VARIANTS[variant] ?? VARIANTS.primary} ${className}`} {...props}>
       {variant === 'secondary' && (
         <StitchBorder className="text-fg-muted transition-colors group-hover:text-accent group-focus-visible:text-accent" />
       )}
       {children}
-    </Link>
+    </ThreadLink>
   )
 }

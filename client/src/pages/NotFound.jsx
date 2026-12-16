@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { motion } from 'motion/react'
-import { Link } from 'react-router'
 import LooseThread from '../components/thread/LooseThread.jsx'
+import ThreadLink from '../components/transitions/ThreadLink.jsx'
 import { pages } from '../data/pages.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 import { fadeUp, reveal, stagger } from '../lib/motion.js'
@@ -31,13 +31,13 @@ export default function NotFound() {
           {body}
         </motion.p>
         <motion.div variants={fadeUp} className="mt-10">
-          <Link
+          <ThreadLink
             to="/"
             className="thread-shine inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-indigo focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
           >
             <ArrowLeft className="size-4" />
             {cta}
-          </Link>
+          </ThreadLink>
         </motion.div>
       </motion.div>
     </section>

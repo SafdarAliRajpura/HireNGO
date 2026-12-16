@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import ThreadLink from '../transitions/ThreadLink.jsx'
 import ThreadLine from '../thread/ThreadLine.jsx'
 
 const CLASSES =
@@ -6,7 +6,7 @@ const CLASSES =
 
 /**
  * A footer link: khadi at 70%, turning full khadi with a thread underline on hover and focus.
- * A "mailto:" target renders a plain <a>; anything else is a router Link.
+ * A "mailto:" target renders a plain <a>; anything else is a ThreadLink (a router link with the page curtain).
  */
 export default function FooterLink({ to, children }) {
   const content = (
@@ -21,8 +21,8 @@ export default function FooterLink({ to, children }) {
       {content}
     </a>
   ) : (
-    <Link to={to} className={CLASSES}>
+    <ThreadLink to={to} className={CLASSES}>
       {content}
-    </Link>
+    </ThreadLink>
   )
 }

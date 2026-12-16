@@ -1,16 +1,12 @@
 import { useId } from 'react'
 import { site } from '../../data/site.js'
+import { WARP_LEFT, WARP_RIGHT, WEFT } from './logoMark.js'
 
-// The mark is an "H" woven from threads, drawn in a 40 x 40 box.
-// Two warp threads (slightly tapered ends) are crossed by a marigold weft that
-// passes over the left warp and under the right one, like a stitch.
-const WARP_LEFT =
-  'M10.6 4.5C11.3 3.8 12.7 3.8 13.4 4.5L14.5 10V30L13.4 35.5C12.7 36.2 11.3 36.2 10.6 35.5L9.5 30V10Z'
-const WARP_RIGHT =
-  'M26.6 4.5C27.3 3.8 28.7 3.8 29.4 4.5L30.5 10V30L29.4 35.5C28.7 36.2 27.3 36.2 26.6 35.5L25.5 30V10Z'
-const WEFT = 'M4 21.5C9 17.5 15 17.5 20 20S31 22.5 36 18.5'
+// The weft draws itself on hover and focus; with `redraw` it draws once when the logo mounts.
+const WEFT_HOVER = 'motion-safe:group-hover:animate-weft-draw motion-safe:group-focus-visible:animate-weft-draw'
+const WEFT_REDRAW = 'motion-safe:animate-weft-redraw'
 
-export default function Logo({ showWordmark = true, className = '' }) {
+export default function Logo({ showWordmark = true, redraw = false, className = '' }) {
   const id = useId().replace(/:/g, '')
   const warpMaskId = `logo-warp-${id}`
   const weftMaskId = `logo-weft-${id}`
@@ -43,7 +39,7 @@ export default function Logo({ showWordmark = true, className = '' }) {
           strokeDasharray="1 1.1"
           strokeDashoffset="0"
           mask={`url(#${weftMaskId})`}
-          className="stroke-accent motion-safe:group-hover:animate-weft-draw motion-safe:group-focus-visible:animate-weft-draw"
+          className={`stroke-accent ${redraw ? WEFT_REDRAW : WEFT_HOVER}`}
         />
         <path d={WARP_RIGHT} fill="currentColor" />
       </svg>

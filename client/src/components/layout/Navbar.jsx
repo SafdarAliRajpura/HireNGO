@@ -1,7 +1,7 @@
 import { Menu, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 import { navbar } from '../../data/navbar.js'
 import { navLinks } from '../../data/navLinks.js'
 import useHeaderScroll from '../../hooks/useHeaderScroll.js'
@@ -9,6 +9,7 @@ import useMenuLock from '../../hooks/useMenuLock.js'
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion.js'
 import { ease } from '../../lib/motion.js'
 import Logo from '../brand/Logo.jsx'
+import ThreadLink from '../transitions/ThreadLink.jsx'
 import ButtonLink from '../ui/ButtonLink.jsx'
 import MobileMenu from './MobileMenu.jsx'
 import NavItem from './NavItem.jsx'
@@ -92,13 +93,13 @@ export default function Navbar() {
             className="absolute inset-0 rounded-full border border-border bg-surface/75 shadow-soft backdrop-blur-xl"
           />
 
-          <Link
+          <ThreadLink
             to="/"
             aria-label={navbar.homeLabel}
             className={`relative flex justify-self-start rounded-full ${FOCUS_RING}`}
           >
             <Logo />
-          </Link>
+          </ThreadLink>
 
           <nav aria-label={navbar.desktopNavLabel} className="relative hidden lg:block">
             <ul className="flex items-center gap-1">
