@@ -6,6 +6,7 @@ import { categories } from '../../data/categories.js'
 import { hero } from '../../data/hero.js'
 import { iconMap } from '../../data/iconMap.js'
 import { stats } from '../../data/stats.js'
+import useLoaderDone from '../../hooks/useLoaderDone.js'
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion.js'
 import { deepenForWhiteText } from '../../lib/color.js'
 import { ease } from '../../lib/motion.js'
@@ -71,6 +72,7 @@ function wordSpans(words, start, motionProps) {
 export default function Hero() {
   const navigate = useNavigate()
   const reducedMotion = usePrefersReducedMotion()
+  const loaderDone = useLoaderDone()
   const headingId = useId()
   const inputId = useId()
   const causesId = useId()
@@ -79,10 +81,11 @@ export default function Hero() {
   const [selectedCategory, setSelectedCategory] = useState(null)
 
   const selected = CAUSES.find((cause) => cause.id === selectedCategory)
-  // Reduced motion: everything is shown at once, with no reveal.
+  // Reduced motion: everything is shown at once, with no reveal. Otherwise the entrance
+  // waits until the loading screen leaves, so it plays in view.
   const motionProps = reducedMotion
     ? { initial: false, animate: 'visible' }
-    : { initial: 'hidden', animate: 'visible' }
+    : { initial: 'hidden', animate: loaderDone ? 'visible' : 'hidden' }
 
   function handleSubmit(event) {
     event.preventDefault()

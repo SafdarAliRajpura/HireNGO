@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import useLoaderDone from '../../hooks/useLoaderDone.js'
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion.js'
 import useTheme from '../../theme/useTheme.js'
 import LoomFallback from './LoomFallback.jsx'
@@ -16,13 +17,15 @@ function whenIdle(callback) {
 /**
  * The hero's 3D loom. Shows the static SVG loom first, then loads the three.js scene
  * (a separate lazy chunk) when the browser is idle and fades it in over 600ms.
- * Keeps the SVG if WebGL is missing or the scene fails.
+ * Keeps the SVG if WebGL is missing or the scene fails. Waits while the loading screen is up,
+ * so the scene's start-up work never stutters the loader.
  *
  * dye: the selected cause's colour (hex), or null.
  */
 export default function LoomCanvas({ dye = null, className = '' }) {
   const { theme } = useTheme()
   const reducedMotion = usePrefersReducedMotion()
+  const loaderDone = useLoaderDone()
   const hostRef = useRef(null)
   const loomRef = useRef(null)
   const latestRef = useRef({ theme, dye })
@@ -36,6 +39,7 @@ export default function LoomCanvas({ dye = null, className = '' }) {
   }, [theme, dye])
 
   useEffect(() => {
+    if (!loaderDone) return undefined
     const host = hostRef.current
     let canvas = null
     let loom = null
@@ -83,7 +87,7 @@ export default function LoomCanvas({ dye = null, className = '' }) {
       stop()
       setLive(false)
     }
-  }, [reducedMotion])
+  }, [reducedMotion, loaderDone])
 
   return (
     <div aria-hidden="true" className={`pointer-events-none overflow-hidden ${className}`}>

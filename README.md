@@ -64,7 +64,8 @@ The whole interface grows from one idea: **every person and every cause is a thr
 | **Footer** | A deep indigo band that opens with a woven selvedge. It has link columns, social links, a newsletter sign-up with inline validation and a giant cropped wordmark. |
 | **Page transitions** | Internal links close a curtain of indigo threads over the page and part it on the new one. Focus moves to the new page's content and its title is announced. |
 | **Needle cursor** | On a mouse or trackpad, a small needle dot trails a fading thread and becomes a stitched ring over links and buttons. |
-| **Loom loader** | On the first visit of a session, the woven-H logo draws itself, then the two halves of the loader part to reveal the page. |
+| **Loading screen** | Threads spiral in from the edges and are pulled into a glowing knot, which blooms into the woven-H logo with the wordmark and a progress thread that fills as the page loads. Then the screen unweaves row by row, each row trailing a marigold thread. Later loads in the same session get a shorter version. |
+| **Indigo dip** | Switching to night dips the page in indigo: the dye rises from the bottom behind a soft, sloshing line and creeps up the threads ahead of it. Switching to day lifts the cloth out and the dye drains away from the top. |
 
 Reusable motifs live in `client/src/components/thread/`: `StitchBorder`, `ThreadUnderline`, `Knot`, `WovenPattern`, `ScrollThread`, `Selvedge`, `StitchLine`, `ThreadLine`, `LooseThread` and `TyingKnot`.
 
@@ -267,7 +268,7 @@ Errors come back as JSON, `{ "message": "..." }`, with a stack trace outside pro
   - How it works becomes a list of cards joined by a thread.
   - The scroll thread is drawn in full.
   - Value swatches show their description under the title instead of turning over, and advisor cards stay flat.
-  - The page curtain, needle cursor, loader and smooth scrolling are switched off.
+  - The page curtain, needle cursor, loading screen and smooth scrolling are switched off, and the theme switches instantly.
 - **3D safety net.** Without WebGL, the hero shows a static SVG loom and How it works shows the card list. The scenes render only while they are on screen and the tab is visible, cap the pixel ratio and release their WebGL context when you leave the page.
 - **Mobile first.** Every page is checked at 360px, 768px and 1280px in both themes, with no sideways scrolling.
 
@@ -293,8 +294,8 @@ Extras:
 - [x] Scroll thread drawn down the landing page
 - [x] Thread curtain page transitions, with focus moved and the page title announced
 - [x] Needle cursor with a trailing thread
-- [x] First-visit loom loader
-- [x] Day and night themes that follow the OS setting, remember the visitor's choice and never flash the wrong theme on reload
+- [x] Loom loading screen
+- [x] Day and night themes that follow the OS setting, remember the visitor's choice, never flash the wrong theme on reload and switch with an indigo-dip transition
 
 ## Placeholders to replace
 

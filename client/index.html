@@ -18,8 +18,66 @@
               : 'light';
         }
         document.documentElement.setAttribute('data-theme', theme);
+
+        // Decides whether the loading screen shows: "full" on the first visit of a session,
+        // "quick" on later loads, none for reduced motion or a back/forward visit.
+        // Read by src/components/layout/loaderGate.js; the session key must match it.
+        var loader = 'full';
+        try {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            loader = '';
+          }
+          var navigation = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+          if (navigation && navigation.type === 'back_forward') loader = '';
+          if (loader && window.sessionStorage.getItem('hirengo:loom-loader')) loader = 'quick';
+        } catch (error) {
+          if (loader) loader = 'quick';
+        }
+        if (loader) document.documentElement.setAttribute('data-loader', loader);
       })();
     </script>
+    <style>
+      /* The loading screen's first frame, shown before the app's JavaScript has run: a knot
+         glowing on night indigo. The app replaces it with the same frame (LoomLoader.jsx). */
+      .boot {
+        display: none;
+      }
+      [data-loader] .boot {
+        position: fixed;
+        inset: 0;
+        z-index: 105;
+        display: grid;
+        place-items: center;
+        background: #0f1230;
+      }
+      .boot-knot {
+        position: relative;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 9999px;
+        background: #f5b335;
+        box-shadow: 0 0 12px 2px rgb(245 179 53 / 0.6);
+      }
+      .boot-knot::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: inherit;
+        animation: boot-pulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      @keyframes boot-pulse {
+        0% {
+          transform: scale(1);
+          opacity: 0.55;
+        }
+        80%,
+        100% {
+          transform: scale(2.8);
+          opacity: 0;
+        }
+      }
+    </style>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -32,7 +90,7 @@
     <title>HireNGO | Where purpose meets work</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" aria-hidden="true"><span class="boot-knot"></span></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -12,6 +12,7 @@ import { advisors } from '../data/advisors.js'
 import { pages } from '../data/pages.js'
 import { site } from '../data/site.js'
 import { values } from '../data/values.js'
+import useLoaderDone from '../hooks/useLoaderDone.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion.js'
 import { fadeUp, reveal, stagger } from '../lib/motion.js'
@@ -27,6 +28,8 @@ const FOCUS_RING_INDIGO =
 export default function About() {
   usePageMeta(page.meta)
   const reducedMotion = usePrefersReducedMotion()
+  // The header's entrance waits until the loading screen leaves.
+  const loaderDone = useLoaderDone()
 
   return (
     <>
@@ -36,7 +39,7 @@ export default function About() {
         <motion.div
           variants={stagger}
           initial="hidden"
-          animate="visible"
+          animate={loaderDone ? 'visible' : 'hidden'}
           className="relative mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 md:py-28 lg:px-8"
         >
           <motion.p variants={fadeUp} className={EYEBROW}>
