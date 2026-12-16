@@ -1,9 +1,16 @@
 export const site = {
-  name: 'HireNGO',
-  tagline: 'Connecting NGOs with job seekers and volunteers.',
+  siteName: 'HireNGO',
+  tagline: 'Where purpose meets work',
+  description:
+    'HireNGO connects NGOs across India with job seekers and volunteers, so meaningful work is only a search away.',
+  email: 'hello@hirengo.example',
+  location: 'Ahmedabad, India',
+  statement: 'Every thread strengthens the fabric.',
   wordmark: { lead: 'Hire', emphasis: 'NGO' },
   themeToggle: {
     toDark: 'Switch to night theme',
     toLight: 'Switch to day theme',
   },
+  skipLink: 'Skip to content',
+  loading: 'Loading page',
 }

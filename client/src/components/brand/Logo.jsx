@@ -16,7 +16,7 @@ export default function Logo({ showWordmark = true, className = '' }) {
   const weftMaskId = `logo-weft-${id}`
   const svgLabel = showWordmark
     ? { 'aria-hidden': true }
-    : { role: 'img', 'aria-label': site.name }
+    : { role: 'img', 'aria-label': site.siteName }
 
   return (
     <span className={`group inline-flex items-center gap-2.5 ${className}`}>

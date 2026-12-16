@@ -163,6 +163,11 @@
 /* ---------- Base ---------- */
 
 @layer base {
+  /* Keeps anchor targets and focused elements clear of the 80px navbar. Lenis honours it too. */
+  html {
+    scroll-padding-top: 5rem;
+  }
+
   body {
     @apply bg-bg font-sans text-fg antialiased;
     line-height: 1.7;

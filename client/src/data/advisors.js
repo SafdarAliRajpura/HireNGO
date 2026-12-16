@@ -1,0 +1,51 @@
+// Fictional advisory board.
+export const advisors = [
+  {
+    id: 'meera-iyer',
+    name: 'Dr. Meera Iyer',
+    role: 'Chair, Advisory Board',
+    organisation: 'Sahyog Public Health Trust',
+    bio: 'A public health doctor who has spent two decades building community clinics across rural Tamil Nadu.',
+    linkedin: '#',
+  },
+  {
+    id: 'arjun-mehta',
+    name: 'Arjun Mehta',
+    role: 'Technology Advisor',
+    organisation: 'Kshitij Civic Labs',
+    bio: 'Builds open-source tools that help small NGOs manage volunteers without big budgets.',
+    linkedin: '#',
+  },
+  {
+    id: 'farah-qureshi',
+    name: 'Farah Qureshi',
+    role: 'Inclusion Advisor',
+    organisation: 'Sakhi Sutra Collective',
+    bio: 'Leads livelihood programmes for women artisans in Kutch and Lucknow.',
+    linkedin: '#',
+  },
+  {
+    id: 'rakesh-patel',
+    name: 'Rakesh Patel',
+    role: 'Rural Development Advisor',
+    organisation: 'Gramin Udaan Foundation',
+    bio: 'A former district officer who now helps village co-operatives find skilled volunteers.',
+    linkedin: '#',
+  },
+  {
+    id: 'ananya-rao',
+    name: 'Ananya Rao',
+    role: 'Education Advisor',
+    organisation: 'Akshar Setu Initiative',
+    bio: 'Designs teacher-training programmes for government schools in Karnataka and Telangana.',
+    linkedin: '#',
+  },
+  {
+    id: 'joseph-dsouza',
+    name: "Joseph D'Souza",
+    role: 'Finance and Governance Advisor',
+    organisation: 'Coastal Commons Trust',
+    bio: 'A chartered accountant who helps NGOs stay compliant, transparent and ready for audit.',
+    linkedin: '#',
+  },
+]
