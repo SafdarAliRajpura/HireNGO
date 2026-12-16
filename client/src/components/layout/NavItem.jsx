@@ -1,0 +1,42 @@
+import { Link, NavLink } from 'react-router'
+import ThreadLine from '../thread/ThreadLine.jsx'
+
+const FOCUS_RING =
+  'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
+
+const LOOKS = {
+  // Desktop bar: muted until hovered or current, with the thread drawn underneath.
+  bar: {
+    link: `group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:text-fg aria-[current=page]:text-fg ${FOCUS_RING}`,
+    thread: 'absolute bottom-0.5 left-3 h-1.5 w-[calc(100%-1.5rem)]',
+  },
+  // Mobile menu: large Fraunces text with a short thread trailing after it.
+  menu: {
+    link: `group inline-flex items-center gap-4 rounded-2xl py-1 type-display text-4xl font-medium text-fg ${FOCUS_RING}`,
+    thread: 'h-2.5 w-12 shrink-0',
+  },
+}
+
+/**
+ * One entry from navLinks.js. Routes use NavLink, so the current page gets aria-current="page";
+ * hash links such as "/#partners" use Link, since they point at a section rather than a page.
+ */
+export default function NavItem({ link, look = 'bar', linkRef }) {
+  const styles = LOOKS[look] ?? LOOKS.bar
+  const content = (
+    <>
+      {link.label}
+      <ThreadLine className={styles.thread} />
+    </>
+  )
+
+  return link.to.includes('#') ? (
+    <Link ref={linkRef} to={link.to} className={styles.link}>
+      {content}
+    </Link>
+  ) : (
+    <NavLink ref={linkRef} to={link.to} end className={styles.link}>
+      {content}
+    </NavLink>
+  )
+}

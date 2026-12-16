@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { site } from '../../data/site.js'
 import Footer from './Footer.jsx'
 import Navbar from './Navbar.jsx'
@@ -15,6 +15,9 @@ function skipToMain(event) {
 
 /** The shell every route renders inside. Pages swap in at the Outlet. */
 export default function Layout() {
+  // The navbar is fixed. The home hero sits underneath it; other pages start below it.
+  const isHome = useLocation().pathname === '/'
+
   return (
     <SmoothScroll>
       <div className="flex min-h-screen flex-col">
@@ -26,7 +29,7 @@ export default function Layout() {
           {site.skipLink}
         </a>
         <Navbar />
-        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+        <main id="main" tabIndex={-1} className={`flex-1 focus:outline-none ${isHome ? '' : 'pt-20'}`}>
           {/* Inside main, so the navbar and footer stay put while a lazy page loads. */}
           <Suspense fallback={<PageLoader />}>
             <Outlet />

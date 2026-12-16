@@ -8,8 +8,8 @@ export const site = {
   statement: 'Every thread strengthens the fabric.',
   wordmark: { lead: 'Hire', emphasis: 'NGO' },
   themeToggle: {
-    toDark: 'Switch to night theme',
-    toLight: 'Switch to day theme',
+    toDark: 'Switch to dark theme',
+    toLight: 'Switch to light theme',
   },
   skipLink: 'Skip to content',
   loading: 'Loading page',
