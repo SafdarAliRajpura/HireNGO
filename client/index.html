@@ -2,12 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Sets the theme before first paint so a reload never flashes the wrong theme.
+      // The storage key must match THEME_STORAGE_KEY in src/theme/useTheme.js.
+      (function () {
+        var theme = null;
+        try {
+          theme = window.localStorage.getItem('hirengo-theme');
+        } catch (error) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath fill='%23ffffff' d='M18 16h8v12h12V16h8v32h-8V36H26v12h-8z'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%231b1f4b'/%3E%3Cg transform='translate(4 4) scale(.8)'%3E%3Cpath fill='%23f6f1e7' d='M10.6 4.5C11.3 3.8 12.7 3.8 13.4 4.5L14.5 10V30L13.4 35.5C12.7 36.2 11.3 36.2 10.6 35.5L9.5 30V10Z'/%3E%3Cpath d='M4 21.5C9 17.5 15 17.5 20 20S31 22.5 36 18.5' fill='none' stroke='%231b1f4b' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M4 21.5C9 17.5 15 17.5 20 20S31 22.5 36 18.5' fill='none' stroke='%23f2a20c' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath fill='%23f6f1e7' stroke='%231b1f4b' stroke-width='3' paint-order='stroke' d='M26.6 4.5C27.3 3.8 28.7 3.8 29.4 4.5L30.5 10V30L29.4 35.5C28.7 36.2 27.3 36.2 26.6 35.5L25.5 30V10Z'/%3E%3C/g%3E%3C/svg%3E"
     />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
       content="HireNGO connects NGOs with job seekers and volunteers. Find meaningful jobs and volunteering opportunities with non-profits near you."

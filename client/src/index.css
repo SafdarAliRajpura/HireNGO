@@ -1,14 +1,72 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* ---------- Colour variables: day (khadi) and night (indigo) ---------- */
+
+:root {
+  color-scheme: light;
+  --bg: #f6f1e7;
+  --surface: #fffdf8;
+  --fg: #1b1f4b;
+  --fg-muted: #4a4f75;
+  --border: #e3d9c6;
+  --accent: #f2a20c;
+  --accent-ink: #8a5300;
+  --indigo: #1b1f4b;
+  --madder: #b23a2b;
+  --leaf: #2f6a3d;
+  --shadow-tint: rgb(27 31 75 / 0.06);
+  --shadow-tint-strong: rgb(27 31 75 / 0.14);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1230;
+  --surface: #171b45;
+  --fg: #efe8d8;
+  --fg-muted: #a9a6c4;
+  --border: #2a2f63;
+  --accent: #f5b335;
+  --accent-ink: #f5b335;
+  --indigo: #1b1f4b;
+  --madder: #e0614f;
+  --leaf: #6fbf80;
+  --shadow-tint: rgb(4 5 20 / 0.3);
+  --shadow-tint-strong: rgb(4 5 20 / 0.55);
+}
+
+/* ---------- Tailwind tokens (inline, so scoped variable overrides work) ---------- */
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-indigo: var(--indigo);
+  --color-madder: var(--madder);
+  --color-leaf: var(--leaf);
+
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 2px var(--shadow-tint), 0 12px 32px -18px var(--shadow-tint-strong);
+  --shadow-lift: 0 2px 4px var(--shadow-tint), 0 22px 44px -20px var(--shadow-tint-strong);
+  --shadow-knot: 0 0 12px 2px color-mix(in oklab, var(--accent) 60%, transparent);
+}
 
 @theme {
-  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
-
-  --color-primary: #0f766e;
-  --color-primary-dark: #115e59;
-  --color-primary-light: #ccfbf1;
-  --color-accent: #f59e0b;
+  --ease-thread: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-marquee: marquee 30s linear infinite;
+  --animate-marquee-reverse: marquee 36s linear infinite reverse;
+  --animate-knot-pulse: knot-pulse 2.4s var(--ease-thread) infinite;
+  --animate-stitch-run: stitch-run 0.8s linear infinite;
+  --animate-weft-draw: weft-draw 0.9s var(--ease-thread);
 
   @keyframes marquee {
     from {
@@ -18,16 +76,149 @@
       transform: translateX(-50%);
     }
   }
+
+  @keyframes knot-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    80%,
+    100% {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+
+  /* Runs the stitch dashes along by one full dash period. */
+  @keyframes stitch-run {
+    to {
+      stroke-dashoffset: calc(var(--stitch-period, 12px) * -1);
+    }
+  }
+
+  /* Redraws a path that uses pathLength="1". */
+  @keyframes weft-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 }
 
-@layer base {
-  body {
-    @apply bg-white font-sans text-slate-900 antialiased;
+@keyframes thread-pull {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+
+/* ---------- Effects utilities can't express ---------- */
+
+/* Display type: Fraunces with the SOFT axis, for non-heading elements. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-variation-settings: "SOFT" 50;
+  letter-spacing: -0.02em;
+}
+
+/* A light "thread pull" shine that sweeps across a button on hover. */
+@utility thread-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.55) 47%,
+      rgb(255 255 255 / 0.15) 53%,
+      transparent 70%
+    );
+    transform: translateX(-110%);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
+    &:focus-visible::after {
+      animation: thread-pull 0.9s var(--ease-thread);
     }
+
+    @media (hover: hover) {
+      &:hover::after {
+        animation: thread-pull 0.9s var(--ease-thread);
+      }
+    }
+  }
+}
+
+/* ---------- Base ---------- */
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    line-height: 1.7;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    body {
+      transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+    }
+  }
+
+  /* Grain: a faint fabric-like noise over the whole page. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 50;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.05;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.1;
+  }
+
+  h3 {
+    line-height: 1.25;
+  }
+
+  /* Emphasis words in headings: italic marigold (accent-ink keeps AA on khadi). */
+  :is(h1, h2, h3) em {
+    font-style: italic;
+    color: var(--accent-ink);
+    font-variation-settings: "SOFT" 50, "WONK" 1;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--indigo);
   }
 }
