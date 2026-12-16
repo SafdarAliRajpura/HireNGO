@@ -120,18 +120,36 @@ export default function Navbar() {
             ))}
           </div>
 
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={toggleMenu}
-            aria-label={open ? navbar.menu.close : navbar.menu.open}
-            aria-expanded={open}
-            aria-controls={MENU_ID}
-            className={`relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-fg shadow-soft transition-colors hover:border-accent hover:text-accent-ink lg:hidden ${FOCUS_RING}`}
-          >
-            <Menu className={`${ICON_SWAP} ${open ? 'rotate-90 scale-50 opacity-0' : 'opacity-100'}`} />
-            <X className={`${ICON_SWAP} ${open ? 'opacity-100' : '-rotate-90 scale-50 opacity-0'}`} />
-          </button>
+          <div className="relative flex items-center gap-2 lg:hidden">
+            {/* Below lg the theme toggle sits beside the menu button, so the theme can change
+                in view of the page. It steps aside while the menu is open (the menu has its own). */}
+            <AnimatePresence initial={false}>
+              {!open && (
+                <motion.div
+                  key="theme-toggle"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  transition={reducedMotion ? { duration: 0 } : { duration: 0.2, ease }}
+                  className="flex"
+                >
+                  <ThemeToggle />
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={toggleMenu}
+              aria-label={open ? navbar.menu.close : navbar.menu.open}
+              aria-expanded={open}
+              aria-controls={MENU_ID}
+              className={`relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-fg shadow-soft transition-colors hover:border-accent hover:text-accent-ink ${FOCUS_RING}`}
+            >
+              <Menu className={`${ICON_SWAP} ${open ? 'rotate-90 scale-50 opacity-0' : 'opacity-100'}`} />
+              <X className={`${ICON_SWAP} ${open ? 'opacity-100' : '-rotate-90 scale-50 opacity-0'}`} />
+            </button>
+          </div>
         </motion.div>
       </motion.div>
 
