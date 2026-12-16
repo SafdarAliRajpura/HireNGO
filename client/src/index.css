@@ -67,6 +67,7 @@
   --animate-knot-pulse: knot-pulse 2.4s var(--ease-thread) infinite;
   --animate-stitch-run: stitch-run 0.8s linear infinite;
   --animate-weft-draw: weft-draw 0.9s var(--ease-thread);
+  --animate-stitch-spin: stitch-spin 8s linear infinite;
 
   @keyframes marquee {
     from {
@@ -93,6 +94,13 @@
   @keyframes stitch-run {
     to {
       stroke-dashoffset: calc(var(--stitch-period, 12px) * -1);
+    }
+  }
+
+  /* Turns a stitched ring slowly around its centre. */
+  @keyframes stitch-spin {
+    to {
+      rotate: 360deg;
     }
   }
 
