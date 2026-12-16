@@ -1,0 +1,69 @@
+import { ArrowLeft } from 'lucide-react'
+import { useLocation, useParams } from 'react-router'
+import JobsMessage from '../components/jobs/JobsMessage.jsx'
+import JobView from '../components/jobs/JobView.jsx'
+import PageLoader from '../components/layout/PageLoader.jsx'
+import ThreadLink from '../components/transitions/ThreadLink.jsx'
+import { pages } from '../data/pages.js'
+import useApi from '../hooks/useApi.js'
+import usePageMeta from '../hooks/usePageMeta.js'
+
+const copy = pages.jobDetail
+const WRAPPER = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
+const FOCUS_RING =
+  'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
+
+/** A single role at /jobs/:slug: what it involves, how to apply, the NGO and similar roles. */
+export default function JobDetail() {
+  const { slug } = useParams()
+  const { state } = useLocation()
+  const { status, data, error, retry } = useApi(`/jobs/${encodeURIComponent(slug)}`)
+  // While another role loads (say, from "More in"), the last one's data is stale, not current.
+  const current = data?.job?.slug === slug && status !== 'error' ? data : null
+  const notFound = status === 'error' && error?.status === 404
+
+  let meta = {}
+  if (current) meta = { title: current.job.title, description: current.job.summary }
+  else if (notFound) meta = copy.notFound.meta
+  usePageMeta(meta)
+
+  // Back to the listing with the same search and filters, when the reader came from there.
+  const backTo = `/jobs${typeof state?.from === 'string' && state.from.startsWith('?') ? state.from : ''}`
+  const backLink = (
+    <ThreadLink
+      to={backTo}
+      className={`inline-flex items-center gap-2 rounded-full py-1 text-sm font-semibold text-fg-muted transition-colors hover:text-fg motion-reduce:transition-none ${FOCUS_RING}`}
+    >
+      <ArrowLeft className="size-4" />
+      {copy.back}
+    </ThreadLink>
+  )
+
+  if (status === 'error') {
+    return (
+      <div className={`${WRAPPER} py-12 md:py-16`}>
+        {backLink}
+        {notFound ? (
+          <JobsMessage
+            as="h1"
+            heading={copy.notFound.heading}
+            body={copy.notFound.body}
+            action={{ label: copy.notFound.action, to: '/jobs' }}
+          />
+        ) : (
+          <JobsMessage
+            as="h1"
+            role="alert"
+            heading={copy.error.heading}
+            body={copy.error.body}
+            action={{ label: copy.error.action, onClick: retry }}
+          />
+        )}
+      </div>
+    )
+  }
+
+  if (!current) return <PageLoader />
+
+  return <JobView key={current.job.slug} job={current.job} related={current.related} backLink={backLink} />
+}

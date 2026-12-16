@@ -1,0 +1,99 @@
+import { CalendarDays, CircleAlert, Clock, Hourglass, Mail, Users } from 'lucide-react'
+import { pages } from '../../data/pages.js'
+import { formatDate, formatDeadline, isOpen, payParts } from '../../lib/jobFormat.js'
+import StitchLine from '../thread/StitchLine.jsx'
+import WovenPattern from '../thread/WovenPattern.jsx'
+
+const copy = pages.jobDetail
+const FOCUS_RING =
+  'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
+
+/**
+ * The apply card: pay, closing date and an "Apply by email" button that opens a message to the
+ * NGO with the role in the subject. Once a role closes, the button gives way to a notice.
+ */
+export default function ApplyPanel({ job, headingId }) {
+  const open = isOpen(job)
+  const pay = payParts(job.pay)
+  const deadline = formatDeadline(job)
+  const mailto = `mailto:${job.ngo.email}?subject=${encodeURIComponent(copy.apply.subject(job.title))}`
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="relative isolate overflow-hidden rounded-3xl border border-border bg-surface p-6 shadow-soft sm:p-8"
+    >
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 -z-10 h-28 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      >
+        <WovenPattern color="var(--fg)" weftColor="var(--accent)" density={1.2} opacity={0.08} />
+      </div>
+      <h2 id={headingId} className="font-sans text-xs font-semibold tracking-[0.2em] text-accent-ink uppercase">
+        {copy.apply.heading}
+      </h2>
+
+      <p className="mt-4 text-sm text-fg-muted">{copy.apply.pay}</p>
+      {pay ? (
+        <p className="mt-1 text-fg">
+          <span className="type-display block text-[1.625rem] leading-tight font-medium whitespace-nowrap">
+            {pay.amount}
+          </span>
+          <span className="text-sm text-fg-muted">{pay.period}</span>
+        </p>
+      ) : (
+        <p className="type-display mt-1 text-2xl leading-snug font-medium text-fg">{copy.apply.volunteer}</p>
+      )}
+
+      <dl className="mt-6 space-y-3 text-sm">
+        <div className="flex items-start gap-3">
+          <dt className="flex items-center gap-2 text-fg-muted">
+            <CalendarDays className="size-4 shrink-0" />
+            {copy.apply.deadline}
+          </dt>
+          <dd className="ml-auto text-right font-semibold text-fg">{formatDate(job.deadline)}</dd>
+        </div>
+        <div className="flex items-start gap-3">
+          <dt className="flex items-center gap-2 text-fg-muted">
+            <Clock className="size-4 shrink-0" />
+            {copy.apply.posted}
+          </dt>
+          <dd className="ml-auto text-right font-semibold text-fg">{formatDate(job.postedAt)}</dd>
+        </div>
+        <div className="flex items-start gap-3">
+          <dt className="flex items-center gap-2 text-fg-muted">
+            <Users className="size-4 shrink-0" />
+            {copy.apply.openings}
+          </dt>
+          <dd className="ml-auto text-right font-semibold text-fg">{job.openings}</dd>
+        </div>
+      </dl>
+
+      <StitchLine className="mt-6 text-border" />
+
+      {open ? (
+        <>
+          {deadline.soon && (
+            <p className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-madder">
+              <Hourglass className="size-4" />
+              {deadline.text}
+            </p>
+          )}
+          <a
+            href={mailto}
+            className={`thread-shine mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-indigo ${FOCUS_RING}`}
+          >
+            <Mail className="size-4" />
+            {copy.apply.action}
+          </a>
+          <p className="mt-3 text-xs text-fg-muted">{copy.apply.note}</p>
+        </>
+      ) : (
+        <p className="mt-5 flex items-start gap-2 text-sm font-semibold text-madder">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" />
+          {copy.apply.closed}
+        </p>
+      )}
+    </section>
+  )
+}

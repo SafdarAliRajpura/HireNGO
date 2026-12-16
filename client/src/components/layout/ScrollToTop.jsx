@@ -56,9 +56,12 @@ function scrollToHash(getLenis, hash, immediate) {
 /**
  * A new page starts at the top. A URL hash such as /#search scrolls to that element instead,
  * clear of the navbar. Uses Lenis when it is running, otherwise native scrolling.
+ * A navigation within the same page can pass state { keepScroll: true } (the jobs filters do)
+ * to stay where the reader is.
  */
 export default function ScrollToTop() {
-  const { pathname, hash, key } = useLocation()
+  const { pathname, hash, key, state } = useLocation()
+  const keepScroll = Boolean(state?.keepScroll)
   const lenis = useLenis()
   const lenisRef = useRef(lenis)
   const lastPathname = useRef(pathname)
@@ -79,9 +82,9 @@ export default function ScrollToTop() {
     // Jump straight to the target on first load; glide to it after a click.
     if (hash) return scrollToHash(getLenis, hash, isFirstRun)
     // Same page without a hash (say, the logo link while already on Home): glide back up.
-    if (!isFirstRun && !pathChanged) scrollToTop(getLenis(), false)
+    if (!isFirstRun && !pathChanged && !keepScroll) scrollToTop(getLenis(), false)
     return undefined
-  }, [pathname, hash, key])
+  }, [pathname, hash, key, keepScroll])
 
   // Declared after the effect above, so that effect still sees false on mount,
   // including StrictMode's second mount in development.

@@ -18,7 +18,8 @@ const LOOKS = {
 }
 
 /**
- * One entry from navLinks.js. Routes link as a NavLink, so the current page gets aria-current="page";
+ * One entry from navLinks.js. Routes link as a NavLink, so the current page gets aria-current="page"
+ * (Home only on "/" itself; other links on their sub-pages too, so Jobs stays current on a role);
  * hash links such as "/#partners" link plainly, since they point at a section rather than a page.
  * Both go through ThreadLink, which plays the thread curtain between pages.
  */
@@ -36,7 +37,7 @@ export default function NavItem({ link, look = 'bar', linkRef }) {
       {content}
     </ThreadLink>
   ) : (
-    <ThreadLink nav ref={linkRef} to={link.to} end className={styles.link}>
+    <ThreadLink nav ref={linkRef} to={link.to} end={link.to === '/'} className={styles.link}>
       {content}
     </ThreadLink>
   )

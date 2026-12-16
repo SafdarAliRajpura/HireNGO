@@ -1,0 +1,148 @@
+// Fictional NGOs for development. They match the partner names in client/src/data/partners.js.
+// The key becomes the NGO's slug, and jobs.js refers to NGOs by it.
+export const ngos = [
+  {
+    key: 'vidya-deep',
+    name: 'Vidya Deep Collective',
+    description:
+      'Runs bridge classes and teaching fellowships in government schools across Pune district, so children who fall behind in maths and reading catch up before they drop out.',
+    city: 'Pune',
+    state: 'Maharashtra',
+    email: 'careers@vidyadeep.example',
+    foundedYear: 2012,
+    causes: ['education'],
+    verified: true,
+  },
+  {
+    key: 'saaksharta-sangam',
+    name: 'Saaksharta Sangam',
+    description:
+      'An adult literacy network that holds evening and weekend classes in Jaipur’s bastis, teaching reading, numeracy and everyday digital skills to women and older learners.',
+    city: 'Jaipur',
+    state: 'Rajasthan',
+    email: 'volunteer@saakshartasangam.example',
+    foundedYear: 2009,
+    causes: ['education'],
+    verified: true,
+  },
+  {
+    key: 'ujjwal-path',
+    name: 'Ujjwal Path Foundation',
+    description:
+      'Supports first-generation learners and young people leaving care with tutoring, mentoring and career guidance, mostly online and in small groups in Ahmedabad.',
+    city: 'Ahmedabad',
+    state: 'Gujarat',
+    email: 'mentors@ujjwalpath.example',
+    foundedYear: 2015,
+    causes: ['education', 'child-welfare'],
+    verified: true,
+  },
+  {
+    key: 'sehat-saathi',
+    name: 'Sehat Saathi Health Trust',
+    description:
+      'Brings primary health care to villages around Lucknow through community health workers, mobile clinics and a free mental health helpline.',
+    city: 'Lucknow',
+    state: 'Uttar Pradesh',
+    email: 'jobs@sehatsaathi.example',
+    foundedYear: 2011,
+    causes: ['healthcare'],
+    verified: true,
+  },
+  {
+    key: 'hariyali-roots',
+    name: 'Hariyali Roots Collective',
+    description:
+      'Plants and cares for native urban forests in Bengaluru with schools, residents and companies, and tells the story of the city’s green cover.',
+    city: 'Bengaluru',
+    state: 'Karnataka',
+    email: 'people@hariyaliroots.example',
+    foundedYear: 2016,
+    causes: ['environment'],
+    verified: true,
+  },
+  {
+    key: 'swachh-kinara',
+    name: 'Swachh Kinara Initiative',
+    description:
+      'Organises weekly beach and estuary clean-ups along the Chennai coast and works with fishing communities to keep plastic out of the sea.',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    email: 'crew@swachhkinara.example',
+    foundedYear: 2018,
+    causes: ['environment'],
+    verified: true,
+  },
+  {
+    key: 'nari-udaan',
+    name: 'Nari Udaan Society',
+    description:
+      'Helps women in and around Bhopal earn and keep their own income through skills training, self-help groups, digital literacy and free legal advice.',
+    city: 'Bhopal',
+    state: 'Madhya Pradesh',
+    email: 'hr@nariudaan.example',
+    foundedYear: 2010,
+    causes: ['women-empowerment'],
+    verified: true,
+  },
+  {
+    key: 'bal-ankur',
+    name: 'Bal Ankur Foundation',
+    description:
+      'Runs two shelter homes and a drop-in centre in Kolkata for children who are homeless or at risk, with schooling, counselling and family tracing.',
+    city: 'Kolkata',
+    state: 'West Bengal',
+    email: 'join@balankur.example',
+    foundedYear: 2008,
+    causes: ['child-welfare'],
+    verified: true,
+  },
+  {
+    key: 'rahat',
+    name: 'Rahat Rapid Response',
+    description:
+      'Prepares coastal Odisha for cyclones and floods, and moves food, shelter kits and medical teams within 48 hours when disaster strikes anywhere in eastern India.',
+    city: 'Bhubaneswar',
+    state: 'Odisha',
+    email: 'respond@rahat.example',
+    foundedYear: 2013,
+    causes: ['disaster-relief'],
+    verified: true,
+  },
+  {
+    key: 'pashu-mitra',
+    name: 'Pashu Mitra Animal Shelter',
+    description:
+      'Rescues, treats and rehomes injured and abandoned animals in Hyderabad, and runs free sterilisation and vaccination drives for street dogs.',
+    city: 'Hyderabad',
+    state: 'Telangana',
+    email: 'care@pashumitra.example',
+    foundedYear: 2014,
+    causes: ['animal-welfare'],
+    verified: true,
+  },
+  {
+    key: 'gaon-sparsh',
+    name: 'Gaon Sparsh Trust',
+    description:
+      'Works with gram panchayats in Nashik district on water, soil and farm livelihoods, from check dams to drip irrigation and seed banks.',
+    city: 'Nashik',
+    state: 'Maharashtra',
+    email: 'team@gaonsparsh.example',
+    foundedYear: 2007,
+    causes: ['rural-development'],
+    verified: true,
+  },
+  {
+    key: 'neev',
+    name: 'Neev Livelihoods',
+    description:
+      'Builds farmer producer organisations and village enterprises in Jharkhand, so small farmers and women’s groups get a fair price for what they grow and make.',
+    city: 'Ranchi',
+    state: 'Jharkhand',
+    email: 'careers@neevlivelihoods.example',
+    foundedYear: 2017,
+    causes: ['rural-development', 'women-empowerment'],
+    verified: true,
+  },
+]

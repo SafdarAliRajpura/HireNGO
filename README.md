@@ -112,7 +112,7 @@ React stays on 18.3.1 on purpose. That is why routing uses `react-router` 7 (imp
 
 ```text
 HireNGO/
-├── package.json                    root scripts: dev:client, dev:server
+├── package.json                    root scripts: dev:client, dev:server, seed
 ├── client/                         React app (Vite)
 │   ├── index.html                  meta tags, favicon, no-flash theme script
 │   ├── vite.config.js              React and Tailwind plugins, /api dev proxy
@@ -126,6 +126,7 @@ HireNGO/
 │       │   ├── brand/              woven-H logo
 │       │   ├── home/               hero, loom, partner ribbon, impact, journey
 │       │   ├── icons/              hand-drawn LinkedIn icon
+│       │   ├── jobs/               job cards, search, filters, apply and NGO panels
 │       │   ├── layout/             layout, navbar, footer, cursor, loader, announcer
 │       │   ├── legal/              legal page, contents thread, reading progress
 │       │   ├── thread/             reusable thread motifs
@@ -133,9 +134,9 @@ HireNGO/
 │       │   └── ui/                 buttons, newsletter form, counters, social links
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
-│       ├── hooks/                  reduced motion, media queries, page meta, scrolling
-│       ├── lib/                    shared motion variants, colour helpers
-│       ├── pages/                  Home, About, Terms, Privacy, NotFound
+│       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting
+│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, NotFound
 │       ├── theme/                  ThemeProvider, useTheme
 │       └── three/                  WebGL stage helper and the two 3D scenes
 ├── server/                         Express API
@@ -144,10 +145,13 @@ HireNGO/
 │       ├── server.js               entry point: connects to MongoDB, starts listening
 │       ├── app.js                  Express app: CORS, JSON body, /api router, errors
 │       ├── config/db.js            MongoDB connection
+│       ├── constants/              allowed causes, job types, work modes and sorts
 │       ├── controllers/            route handlers
 │       ├── middleware/             notFound, errorHandler
-│       ├── models/                 Mongoose models (coming next)
-│       └── routes/                 /api router and route modules
+│       ├── models/                 Mongoose models: Ngo, Job
+│       ├── routes/                 /api router and route modules
+│       ├── seed/                   sample NGOs and jobs, and the script that loads them
+│       └── utils/                  HTTP errors, slugs
 └── docs/                           images for this README
 ```
 
@@ -194,7 +198,17 @@ npm install
 
 The client needs no environment file. During development, Vite passes every `/api` request on to `http://localhost:5000`.
 
-### 4. Run it
+### 4. Add sample data
+
+From the repository root, load 12 fictional NGOs and 24 open roles into your database:
+
+```bash
+npm run seed
+```
+
+It replaces whatever is in the `ngos` and `jobs` collections and touches nothing else. Run it again any time to reset the sample roles; their posting and closing dates are counted from the day you run it, so they stay current.
+
+### 5. Run it
 
 From the repository root, start the API and the app in two terminals:
 
@@ -208,7 +222,7 @@ npm run dev:server
 npm run dev:client
 ```
 
-Open **http://localhost:5173**. The API's health check is at **http://localhost:5000/api/health**.
+Open **http://localhost:5173** and **http://localhost:5173/jobs** for the listing. The API's health check is at **http://localhost:5000/api/health**.
 
 ## Scripts
 
@@ -216,12 +230,14 @@ Open **http://localhost:5173**. The API's health check is at **http://localhost:
 | :-- | :-- | :-- |
 | root | `npm run dev:client` | Start the client dev server (`npm --prefix client run dev`) |
 | root | `npm run dev:server` | Start the API with auto-restart (`npm --prefix server run dev`) |
+| root | `npm run seed` | Load the sample NGOs and jobs (`npm --prefix server run seed`) |
 | `client/` | `npm run dev` | Start the Vite dev server with hot reload |
 | `client/` | `npm run build` | Build for production into `client/dist` |
 | `client/` | `npm run preview` | Serve the production build locally |
 | `client/` | `npm run lint` | Lint the code with oxlint |
 | `server/` | `npm run dev` | Start the API and restart it on changes (nodemon) |
 | `server/` | `npm start` | Start the API with Node |
+| `server/` | `npm run seed` | Replace the `ngos` and `jobs` collections with the sample data |
 
 ## Routes
 
@@ -231,12 +247,14 @@ Open **http://localhost:5173**. The API's health check is at **http://localhost:
 | :-- | :-- |
 | `/` | Home: hero, partner ribbon, impact metrics, How it works |
 | `/#search`, `/#partners`, `/#how-it-works` | Sections of the home page, used by the navbar, footer and buttons |
+| `/jobs` | Jobs and volunteering: search, filter by cause, type and work mode, sort and page through open roles. Filters live in the URL, e.g. `/jobs?q=teacher&type=volunteer` |
+| `/jobs/:slug` | One role: the full description, an "Apply by email" panel, the NGO and more roles in the same cause |
 | `/about` | About Us, "The Weave" |
 | `/terms` | Terms of Service |
 | `/privacy` | Privacy Policy |
 | any other path | A "loose thread" 404 page |
 
-About, Terms, Privacy and the 404 page are lazy-loaded. The three.js scenes load in chunks of their own once the browser is idle, so they never block the first paint.
+Jobs, the role page, About, Terms, Privacy and the 404 page are lazy-loaded. The three.js scenes load in chunks of their own once the browser is idle, so they never block the first paint.
 
 ### API
 
@@ -245,6 +263,8 @@ Base URL in development: `http://localhost:5000/api` (or `/api` from the client,
 | Method | Endpoint | Description |
 | :-- | :-- | :-- |
 | `GET` | `/api/health` | Service and database status |
+| `GET` | `/api/jobs` | Open roles, newest first, with search, filters and pages |
+| `GET` | `/api/jobs/:slug` | One role with its NGO, plus up to three open roles in the same cause |
 
 ```json
 {
@@ -253,6 +273,30 @@ Base URL in development: `http://localhost:5000/api` (or `/api` from the client,
   "uptime": 12.34
 }
 ```
+
+`GET /api/jobs` takes these query parameters, all optional. It lists only open roles whose closing date has not passed.
+
+| Parameter | Values | Default |
+| :-- | :-- | :-- |
+| `q` | Search words. Each word must match the start of a word in the title, summary, skills, cause, type, work mode, commitment, city, state or NGO name, so `teacher pune` finds teaching roles in Pune | none |
+| `category` | `education`, `healthcare`, `environment`, `women-empowerment`, `child-welfare`, `disaster-relief`, `animal-welfare`, `rural-development` | all causes |
+| `type` | `job` (paid) or `volunteer` | both |
+| `mode` | `on-site`, `hybrid` or `remote` | any |
+| `sort` | `newest` or `closing` | `newest` |
+| `page` | 1 to 1000 | `1` |
+| `limit` | 1 to 48 | `12` |
+
+```json
+{
+  "jobs": [{ "title": "Mathematics Teaching Fellow", "slug": "mathematics-teaching-fellow-vidya-deep", "ngo": { "name": "Vidya Deep Collective", "verified": true }, "...": "..." }],
+  "total": 24,
+  "page": 1,
+  "pages": 2,
+  "limit": 12
+}
+```
+
+An unknown value returns `400` with a message that lists the allowed values. `GET /api/jobs/:slug` returns `{ "job": { ... }, "related": [ ... ] }`, or `404` when there is no such role.
 
 Errors come back as JSON, `{ "message": "..." }`, with a stack trace outside production. Unknown routes return `404`.
 
@@ -295,6 +339,7 @@ Extras:
 - [x] Thread curtain page transitions, with focus moved and the page title announced
 - [x] Needle cursor with a trailing thread
 - [x] Loom loading screen
+- [x] Jobs and volunteering: a listing with search, cause chips, type and work-mode toggles, sorting and pages, a page for each role with an "Apply by email" panel, and a seed script with 24 sample roles
 - [x] Day and night themes that follow the OS setting, remember the visitor's choice, never flash the wrong theme on reload and switch with an indigo-dip transition
 
 ## Placeholders to replace
@@ -307,19 +352,20 @@ All copy, numbers and lists live in `client/src/data/`, so each of these is a da
 | **Stats** | `client/src/data/stats.js` | Sample figures, used by the hero, partner ribbon and impact metrics |
 | **Advisors** | `client/src/data/advisors.js` | A fictional advisory board |
 | **Legal text** | `client/src/data/legal/terms.js` and `privacy.js` | Placeholder text, to be replaced with text approved by a legal team |
+| **Sample NGOs and roles** | `server/src/seed/ngos.js` and `jobs.js` | Twelve fictional NGOs (the partner names) and 24 fictional roles. Their emails use `.example` addresses, so "Apply by email" goes nowhere real |
 | Story milestones | `client/src/data/milestones.js` | A sample timeline for the About page |
 | Contact details | `client/src/data/site.js` | `hello@hirengo.example` is a placeholder address |
 | Social links | `client/src/data/socials.js` | Every link points to `#` for now |
 
 Not built yet, and marked with a `TODO` in the code:
 
-- **Job search:** the hero search goes to `/jobs?q=…`, which shows the 404 page until the jobs listing exists.
 - **Newsletter:** the sign-up form validates the address and simulates the request until a `/api/newsletter` endpoint exists.
 
 ## What's next
 
-- [ ] Opportunity listings with search and filters by cause and location
-- [ ] NGO profiles and opportunity posting
+- [ ] NGO profile pages
+- [ ] Opportunity posting for NGOs (the "Post a Job" button still points at the hero search)
+- [ ] Applying on the site instead of by email
 - [ ] Sign-up and login for job seekers, volunteers and NGOs
 - [ ] Newsletter endpoint
 - [ ] Deployment

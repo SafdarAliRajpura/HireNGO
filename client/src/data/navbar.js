@@ -9,6 +9,6 @@ export const navbar = {
   },
   actions: [
     { id: 'post-job', label: 'Post a Job', to: '/#search', variant: 'secondary' },
-    { id: 'volunteer', label: 'Volunteer', to: '/#search', variant: 'primary' },
+    { id: 'volunteer', label: 'Volunteer', to: '/jobs?type=volunteer', variant: 'primary' },
   ],
 }

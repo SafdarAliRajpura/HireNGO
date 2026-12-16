@@ -97,7 +97,6 @@ export default function Hero() {
     const params = new URLSearchParams()
     if (q) params.set('q', q)
     if (selectedCategory) params.set('category', selectedCategory)
-    // TODO: /jobs shows the 404 page until the jobs listing is built.
     navigate(`${hero.search.path}?${params}`)
   }
 
