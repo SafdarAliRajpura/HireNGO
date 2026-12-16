@@ -9,6 +9,8 @@ import {
   WebGLRenderer,
 } from 'three'
 
+export { supportsWebGL } from './webgl.js'
+
 const PHONE_QUERY = '(max-width: 767px)'
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const MAX_DELTA = 0.1 // seconds; stops big jumps after a pause or a slow frame
@@ -17,22 +19,6 @@ function matchesQuery(query) {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     ? window.matchMedia(query).matches
     : false
-}
-
-let webglSupport
-
-/** True when the browser can create a WebGL context. The result is cached. */
-export function supportsWebGL() {
-  if (webglSupport !== undefined) return webglSupport
-  try {
-    const canvas = document.createElement('canvas')
-    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl')
-    webglSupport = Boolean(gl)
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-  } catch {
-    webglSupport = false
-  }
-  return webglSupport
 }
 
 const PALETTES = {

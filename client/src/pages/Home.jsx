@@ -1,4 +1,5 @@
 import Hero from '../components/home/Hero.jsx'
+import HowItWorks from '../components/home/HowItWorks.jsx'
 import ImpactMetrics from '../components/home/ImpactMetrics.jsx'
 import PartnerMarquee from '../components/home/PartnerMarquee.jsx'
 import { pages } from '../data/pages.js'
@@ -14,6 +15,7 @@ export default function Home() {
       <Hero />
       <PartnerMarquee />
       <ImpactMetrics />
+      <HowItWorks />
     </>
   )
 }

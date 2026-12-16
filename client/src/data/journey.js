@@ -29,3 +29,12 @@ export const journey = [
     icon: 'TrendingUp',
   },
 ]
+
+// Copy around the steps in the home page's "How it works" section.
+export const journeySection = {
+  eyebrow: 'How it works',
+  heading: { lead: 'One thread,', emphasis: 'four steps' },
+  stepLabel: 'Step', // shown as "Step 01"
+  railLabel: 'How it works steps',
+  goToStep: 'Go to step', // read as "Go to step 2: Match"
+}
