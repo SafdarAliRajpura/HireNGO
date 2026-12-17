@@ -10,6 +10,9 @@
 
 **A web platform that connects NGOs with job seekers and volunteers.**
 
+**[Try the live demo →](https://hirengo.onrender.com)**<br />
+<sub>It runs on a free plan, so the first visit after a quiet spell takes about a minute to wake up.</sub>
+
 <br />
 
 <a href="#tech-stack"><img alt="React 18.3" src="https://img.shields.io/badge/React-18.3-f2a20c?style=flat-square&logo=react&logoColor=white&labelColor=1b1f4b"></a>
@@ -290,27 +293,41 @@ The server tests start their own MongoDB in memory and never read `server/.env`,
 
 ## Deploy the demo
 
-The demo runs as one free web service on [Render](https://render.com). It builds the React app and serves it from the same address as the API, so the session cookie stays first-party and there is one thing to deploy. [`render.yaml`](render.yaml) describes the service, and [decision 0002](docs/decisions/0002-demo-hosting.md) explains the choices.
+The demo is live at **https://hirengo.onrender.com**. It runs as one free web service on [Render](https://render.com), which builds the React app and serves it from the same address as the API, so the session cookie stays first-party and there is one thing to deploy. [`render.yaml`](render.yaml) describes the service, and [decision 0002](docs/decisions/0002-demo-hosting.md) explains the choices.
 
 You need a Render account (sign in with GitHub), your Atlas cluster and, for error tracking, a [Sentry](https://sentry.io) account. All three have free plans.
 
 ### 1. Prepare the database
 
-1. **Give the demo its own database.** Copy your Atlas connection string and put `hirengo-demo` as the database name (the part after `.mongodb.net/`). Local experiments then never touch the demo.
-2. **Let Render reach Atlas.** In Atlas, open **Network Access** and add the outbound IP addresses that Render lists for your service. For a demo you can allow `0.0.0.0/0` instead; then the database user's long, random password is what protects the data.
-3. **Load the sample roles and demo accounts** from your machine. Values set in the terminal win over `server/.env`, so this seeds the demo database only:
+1. **Give the demo its own database user.** In Atlas, open **Database Users → Add New Database User**. Name it `hirengo-demo`, choose **Autogenerate Secure Password**, and under **Specific Privileges** give it only `readWrite` on the database `hirengo-demo`. If its password ever leaks, nothing else on the cluster is exposed.
+2. **Build the demo connection string.** Start from the one in `server/.env`, then change three parts: the username to `hirengo-demo`, the password to the new one, and the database name (between `.mongodb.net/` and `?`) to `hirengo-demo`. Keep it out of `server/.env`, so local experiments never touch the demo.
+3. **Let Render reach Atlas.** In Atlas, open **IP Access List → Add IP Address** and enter `0.0.0.0/0`, because the free plan has no fixed address. The database users' long, random passwords are then what protect the data.
+4. **Load the sample roles and demo accounts** from your machine. Choose a demo password of 10 or more characters; the three demo accounts log in with it. In one PowerShell window at the repository root, run these one at a time:
+
+   ```text
+   $env:MONGODB_URI = '<demo connection string>'
+   $env:DEMO_PASSWORD = '<demo password>'
+   ```
 
    ```powershell
-   $env:MONGODB_URI = "<demo connection string>"; $env:DEMO_PASSWORD = "<demo password>"; npm run seed; Remove-Item Env:MONGODB_URI, Env:DEMO_PASSWORD
+   $env:MONGODB_URI.Contains('/hirengo-demo?')
    ```
 
-   ```bash
-   MONGODB_URI="<demo connection string>" DEMO_PASSWORD="<demo password>" npm run seed
+   ```powershell
+   npm run seed
    ```
+
+   ```powershell
+   Remove-Item Env:MONGODB_URI, Env:DEMO_PASSWORD
+   ```
+
+   Single quotes keep a `$` in a password as typed. The check must print `True` before you seed. Values set in the terminal win over `server/.env`, so the seed touches the demo database only. It should end with `Seeded 12 NGOs and 24 jobs.` and `Created 3 demo accounts: ...`; "bad auth" means the username or password in the connection string is wrong.
+
+   In bash: `MONGODB_URI='<demo connection string>' DEMO_PASSWORD='<demo password>' npm run seed`.
 
 ### 2. Create two Sentry projects (optional)
 
-Create a **Node.js** project for the server and a **React** project for the browser, and copy each one's DSN (**Project settings → Client Keys (DSN)**). Without them the demo runs the same, with error tracking off.
+Create an **Express** project named `hirengo-server` and a **React** project named `hirengo-web`, and copy each one's DSN: the `dsn:` address in Sentry's setup code, or **Settings → Projects → (project) → Client Keys (DSN)**. Skip Sentry's install steps; the code is already here. Without the DSNs the demo runs the same, with error tracking off.
 
 ### 3. Create the service
 
@@ -556,7 +573,7 @@ The road from here to a full application is written up in two documents:
 - **[Product plan](docs/PRODUCT_PLAN.md):** decisions, user roles, site map, features by phase, architecture and roadmap.
 - **[MVP spec](docs/MVP_SPEC.md):** the three core journeys with acceptance criteria, plus the statuses, data model, API, notifications and definition of done for the first release.
 
-**Phase 0: foundations** (in progress)
+**Phase 0: foundations** (done)
 
 - [x] Versioned API at `/api/v1` with one error format (`message`, `code`, `fields`)
 - [x] Request validation with Zod
@@ -566,7 +583,7 @@ The road from here to a full application is written up in two documents:
 - [x] Error tracking with Sentry for the server and the browser, on when a DSN is set
 - [x] Trial of an auth library for sign-up and sign-in: Better Auth, with 21 tests ([decision 0001](docs/decisions/0001-auth-library.md))
 - [x] App shell and form components for the signed-in areas: a top bar, a side rail that folds to icons, a phone tab bar with a "More" sheet, a login page, route guards for each account type and demo accounts in the seed
-- [ ] Demo deployment: the Render Blueprint, production server and guide are ready ([Deploy the demo](#deploy-the-demo)); live once the service is created
+- [x] Demo deployment on Render, live at [hirengo.onrender.com](https://hirengo.onrender.com) ([Deploy the demo](#deploy-the-demo))
 
 Next up from the plan:
 

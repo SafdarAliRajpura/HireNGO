@@ -29,7 +29,7 @@ The demo has to be free, deploy itself from `master`, run on HTTPS close to Indi
 - **Service:** free plan, Singapore, Node 22 like CI, health check at `/api/health`, and a deploy only after the GitHub checks pass.
 - **Address:** `CLIENT_URL` when set, otherwise Render's `RENDER_EXTERNAL_URL`. Production refuses to start without one.
 - **Visitor address:** Express works it out from Render's proxy header (`TRUST_PROXY=1`) and passes it to Better Auth in a header of our own, replacing any value a client sends. Better Auth skips a forwarded header that lists more than one address, and its sign-in limits would then fall back to one bucket shared by every visitor.
-- **Database:** the same Atlas cluster with a separate `hirengo-demo` database, seeded from a laptop, because the free plan has no shell.
+- **Database:** the same Atlas cluster with a separate `hirengo-demo` database and its own database user, which can read and write that database only. It is seeded from a laptop, because the free plan has no shell.
 - **Headers:**
   - A Content-Security-Policy built from the served `index.html`: scripts come only from the site, and its inline theme script is allowed by hash.
   - The browser may send error reports to the Sentry project's address.
