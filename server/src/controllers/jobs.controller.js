@@ -1,13 +1,10 @@
-import { CATEGORIES, JOB_SORTS, JOB_TYPES, WORK_MODES } from '../constants/jobOptions.js'
+import { DEFAULT_LIMIT } from '../constants/paging.js'
 import Job from '../models/Job.js'
 import Ngo from '../models/Ngo.js'
 import httpError from '../utils/httpError.js'
 
-const DEFAULT_LIMIT = 12
-const MAX_LIMIT = 48
 const MAX_QUERY_LENGTH = 100
 const MAX_SEARCH_WORDS = 6
-const MAX_PAGE = 1000
 const RELATED_LIMIT = 3
 
 // Cards need only these NGO fields; the detail page gets the whole NGO.
@@ -30,25 +27,6 @@ function openFilter() {
 
 function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-/** A query value that must be one of `allowed`; missing or empty gives undefined. */
-function oneOf(value, allowed, name) {
-  if (value === undefined || value === '') return undefined
-  if (typeof value !== 'string' || !allowed.includes(value)) {
-    throw httpError(400, `Unknown ${name}. Use one of: ${allowed.join(', ')}.`)
-  }
-  return value
-}
-
-/** A whole number from 1 to max; missing gives the fallback. */
-function wholeNumber(value, fallback, name, max) {
-  if (value === undefined || value === '') return fallback
-  const number = typeof value === 'string' && /^\d{1,6}$/.test(value) ? Number(value) : Number.NaN
-  if (!Number.isInteger(number) || number < 1 || number > max) {
-    throw httpError(400, `${name} must be a whole number from 1 to ${max}.`)
-  }
-  return number
 }
 
 /**
@@ -76,7 +54,6 @@ function stem(word) {
  */
 async function searchFilter(q) {
   if (q === undefined) return undefined
-  if (typeof q !== 'string') throw httpError(400, 'q must be a single search term.')
   const words = q
     .trim()
     .slice(0, MAX_QUERY_LENGTH)
@@ -111,31 +88,25 @@ async function searchFilter(q) {
 }
 
 /**
- * GET /api/jobs
- * Query: q (search words), category, type (job | volunteer), mode (on-site | hybrid | remote),
- * sort (newest | closing), page (1 to 1000), limit (1 to 48, default 12).
- * Returns { jobs, total, page, pages, limit }; each job carries a short ngo object.
+ * GET /api/v1/jobs
+ * Query (checked by listJobsQuery): q (search words), category, type (job | volunteer),
+ * mode (on-site | hybrid | remote), sort (newest | closing), page (1 to 1000), limit (1 to 48, default 12).
+ * Returns { items, total, page, pages, limit }; each job carries a short ngo object.
  */
 export async function listJobs(req, res) {
-  const { q, category, type, mode, sort, page, limit } = req.query
+  const { q, category, type, mode, sort = 'newest', page: pageNumber = 1, limit: pageSize = DEFAULT_LIMIT } =
+    req.valid.query
 
   const filter = openFilter()
-  const chosenCategory = oneOf(category, CATEGORIES, 'category')
-  const chosenType = oneOf(type, JOB_TYPES, 'type')
-  const chosenMode = oneOf(mode, WORK_MODES, 'mode')
-  const chosenSort = oneOf(sort, JOB_SORTS, 'sort') ?? 'newest'
-  const pageNumber = wholeNumber(page, 1, 'page', MAX_PAGE)
-  const pageSize = wholeNumber(limit, DEFAULT_LIMIT, 'limit', MAX_LIMIT)
-
-  if (chosenCategory) filter.category = chosenCategory
-  if (chosenType) filter.type = chosenType
-  if (chosenMode) filter.mode = chosenMode
+  if (category) filter.category = category
+  if (type) filter.type = type
+  if (mode) filter.mode = mode
   const search = await searchFilter(q)
   if (search) Object.assign(filter, search)
 
-  const [jobs, total] = await Promise.all([
+  const [items, total] = await Promise.all([
     Job.find(filter)
-      .sort(SORTS[chosenSort])
+      .sort(SORTS[sort])
       .skip((pageNumber - 1) * pageSize)
       .limit(pageSize)
       .select(LIST_FIELDS)
@@ -145,7 +116,7 @@ export async function listJobs(req, res) {
   ])
 
   res.json({
-    jobs,
+    items,
     total,
     page: pageNumber,
     pages: Math.max(1, Math.ceil(total / pageSize)),
@@ -154,7 +125,7 @@ export async function listJobs(req, res) {
 }
 
 /**
- * GET /api/jobs/:slug
+ * GET /api/v1/jobs/:slug
  * Returns { job, related }: the full job with its NGO (closed roles too, so old links still work)
  * and up to three other open roles in the same cause.
  */

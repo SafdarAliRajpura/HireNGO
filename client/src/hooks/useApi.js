@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { getJson } from '../lib/api.js'
 
 /**
- * Loads /api<path> and reloads whenever the path changes. A newer request cancels the older one.
+ * Loads /api/v1<path> and reloads whenever the path changes. A newer request cancels the older one.
  * status is 'loading', 'success' or 'error'. While a new path loads, data keeps the last
  * response and dataPath says which path it came from, so a page can keep showing it instead
  * of flashing empty. retry() loads the same path again.

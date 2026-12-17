@@ -1,3 +1,5 @@
-export default function notFound(req, res) {
-  res.status(404).json({ message: `Not found: ${req.originalUrl}` })
+import httpError from '../utils/httpError.js'
+
+export default function notFound(req) {
+  throw httpError(404, `Not found: ${req.originalUrl}`)
 }

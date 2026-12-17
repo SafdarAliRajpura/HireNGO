@@ -1,0 +1,32 @@
+import { z } from 'zod'
+import { CATEGORIES, JOB_SORTS, JOB_TYPES, WORK_MODES } from '../constants/jobOptions.js'
+import { MAX_LIMIT, MAX_PAGE } from '../constants/paging.js'
+
+// An empty query value (?category=) means the same as leaving it out.
+const blankToUndefined = (value) => (value === '' ? undefined : value)
+const optional = (schema) => z.preprocess(blankToUndefined, schema.optional())
+
+const choice = (values, name) =>
+  optional(z.enum(values, { error: `Unknown ${name}. Use one of: ${values.join(', ')}.` }))
+
+function wholeNumber(name, max) {
+  const message = `${name} must be a whole number from 1 to ${max}.`
+  return optional(
+    z
+      .string({ error: message })
+      .regex(/^\d{1,6}$/, message)
+      .transform(Number)
+      .pipe(z.number().int().min(1, message).max(max, message)),
+  )
+}
+
+/** GET /api/v1/jobs. Unknown parameters are refused. */
+export const listJobsQuery = z.strictObject({
+  q: optional(z.string({ error: 'q must be a single search term.' })),
+  category: choice(CATEGORIES, 'category'),
+  type: choice(JOB_TYPES, 'type'),
+  mode: choice(WORK_MODES, 'mode'),
+  sort: choice(JOB_SORTS, 'sort'),
+  page: wholeNumber('page', MAX_PAGE),
+  limit: wholeNumber('limit', MAX_LIMIT),
+})

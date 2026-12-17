@@ -25,7 +25,7 @@ const SKELETONS = Array.from({ length: 6 }, (_, i) => i)
 
 /**
  * Jobs and volunteering: search, filter and browse open roles. The filters live in the URL,
- * the results come from GET /api/jobs, and each card opens the role's own page.
+ * the results come from GET /api/v1/jobs, and each card opens the role's own page.
  */
 export default function Jobs() {
   usePageMeta(page.meta)
@@ -83,7 +83,7 @@ export default function Jobs() {
         ))}
       </ul>
     )
-  } else if (data.jobs.length === 0) {
+  } else if (data.items.length === 0) {
     results = (
       <JobsMessage
         heading={page.empty.heading}
@@ -101,7 +101,7 @@ export default function Jobs() {
           animate="visible"
           className={`grid gap-6 transition-opacity duration-300 sm:grid-cols-2 lg:grid-cols-3 motion-reduce:transition-none ${updating ? 'opacity-50' : ''}`}
         >
-          {data.jobs.map((job) => (
+          {data.items.map((job) => (
             <motion.li key={job._id} variants={fadeUp}>
               <JobCard job={job} from={search} />
             </motion.li>

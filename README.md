@@ -19,6 +19,7 @@
 <a href="#tech-stack"><img alt="Express 5" src="https://img.shields.io/badge/Express-5-f2a20c?style=flat-square&logo=express&logoColor=white&labelColor=1b1f4b"></a>
 <a href="#tech-stack"><img alt="MongoDB Atlas" src="https://img.shields.io/badge/MongoDB-Atlas-f2a20c?style=flat-square&logo=mongodb&logoColor=white&labelColor=1b1f4b"></a>
 <a href="#prerequisites"><img alt="Node.js 20.19 or newer" src="https://img.shields.io/badge/Node.js-%E2%89%A5%2020.19-f2a20c?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1b1f4b"></a>
+<a href="https://github.com/SafdarAliRajpura/HireNGO/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/SafdarAliRajpura/HireNGO/actions/workflows/ci.yml/badge.svg?branch=master"></a>
 <a href="#completed-this-week"><img alt="Week 1: complete" src="https://img.shields.io/badge/week%201-complete-f6f1e7?style=flat-square&labelColor=1b1f4b"></a>
 
 <br />
@@ -98,12 +99,21 @@ Reusable motifs live in `client/src/components/thread/`: `StitchBorder`, `Thread
 | | `three` (raw three.js, no React wrapper) | 0.187.0 |
 | **Icons** | `lucide-react` | 1.92.0 |
 | | `@icons-pack/react-simple-icons` | 13.16.0 |
-| **Linting** | `oxlint` | 1.98.0 |
+| **Linting** | `oxlint` (client and server) | 1.98.0 |
 | **API** | `express` | 5.3.0 |
 | | `cors` | 2.8.6 |
 | | `dotenv` | 18.0.10 |
 | | `nodemon` (development) | 3.1.14 |
+| **Validation** | `zod` | 4.6.7 |
+| **Security** | `helmet` | 8.3.1 |
+| | `express-rate-limit` | 8.7.6 |
+| **Logging** | `pino`, `pino-http` | 10.4.0, 11.0.0 |
+| | `pino-pretty` (development) | 13.2.0 |
 | **Database** | `mongoose`, with MongoDB Atlas | 9.13.6 |
+| **Testing** | `vitest` (client and server) | 4.1.12 |
+| | `supertest` | 7.3.2 |
+| | `mongodb-memory-server` | 12.0.0 |
+| **CI** | GitHub Actions | |
 | **Runtime** | Node.js | 20.19 or newer |
 
 React stays on 18.3.1 on purpose. That is why routing uses `react-router` 7 (imported from `"react-router"`) and the 3D scenes use raw three.js: the current React wrappers for three.js need React 19.
@@ -112,10 +122,12 @@ React stays on 18.3.1 on purpose. That is why routing uses `react-router` 7 (imp
 
 ```text
 HireNGO/
-├── package.json                    root scripts: dev:client, dev:server, seed
+├── package.json                    root scripts: dev, seed, test, lint, build
+├── .github/workflows/ci.yml        lint, tests and build on every push and pull request
 ├── client/                         React app (Vite)
 │   ├── index.html                  meta tags, favicon, no-flash theme script
 │   ├── vite.config.js              React and Tailwind plugins, /api dev proxy
+│   ├── vitest.config.js            unit tests (files named *.test.js next to the code)
 │   ├── public/logos/               partner NGO logos (placeholders)
 │   └── src/
 │       ├── main.jsx                entry point
@@ -135,23 +147,26 @@ HireNGO/
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, with their tests
 │       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, NotFound
 │       ├── theme/                  ThemeProvider, useTheme
 │       └── three/                  WebGL stage helper and the two 3D scenes
 ├── server/                         Express API
 │   ├── .env.example                placeholder settings (copy to .env)
+│   ├── vitest.config.js            API tests against an in-memory MongoDB
+│   ├── tests/                      API and error-handling tests, test database helpers
 │   └── src/
 │       ├── server.js               entry point: connects to MongoDB, starts listening
-│       ├── app.js                  Express app: CORS, JSON body, /api router, errors
-│       ├── config/db.js            MongoDB connection
-│       ├── constants/              allowed causes, job types, work modes and sorts
+│       ├── app.js                  Express app: logging, security headers, CORS, rate limit, /api router, errors
+│       ├── config/                 MongoDB connection, logger
+│       ├── constants/              allowed causes, job types, work modes, sorts and paging
 │       ├── controllers/            route handlers
-│       ├── middleware/             notFound, errorHandler
+│       ├── middleware/             request ids and logs, rate limit, validation, operator-key guard, 404, errors
 │       ├── models/                 Mongoose models: Ngo, Job
-│       ├── routes/                 /api router and route modules
-│       ├── seed/                   sample NGOs and jobs, and the script that loads them
-│       └── utils/                  HTTP errors, slugs
+│       ├── routes/                 /api router, /api/v1 router and route modules
+│       ├── seed/                   sample NGOs and jobs, the loader and the seed script
+│       ├── utils/                  HTTP errors, validation errors, slugs
+│       └── validation/             Zod schemas for requests
 └── docs/                           product plan, MVP spec and images for this README
 ```
 
@@ -185,6 +200,8 @@ Open `server/.env` and put your Atlas connection string in `MONGODB_URI`. The fi
 | `NODE_ENV` | `development` or `production` | `development` |
 | `MONGODB_URI` | MongoDB Atlas connection string | **required** |
 | `CLIENT_URL` | Origin allowed by CORS | `http://localhost:5173` |
+| `LOG_LEVEL` | `debug`, `info`, `warn`, `error` or `silent` | `info` |
+| `TRUST_PROXY` | How many proxies sit in front of the API when hosted (for example `1` on Render), so rate limits see the visitor's address | `0` |
 
 > [!TIP]
 > If your database password contains special characters such as `@`, `#` or `/`, URL-encode them in `MONGODB_URI` (for example `@` becomes `%40`).
@@ -224,6 +241,18 @@ npm run dev:client
 
 Open **http://localhost:5173** and **http://localhost:5173/jobs** for the listing. The API's health check is at **http://localhost:5000/api/health**.
 
+### 6. Run the checks
+
+From the repository root:
+
+```bash
+npm run lint
+npm test
+npm run build
+```
+
+The server tests start their own MongoDB in memory and never read `server/.env`, so they cannot touch your Atlas data. The first run downloads the MongoDB binary (about 80 MB) once. GitHub Actions runs the same checks on every push and pull request.
+
 ## Scripts
 
 | Where | Command | What it does |
@@ -231,13 +260,19 @@ Open **http://localhost:5173** and **http://localhost:5173/jobs** for the listin
 | root | `npm run dev:client` | Start the client dev server (`npm --prefix client run dev`) |
 | root | `npm run dev:server` | Start the API with auto-restart (`npm --prefix server run dev`) |
 | root | `npm run seed` | Load the sample NGOs and jobs (`npm --prefix server run seed`) |
+| root | `npm test` | Run the server tests, then the client tests |
+| root | `npm run lint` | Lint the server, then the client |
+| root | `npm run build` | Build the client |
 | `client/` | `npm run dev` | Start the Vite dev server with hot reload |
 | `client/` | `npm run build` | Build for production into `client/dist` |
 | `client/` | `npm run preview` | Serve the production build locally |
 | `client/` | `npm run lint` | Lint the code with oxlint |
+| `client/` | `npm test` | Run the unit tests once (`npm run test:watch` keeps them running) |
 | `server/` | `npm run dev` | Start the API and restart it on changes (nodemon) |
 | `server/` | `npm start` | Start the API with Node |
 | `server/` | `npm run seed` | Replace the `ngos` and `jobs` collections with the sample data |
+| `server/` | `npm test` | Run the API tests against an in-memory MongoDB (`npm run test:watch` keeps them running) |
+| `server/` | `npm run lint` | Lint the code and tests with oxlint |
 
 ## Routes
 
@@ -258,13 +293,13 @@ Jobs, the role page, About, Terms, Privacy and the 404 page are lazy-loaded. The
 
 ### API
 
-Base URL in development: `http://localhost:5000/api` (or `/api` from the client, through the proxy).
+The API is versioned: everything lives under `/api/v1`, except the health check, which stays at `/api/health` for hosting probes. In development the base URL is `http://localhost:5000/api/v1` (or `/api/v1` from the client, through the proxy).
 
 | Method | Endpoint | Description |
 | :-- | :-- | :-- |
 | `GET` | `/api/health` | Service and database status |
-| `GET` | `/api/jobs` | Open roles, newest first, with search, filters and pages |
-| `GET` | `/api/jobs/:slug` | One role with its NGO, plus up to three open roles in the same cause |
+| `GET` | `/api/v1/jobs` | Open roles, newest first, with search, filters and pages |
+| `GET` | `/api/v1/jobs/:slug` | One role with its NGO, plus up to three open roles in the same cause |
 
 ```json
 {
@@ -274,7 +309,7 @@ Base URL in development: `http://localhost:5000/api` (or `/api` from the client,
 }
 ```
 
-`GET /api/jobs` takes these query parameters, all optional. It lists only open roles whose closing date has not passed.
+`GET /api/v1/jobs` takes these query parameters, all optional. It lists only open roles whose closing date has not passed.
 
 | Parameter | Values | Default |
 | :-- | :-- | :-- |
@@ -288,7 +323,7 @@ Base URL in development: `http://localhost:5000/api` (or `/api` from the client,
 
 ```json
 {
-  "jobs": [{ "title": "Mathematics Teaching Fellow", "slug": "mathematics-teaching-fellow-vidya-deep", "ngo": { "name": "Vidya Deep Collective", "verified": true }, "...": "..." }],
+  "items": [{ "title": "Mathematics Teaching Fellow", "slug": "mathematics-teaching-fellow-vidya-deep", "ngo": { "name": "Vidya Deep Collective", "verified": true }, "...": "..." }],
   "total": 24,
   "page": 1,
   "pages": 2,
@@ -296,9 +331,37 @@ Base URL in development: `http://localhost:5000/api` (or `/api` from the client,
 }
 ```
 
-An unknown value returns `400` with a message that lists the allowed values. `GET /api/jobs/:slug` returns `{ "job": { ... }, "related": [ ... ] }`, or `404` when there is no such role.
+An unknown parameter or value returns `400 VALIDATION_FAILED`, with a message for each field; an unknown cause lists the allowed ones. `GET /api/v1/jobs/:slug` returns `{ "job": { ... }, "related": [ ... ] }`, or `404 NOT_FOUND` when there is no such role.
 
-Errors come back as JSON, `{ "message": "..." }`, with a stack trace outside production. Unknown routes return `404`.
+#### Errors
+
+Every error is JSON with a message, a code and, for validation, a message per field:
+
+```json
+{
+  "message": "Some details need fixing.",
+  "code": "VALIDATION_FAILED",
+  "fields": {
+    "category": "Unknown category. Use one of: education, healthcare, ...",
+    "page": "page must be a whole number from 1 to 1000."
+  }
+}
+```
+
+| Status | Code |
+| :-- | :-- |
+| 400 | `VALIDATION_FAILED`, `BAD_REQUEST` (for example invalid JSON, or field names starting with `$`) |
+| 404 | `NOT_FOUND` |
+| 409 | `CONFLICT` |
+| 413 | `PAYLOAD_TOO_LARGE` (bodies over 1 MB) |
+| 429 | `RATE_LIMITED`, with a `Retry-After` header |
+| 500 | `INTERNAL`, with a `requestId`. Outside production it also carries the real message and stack. |
+
+#### Every response
+
+- An `X-Request-Id` header, which also appears on the matching log line.
+- Security headers from helmet.
+- A limit of 300 requests a minute per IP address on `/api/v1`, with `RateLimit` headers.
 
 ## Accessibility and reduced motion
 
@@ -367,6 +430,18 @@ The road from here to a full application is written up in two documents:
 
 - **[Product plan](docs/PRODUCT_PLAN.md):** decisions, user roles, site map, features by phase, architecture and roadmap.
 - **[MVP spec](docs/MVP_SPEC.md):** the three core journeys with acceptance criteria, plus the statuses, data model, API, notifications and definition of done for the first release.
+
+**Phase 0: foundations** (in progress)
+
+- [x] Versioned API at `/api/v1` with one error format (`message`, `code`, `fields`)
+- [x] Request validation with Zod
+- [x] Security headers, rate limits, request ids and structured logs
+- [x] Tests: Vitest on the client and server, with API tests against an in-memory MongoDB
+- [x] CI on GitHub Actions: lint, tests and build
+- [ ] Error tracking with Sentry
+- [ ] Trial of an auth library for sign-up and sign-in
+- [ ] App shell and form components for the signed-in areas
+- [ ] Demo deployment
 
 Next up from the plan:
 
