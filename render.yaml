@@ -1,0 +1,37 @@
+# Render Blueprint for the HireNGO demo: one web service that builds the React app and serves it
+# with the API from one address. The steps are in "Deploy the demo" in README.md.
+services:
+  - type: web
+    name: hirengo
+    runtime: node
+    plan: free
+    # Closest to India. A region cannot be changed after the service is created.
+    region: singapore
+    branch: master
+    buildCommand: >-
+      npm ci --prefix client --include=dev &&
+      npm run build &&
+      npm ci --prefix server --omit=dev
+    startCommand: node server/src/server.js
+    healthCheckPath: /api/health
+    # Deploys only after the GitHub checks (lint, tests and build) pass for the commit.
+    autoDeployTrigger: checksPass
+    envVars:
+      # Matches CI. Render sets NODE_ENV=production and PORT itself, and the site address
+      # comes from RENDER_EXTERNAL_URL unless CLIENT_URL is set.
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: LOG_LEVEL
+        value: info
+      # Secrets: Render asks for these when the Blueprint is first created.
+      - key: MONGODB_URI
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: VITE_SENTRY_DSN
+        sync: false
+      # A random 256-bit key made by Render.
+      - key: BETTER_AUTH_SECRET
+        generateValue: true

@@ -19,6 +19,7 @@
     "node": ">=20.19"
   },
   "dependencies": {
+    "@sentry/node": "^11.27.0",
     "better-auth": "^1.7.30",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",

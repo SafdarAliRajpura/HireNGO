@@ -122,8 +122,8 @@ Better Auth does not cover these out of the box. None of them blocks the decisio
 | Consents (Terms and Privacy versions) | Stored on `users` with the sign-up screens | Phase 1 |
 | Rate-limit counts live in memory | Fine for one server. Move them to the database if we ever run more than one. | When scaling |
 | Client IP behind the host's proxy | Better Auth reads the first `x-forwarded-for` address. Set `advanced.ipAddress` to the host's trusted proxy, so the limits use the real address and it cannot be faked. | Demo deployment |
-| Cookies across domains | SameSite=Lax cookies need the API on the same site as the client. The demo serves `/api` through the client's host with a rewrite, not from a second domain. | Demo deployment |
-| No email provider yet | The production mailer refuses to send until one is configured. Development logs each email. A local mail catcher can come later. | Demo deployment |
+| Cookies across domains | SameSite=Lax cookies need the API on the same site as the client. The demo serves `/api` through the client's host with a rewrite, not from a second domain. | Closed: the demo serves the app and the API from one address ([decision 0002](0002-demo-hosting.md)) |
+| No email provider yet | The production mailer refuses to send until one is configured. Development logs each email. A local mail catcher can come later. | Phase 1, with the sign-up pages ([decision 0002](0002-demo-hosting.md)) |
 | A TOTP code can be used again within its 30-second window | Accepted for now: only staff use two-factor, and the password is still needed. Revisit if staff numbers grow. | Later |
 | `requireUser` does not renew the session cookie | The client's session call renews it, so nothing to do | None |
 | If two sign-ups for one address arrive at the same instant, the second gets 422 `FAILED_TO_CREATE_USER` instead of the usual reply | Accepted: it only happens in a same-moment race, and the unique index still keeps one account | None |

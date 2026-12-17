@@ -17,7 +17,8 @@ export default pinoHttp({
     res.setHeader('X-Request-Id', id)
     return id
   },
-  autoLogging: { ignore: (req) => req.url === '/api/health' },
+  // Health checks and the app's own files would drown out the API's lines.
+  autoLogging: { ignore: (req) => req.url === '/api/health' || req.url.startsWith('/assets/') },
   customLogLevel(req, res, err) {
     if (err || res.statusCode >= 500) return 'error'
     if (res.statusCode >= 400) return 'warn'

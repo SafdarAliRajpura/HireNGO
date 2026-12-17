@@ -239,7 +239,7 @@ Dashboard, verification queue, reports queue, roles in review, users, organizati
 | Payments (Phase 2) | Razorpay Orders and Route (hold and release transfers to linked accounts), UPI; test mode until launch | India-first and built for marketplaces |
 | Real-time (Phase 2) | Socket.IO with a Redis adapter; polling in the MVP | Chat and live notifications |
 | Email | Resend or Amazon SES, templates in React Email; a local mail catcher in development | Transactional email and alert digests |
-| Hosting (demo) | Frontend on Vercel or Cloudflare Pages; API and worker on Render or Railway; Atlas M0; Upstash Redis | Free tiers are enough for a demo |
+| Hosting (demo) | One Render web service that serves the app and the API ([decision 0002](decisions/0002-demo-hosting.md)); Atlas M0; Upstash Redis when background jobs arrive | Free tiers are enough for a demo, and one address keeps the session cookie first-party |
 | Quality | Vitest, Supertest, Playwright, axe-core, GitHub Actions, Sentry | Catch problems before users do |
 
 ### Shape of the system

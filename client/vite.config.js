@@ -2,6 +2,10 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// The commit being built, for error reports (src/lib/monitoring.js). Render sets RENDER_GIT_COMMIT;
+// Vite passes VITE_ variables from the environment to the app.
+process.env.VITE_RELEASE ||= process.env.RENDER_GIT_COMMIT || ''
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],

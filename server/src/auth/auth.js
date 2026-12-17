@@ -4,6 +4,7 @@ import { mongodbAdapter } from 'better-auth/adapters/mongodb'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { twoFactor } from 'better-auth/plugins/two-factor'
 import { z } from 'zod'
+import { appUrl as siteUrl } from '../config/appUrl.js'
 import { logger } from '../config/logger.js'
 import {
   PASSWORD_MAX_LENGTH,
@@ -12,6 +13,7 @@ import {
   STAFF_ROLES,
   USER_STATUSES,
 } from '../constants/accounts.js'
+import { CLIENT_IP_HEADER } from '../middleware/forwardClientIp.js'
 import { sendEmail } from '../services/mailer.js'
 import * as emails from './emails.js'
 
@@ -71,7 +73,7 @@ const authLogger = {
  * twoFactors collections. Pass the client as well to run multi-step changes in transactions.
  */
 export function createAuth({ db, client }) {
-  const appUrl = process.env.CLIENT_URL || 'http://localhost:5173'
+  const appUrl = siteUrl()
   // The address people open, so links in emails and Google's redirect go through the app.
   const baseURL = process.env.BETTER_AUTH_URL || appUrl
 
@@ -150,6 +152,11 @@ export function createAuth({ db, client }) {
 
     advanced: {
       cookiePrefix: 'hirengo',
+      // Secure cookies whenever the site is on HTTPS (the hosted demo); plain HTTP only on localhost.
+      useSecureCookies: baseURL.startsWith('https://'),
+      // The visitor's address, as Express works it out (see forwardClientIp.js). Without it, a proxy's
+      // X-Forwarded-For chain leaves the rate limits one bucket shared by everyone.
+      ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
       // Better Auth skips its origin and redirect checks when NODE_ENV is test. Keeping them on
       // everywhere means the tests check the same protection production has.
       disableOriginCheck: false,

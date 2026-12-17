@@ -25,7 +25,7 @@
 <br />
 <br />
 
-[Overview](#overview) · [The Thread](#the-thread) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Routes](#routes) · [Accessibility](#accessibility-and-reduced-motion) · [Completed this week](#completed-this-week) · [Placeholders](#placeholders-to-replace)
+[Overview](#overview) · [The Thread](#the-thread) · [Tech stack](#tech-stack) · [Getting started](#getting-started) · [Deploy](#deploy-the-demo) · [Routes](#routes) · [Accessibility](#accessibility-and-reduced-motion) · [Completed this week](#completed-this-week) · [Placeholders](#placeholders-to-replace)
 
 </div>
 
@@ -115,7 +115,9 @@ Reusable motifs live in `client/src/components/thread/`: `StitchBorder`, `Thread
 | **Testing** | `vitest` (client and server) | 4.1.12 |
 | | `supertest` | 7.3.2 |
 | | `mongodb-memory-server` | 12.0.0 |
+| **Error tracking** | `@sentry/node`, `@sentry/react` (on only when a DSN is set) | 11.27.0 |
 | **CI** | GitHub Actions | |
+| **Hosting** | Render (one web service, from `render.yaml`) | |
 | **Runtime** | Node.js | 20.19 or newer |
 
 React stays on 18.3.1 on purpose. That is why routing uses `react-router` 7 (imported from `"react-router"`) and the 3D scenes use raw three.js: the current React wrappers for three.js need React 19.
@@ -125,6 +127,7 @@ React stays on 18.3.1 on purpose. That is why routing uses `react-router` 7 (imp
 ```text
 HireNGO/
 ├── package.json                    root scripts: dev, seed, test, lint, build
+├── render.yaml                     Render Blueprint for the demo: one service for the app and the API
 ├── .github/workflows/ci.yml        lint, tests and build on every push and pull request
 ├── client/                         React app (Vite)
 │   ├── index.html                  meta tags, favicon, no-flash theme script
@@ -152,7 +155,7 @@ HireNGO/
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in checks, with their tests
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in checks, error tracking, with their tests
 │       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, NotFound
 │       │   ├── app/                the signed-in area pages and their 404
 │       │   └── dev/                the form kit page (development only)
@@ -164,13 +167,14 @@ HireNGO/
 │   ├── vitest.config.js            API tests against an in-memory MongoDB
 │   ├── tests/                      API, error-handling and sign-in tests, test database and TOTP helpers
 │   └── src/
-│       ├── server.js               entry point: connects to MongoDB, starts listening
+│       ├── instrument.js           loaded first: reads .env and turns on error tracking
+│       ├── server.js               entry point: connects to MongoDB, starts listening; in production also serves the React build
 │       ├── app.js                  Express app: logging, security headers, CORS, rate limit, sign-in, /api router, errors
 │       ├── auth/                   sign-in setup (Better Auth) and the text of its emails
-│       ├── config/                 MongoDB connection, logger
+│       ├── config/                 MongoDB connection, logger, site address, content security policy, error tracking
 │       ├── constants/              allowed causes, job types, work modes, sorts, paging and account types
 │       ├── controllers/            route handlers
-│       ├── middleware/             request ids and logs, rate limit, validation, operator-key guard, sign-in checks, 404, errors
+│       ├── middleware/             request ids and logs, rate limit, validation, operator-key guard, sign-in checks, the React build, 404, errors
 │       ├── models/                 Mongoose models: Ngo, Job
 │       ├── routes/                 /api router, /api/v1 router and route modules
 │       ├── seed/                   sample NGOs and jobs, demo accounts, the loader and the seed script
@@ -209,12 +213,13 @@ Open `server/.env` and put your Atlas connection string in `MONGODB_URI`. The fi
 | `PORT` | Port the API listens on | `5000` |
 | `NODE_ENV` | `development` or `production` | `development` |
 | `MONGODB_URI` | MongoDB Atlas connection string | **required** |
-| `CLIENT_URL` | Origin allowed by CORS | `http://localhost:5173` |
+| `CLIENT_URL` | The site's address: the only origin allowed to call the API, and the base of links in emails. On Render it defaults to the service's own address. **Required in production** elsewhere | `http://localhost:5173` |
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error` or `silent` | `info` |
 | `TRUST_PROXY` | How many proxies sit in front of the API when hosted (for example `1` on Render), so rate limits see the visitor's address | `0` |
 | `BETTER_AUTH_SECRET` | Signs sessions and email links. At least 32 random characters. **Required in production**; in development a random one is made at each start, which signs everyone out | none |
 | `BETTER_AUTH_URL` | The API's public address, when it differs from `CLIENT_URL` | `CLIENT_URL` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google". Leave empty to keep it off | none |
+| `SENTRY_DSN` | Error tracking: the DSN of a Sentry Node.js project. Leave empty to keep it off | none |
 | `DEMO_PASSWORD` | Password for the demo accounts that `npm run seed` creates, 10 to 128 characters. Leave empty to skip them | none |
 
 To make a secret for `BETTER_AUTH_SECRET`:
@@ -282,6 +287,71 @@ npm run build
 ```
 
 The server tests start their own MongoDB in memory and never read `server/.env`, so they cannot touch your Atlas data. The first run downloads the MongoDB binary (about 80 MB) once. GitHub Actions runs the same checks on every push and pull request.
+
+## Deploy the demo
+
+The demo runs as one free web service on [Render](https://render.com). It builds the React app and serves it from the same address as the API, so the session cookie stays first-party and there is one thing to deploy. [`render.yaml`](render.yaml) describes the service, and [decision 0002](docs/decisions/0002-demo-hosting.md) explains the choices.
+
+You need a Render account (sign in with GitHub), your Atlas cluster and, for error tracking, a [Sentry](https://sentry.io) account. All three have free plans.
+
+### 1. Prepare the database
+
+1. **Give the demo its own database.** Copy your Atlas connection string and put `hirengo-demo` as the database name (the part after `.mongodb.net/`). Local experiments then never touch the demo.
+2. **Let Render reach Atlas.** In Atlas, open **Network Access** and add the outbound IP addresses that Render lists for your service. For a demo you can allow `0.0.0.0/0` instead; then the database user's long, random password is what protects the data.
+3. **Load the sample roles and demo accounts** from your machine. Values set in the terminal win over `server/.env`, so this seeds the demo database only:
+
+   ```powershell
+   $env:MONGODB_URI = "<demo connection string>"; $env:DEMO_PASSWORD = "<demo password>"; npm run seed; Remove-Item Env:MONGODB_URI, Env:DEMO_PASSWORD
+   ```
+
+   ```bash
+   MONGODB_URI="<demo connection string>" DEMO_PASSWORD="<demo password>" npm run seed
+   ```
+
+### 2. Create two Sentry projects (optional)
+
+Create a **Node.js** project for the server and a **React** project for the browser, and copy each one's DSN (**Project settings → Client Keys (DSN)**). Without them the demo runs the same, with error tracking off.
+
+### 3. Create the service
+
+1. In the Render dashboard, choose **New → Blueprint** and connect this repository. Render reads `render.yaml`.
+2. Fill in the values it asks for:
+
+   | Variable | Value |
+   | :-- | :-- |
+   | `MONGODB_URI` | The demo connection string from step 1 |
+   | `SENTRY_DSN` | The Node.js project's DSN, or empty |
+   | `VITE_SENTRY_DSN` | The React project's DSN, or empty. It is built into the app, so changing it needs a new deploy |
+
+   Render makes `BETTER_AUTH_SECRET` itself, sets `NODE_ENV` and `PORT`, and the app takes its address from Render, so `CLIENT_URL` is only needed for a custom domain.
+3. Deploy. The build installs both apps, builds the client and starts `node server/src/server.js`. Render switches traffic over only when **/api/health** answers.
+
+### 4. Check it
+
+- `https://<your-service>.onrender.com/api/health` shows `"db":"connected"`.
+- Log in at `/login` with a demo account and the demo password.
+- Errors appear under **Issues** in Sentry, tagged with the commit and the request id that the API's log line and error reply carry.
+
+### How the demo behaves
+
+- **Deploys:** every push to `master` deploys once the GitHub checks pass.
+- **Free plan:** the service sleeps after 15 minutes without visits, so the first visit after a quiet spell takes up to a minute. Free services share 750 hours a month.
+- **Security headers:** a strict Content-Security-Policy (scripts only from the site, the inline theme script allowed by its hash), HSTS, and Secure, httpOnly, SameSite=Lax session cookies over HTTPS.
+- **Email:** there is no email provider yet, so sign-up and password reset cannot send their emails on the demo. The demo accounts are already confirmed. An email provider comes with the sign-up pages in Phase 1.
+
+### Try a production build locally
+
+Production refuses to start without `BETTER_AUTH_SECRET`, so set one in `server/.env` first, and stop the development API so port 5000 is free. From the repository root:
+
+```powershell
+npm run build; cd server; $env:NODE_ENV = "production"; $env:CLIENT_URL = "http://localhost:5000"; npm start
+```
+
+```bash
+npm run build && cd server && NODE_ENV=production CLIENT_URL=http://localhost:5000 npm start
+```
+
+Then open **http://localhost:5000**: the API serves the built app with the production headers. It reads the rest of `server/.env`, so it uses the same database as development. In PowerShell, close the terminal afterwards so `NODE_ENV` does not stay set.
 
 ## Scripts
 
@@ -493,10 +563,10 @@ The road from here to a full application is written up in two documents:
 - [x] Security headers, rate limits, request ids and structured logs
 - [x] Tests: Vitest on the client and server, with API tests against an in-memory MongoDB
 - [x] CI on GitHub Actions: lint, tests and build
-- [ ] Error tracking with Sentry
+- [x] Error tracking with Sentry for the server and the browser, on when a DSN is set
 - [x] Trial of an auth library for sign-up and sign-in: Better Auth, with 21 tests ([decision 0001](docs/decisions/0001-auth-library.md))
 - [x] App shell and form components for the signed-in areas: a top bar, a side rail that folds to icons, a phone tab bar with a "More" sheet, a login page, route guards for each account type and demo accounts in the seed
-- [ ] Demo deployment
+- [ ] Demo deployment: the Render Blueprint, production server and guide are ready ([Deploy the demo](#deploy-the-demo)); live once the service is created
 
 Next up from the plan:
 

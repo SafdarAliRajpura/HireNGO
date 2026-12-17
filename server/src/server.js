@@ -1,22 +1,55 @@
-import 'dotenv/config'
+import './instrument.js'
+import { fileURLToPath } from 'node:url'
 import mongoose from 'mongoose'
 import { createApp } from './app.js'
 import { createAuth } from './auth/auth.js'
 import { connectDB } from './config/db.js'
+import { closeMonitoring, reportError } from './config/monitoring.js'
+import { readClientBuild } from './middleware/serveClient.js'
 
 const PORT = process.env.PORT || 5000
+const CLIENT_DIST = fileURLToPath(new URL('../../client/dist', import.meta.url))
+
+/** In production the API also serves the React build; in development Vite serves the app. */
+function loadClient() {
+  if (process.env.NODE_ENV !== 'production') return undefined
+  const client = readClientBuild(CLIENT_DIST)
+  if (!client) {
+    throw new Error(`The client build is missing at ${CLIENT_DIST}. Run npm run build from the repository root.`)
+  }
+  return client
+}
+
+/** Logs why the server could not start, reports it, and exits. */
+async function fail(prefix, error) {
+  console.error(`${prefix}: ${error.message}`)
+  reportError(error)
+  await closeMonitoring()
+  process.exit(1)
+}
 
 async function start() {
+  let client
+  try {
+    client = loadClient()
+  } catch (error) {
+    return fail('Failed to start', error)
+  }
+
   try {
     await connectDB()
   } catch (error) {
-    console.error(`Failed to connect to MongoDB: ${error.message}`)
-    process.exit(1)
+    return fail('Failed to connect to MongoDB', error)
   }
 
-  // The sign-in service shares Mongoose's connection (and its client, for transactions).
-  const auth = createAuth({ db: mongoose.connection.db, client: mongoose.connection.getClient() })
-  const app = createApp({ auth })
+  let app
+  try {
+    // The sign-in service shares Mongoose's connection (and its client, for transactions).
+    const auth = createAuth({ db: mongoose.connection.db, client: mongoose.connection.getClient() })
+    app = createApp({ auth, client })
+  } catch (error) {
+    return fail('Failed to start', error)
+  }
 
   // Express 5 passes listen errors (such as a port already in use) to this callback.
   const server = app.listen(PORT, (error) => {
@@ -32,6 +65,7 @@ async function start() {
     server.close()
     try {
       await mongoose.connection.close()
+      await closeMonitoring()
     } finally {
       process.exit(0)
     }

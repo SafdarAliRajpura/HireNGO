@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
 import { z } from 'zod'
+import { reportError } from '../config/monitoring.js'
 import { codeForStatus } from '../utils/httpError.js'
 import { fieldErrors, validationError } from '../utils/validation.js'
 
@@ -45,8 +46,8 @@ function describe(err) {
 }
 
 /**
- * Sends every error as { message, code, fields? }. Server errors also carry the request id so a
- * report can be matched to the log line; outside production they include the real message and
+ * Sends every error as { message, code, fields? }. Server errors are reported to Sentry and also
+ * carry the request id, so a report can be matched to the log line and the error in Sentry; outside production they include the real message and
  * stack. Express treats middleware with four parameters as an error handler, so `next` stays.
  */
 export default function errorHandler(err, req, res, next) {
@@ -58,6 +59,7 @@ export default function errorHandler(err, req, res, next) {
 
   if (status >= 500) {
     res.err = err // pino-http logs it with the response line
+    reportError(err, req)
     body.requestId = req.id
     if (process.env.NODE_ENV !== 'production') {
       body.message = err?.message || message
