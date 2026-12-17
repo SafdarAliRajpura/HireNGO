@@ -34,6 +34,7 @@ async function signUp(client, overrides = {}) {
     password: PASSWORD,
     accountType: 'talent',
     ageConfirmed: true,
+    acceptedTerms: true,
     callbackURL: '/onboarding',
     ...overrides,
   }

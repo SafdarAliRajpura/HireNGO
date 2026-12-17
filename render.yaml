@@ -32,6 +32,12 @@ services:
         sync: false
       - key: VITE_SENTRY_DSN
         sync: false
+      # Email through Brevo (docs/decisions/0003-email-provider.md). These came after the service
+      # was created, so their values go in on the service's Environment page.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
       # A random 256-bit key made by Render.
       - key: BETTER_AUTH_SECRET
         generateValue: true

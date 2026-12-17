@@ -143,6 +143,7 @@ HireNGO/
 │       ├── index.css               design tokens (@theme), keyframes, base styles
 │       ├── components/
 │       │   ├── about/              About page parts: swatches, timeline, advisors
+│       │   ├── account/            sign-up, "Check your email", email confirmation and password reset parts
 │       │   ├── app/                signed-in shell: top bar, side rail, phone tab bar and sheet, account menu, guards
 │       │   ├── brand/              woven-H logo
 │       │   ├── dev/                parts of the development-only form kit page
@@ -158,8 +159,8 @@ HireNGO/
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in checks, error tracking, with their tests
-│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, NotFound
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, error tracking, with their tests
+│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, NotFound
 │       │   ├── app/                the signed-in area pages and their 404
 │       │   └── dev/                the form kit page (development only)
 │       ├── session/                SessionProvider and useSession: who is signed in
@@ -168,20 +169,20 @@ HireNGO/
 ├── server/                         Express API
 │   ├── .env.example                placeholder settings (copy to .env)
 │   ├── vitest.config.js            API tests against an in-memory MongoDB
-│   ├── tests/                      API, error-handling and sign-in tests, test database and TOTP helpers
+│   ├── tests/                      API, error-handling, sign-in, sign-up and email tests, test database and TOTP helpers
 │   └── src/
 │       ├── instrument.js           loaded first: reads .env and turns on error tracking
 │       ├── server.js               entry point: connects to MongoDB, starts listening; in production also serves the React build
 │       ├── app.js                  Express app: logging, security headers, CORS, rate limit, sign-in, /api router, errors
 │       ├── auth/                   sign-in setup (Better Auth) and the text of its emails
 │       ├── config/                 MongoDB connection, logger, site address, content security policy, error tracking
-│       ├── constants/              allowed causes, job types, work modes, sorts, paging and account types
+│       ├── constants/              allowed causes, job types, work modes, sorts, paging, account types and the Terms and Privacy versions
 │       ├── controllers/            route handlers
 │       ├── middleware/             request ids and logs, rate limit, validation, operator-key guard, sign-in checks, the React build, 404, errors
 │       ├── models/                 Mongoose models: Ngo, Job
 │       ├── routes/                 /api router, /api/v1 router and route modules
 │       ├── seed/                   sample NGOs and jobs, demo accounts, the loader and the seed script
-│       ├── services/               email sending (an outbox in tests, the log in development)
+│       ├── services/               email sending: an outbox in tests, the log in development, Brevo when it is set up
 │       ├── utils/                  HTTP errors, validation errors, slugs
 │       └── validation/             Zod schemas for requests
 └── docs/                           product plan, MVP spec, decision records and images for this README
@@ -223,6 +224,8 @@ Open `server/.env` and put your Atlas connection string in `MONGODB_URI`. The fi
 | `BETTER_AUTH_URL` | The API's public address, when it differs from `CLIENT_URL` | `CLIENT_URL` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google". Leave empty to keep it off | none |
 | `SENTRY_DSN` | Error tracking: the DSN of a Sentry Node.js project. Leave empty to keep it off | none |
+| `BREVO_API_KEY` | Sends email through [Brevo](https://www.brevo.com), together with `EMAIL_FROM`. Without both, development prints each email to the API log and production sends none | none |
+| `EMAIL_FROM` | The sender address for emails, added and verified in Brevo | none |
 | `DEMO_PASSWORD` | Password for the demo accounts that `npm run seed` creates, 10 to 128 characters. Leave empty to skip them | none |
 
 To make a secret for `BETTER_AUTH_SECRET`:
@@ -279,6 +282,8 @@ npm run dev:client
 
 Open **http://localhost:5173** and **http://localhost:5173/jobs** for the listing. The API's health check is at **http://localhost:5000/api/health**.
 
+To try sign-up, open **http://localhost:5173/signup**. Unless Brevo is set up, the confirmation email is printed in the API terminal: open its link to confirm the address and sign in. Password reset emails appear there too.
+
 ### 6. Run the checks
 
 From the repository root:
@@ -295,7 +300,7 @@ The server tests start their own MongoDB in memory and never read `server/.env`,
 
 The demo is live at **https://hirengo.onrender.com**. It runs as one free web service on [Render](https://render.com), which builds the React app and serves it from the same address as the API, so the session cookie stays first-party and there is one thing to deploy. [`render.yaml`](render.yaml) describes the service, and [decision 0002](docs/decisions/0002-demo-hosting.md) explains the choices.
 
-You need a Render account (sign in with GitHub), your Atlas cluster and, for error tracking, a [Sentry](https://sentry.io) account. All three have free plans.
+You need a Render account (sign in with GitHub), your Atlas cluster, a [Brevo](https://www.brevo.com) account for the sign-up and password emails and, for error tracking, a [Sentry](https://sentry.io) account. All four have free plans.
 
 ### 1. Prepare the database
 
@@ -329,7 +334,18 @@ You need a Render account (sign in with GitHub), your Atlas cluster and, for err
 
 Create an **Express** project named `hirengo-server` and a **React** project named `hirengo-web`, and copy each one's DSN: the `dsn:` address in Sentry's setup code, or **Settings → Projects → (project) → Client Keys (DSN)**. Skip Sentry's install steps; the code is already here. Without the DSNs the demo runs the same, with error tracking off.
 
-### 3. Create the service
+### 3. Set up email with Brevo
+
+Render's free plan blocks SMTP, so the server sends email through Brevo's HTTPS API ([decision 0003](docs/decisions/0003-email-provider.md)). In Brevo:
+
+1. Sign up for the free plan (300 emails a day).
+2. Under **Senders, Domains & Dedicated IPs → Senders**, add the address the emails should come from, and confirm it with the code Brevo sends to it.
+3. Under **SMTP & API → API Keys**, generate a key and copy it. Brevo shows it only once.
+4. Under **Security → Authorized IPs**, make sure unknown IP addresses are not blocked. Render's addresses change, and Brevo would refuse the demo's emails.
+
+Without a domain of your own, emails for a free address such as Gmail go out from one of Brevo's addresses on its behalf, so they may land in spam. A domain with SPF, DKIM and DMARC fixes that before going live.
+
+### 4. Create the service
 
 1. In the Render dashboard, choose **New → Blueprint** and connect this repository. Render reads `render.yaml`.
 2. Fill in the values it asks for:
@@ -339,14 +355,17 @@ Create an **Express** project named `hirengo-server` and a **React** project nam
    | `MONGODB_URI` | The demo connection string from step 1 |
    | `SENTRY_DSN` | The Node.js project's DSN, or empty |
    | `VITE_SENTRY_DSN` | The React project's DSN, or empty. It is built into the app, so changing it needs a new deploy |
+   | `BREVO_API_KEY` | The key from step 3. Without it the demo sends no email |
+   | `EMAIL_FROM` | The sender address you confirmed in step 3 |
 
-   Render makes `BETTER_AUTH_SECRET` itself, sets `NODE_ENV` and `PORT`, and the app takes its address from Render, so `CLIENT_URL` is only needed for a custom domain.
+   Render makes `BETTER_AUTH_SECRET` itself, sets `NODE_ENV` and `PORT`, and the app takes its address from Render, so `CLIENT_URL` is only needed for a custom domain. If the service already exists, add new values on its **Environment** page instead; saving them deploys again.
 3. Deploy. The build installs both apps, builds the client and starts `node server/src/server.js`. Render switches traffic over only when **/api/health** answers.
 
-### 4. Check it
+### 5. Check it
 
 - `https://<your-service>.onrender.com/api/health` shows `"db":"connected"`.
 - Log in at `/login` with a demo account and the demo password.
+- The service's log says `Email: sent through Brevo` when it starts. Sign up at `/signup` with your own address: the email arrives within a minute or two (look in spam too), and its link signs you in.
 - Errors appear under **Issues** in Sentry, tagged with the commit and the request id that the API's log line and error reply carry.
 
 ### How the demo behaves
@@ -354,7 +373,7 @@ Create an **Express** project named `hirengo-server` and a **React** project nam
 - **Deploys:** every push to `master` deploys once the GitHub checks pass.
 - **Free plan:** the service sleeps after 15 minutes without visits, so the first visit after a quiet spell takes up to a minute. Free services share 750 hours a month.
 - **Security headers:** a strict Content-Security-Policy (scripts only from the site, the inline theme script allowed by its hash), HSTS, and Secure, httpOnly, SameSite=Lax session cookies over HTTPS.
-- **Email:** there is no email provider yet, so sign-up and password reset cannot send their emails on the demo. The demo accounts are already confirmed. An email provider comes with the sign-up pages in Phase 1.
+- **Email:** sign-up confirmations and password resets go out through Brevo's free plan, up to 300 a day. Until HireNGO has a domain they come from Brevo on behalf of the sender address, so they may land in spam. The demo accounts are already confirmed.
 
 ### Try a production build locally
 
@@ -404,14 +423,18 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/about` | About Us, "The Weave" |
 | `/terms` | Terms of Service |
 | `/privacy` | Privacy Policy |
-| `/login` | Log in with email and password. `?next=/app/...` returns to the page that asked for it |
+| `/login` | Log in with email and password, with links to reset the password and to sign up. `?next=/app/...` returns to the page that asked for it |
+| `/signup` | Create an account as a job seeker or volunteer, or as an NGO (`?as=ngo` picks NGO), then "Check your email" with a button to send the link again |
+| `/verify-email` | Where the confirmation link lands: the person is signed in and goes to their area's home. An expired or broken link explains what happened and sends a new one |
+| `/forgot-password` | Ask for a password reset link |
+| `/reset-password` | Choose a new password, from the link in the reset email |
 | `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings |
 | `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings |
 | `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log |
 | `/dev/forms` | The form kit in every state. Development only; production builds leave it out |
 | any other path | A "loose thread" 404 page |
 
-Jobs, the role page, About, Terms, Privacy and the 404 page are lazy-loaded. The three.js scenes load in chunks of their own once the browser is idle, so they never block the first paint.
+Every page except Home is lazy-loaded. The three.js scenes load in chunks of their own once the browser is idle, so they never block the first paint.
 
 ### API
 
@@ -463,15 +486,16 @@ Sign-in is handled by [Better Auth](https://www.better-auth.com/) under `/api/v1
 
 | Method | Endpoint | Body or query |
 | :-- | :-- | :-- |
-| `POST` | `/api/v1/auth/sign-up/email` | `name`, `email`, `password` (10 to 128 characters), `accountType` (`talent` or `ngo`), `ageConfirmed: true`, `callbackURL` |
+| `POST` | `/api/v1/auth/sign-up/email` | `name` (up to 80 characters), `email`, `password` (10 to 128 characters), `accountType` (`talent` or `ngo`), `ageConfirmed: true`, `acceptedTerms: true`, `callbackURL` |
 | `GET` | `/api/v1/auth/verify-email` | `token` and `callbackURL`, from the link in the email. Signs the person in |
+| `POST` | `/api/v1/auth/send-verification-email` | `email`, `callbackURL`. Sends a new confirmation link; the reply is the same for any address |
 | `POST` | `/api/v1/auth/sign-in/email` | `email`, `password`. Answers `twoFactorRedirect: true` when a code is needed |
 | `POST` | `/api/v1/auth/sign-out` | none |
 | `POST` | `/api/v1/auth/request-password-reset` | `email`, `redirectTo` |
 | `POST` | `/api/v1/auth/reset-password` | `token`, `newPassword` |
 | `POST` | `/api/v1/auth/two-factor/verify-totp` | `code` |
 
-A new account must confirm its email before it can sign in. Signing up with a registered email gets the same answer as a new one, and the owner is emailed instead. The session is an httpOnly cookie named `hirengo.session_token`, and requests from any origin other than `CLIENT_URL` are refused. In development, emails are written to the API's log instead of being sent.
+A new account must confirm its email before it can sign in. Signing up with a registered email gets the same answer as a new one, and the owner is emailed instead. The session is an httpOnly cookie named `hirengo.session_token`, and requests from any origin other than `CLIENT_URL` are refused. Sign-up stores the versions of the Terms of Service and Privacy Policy the person accepted. New passwords are checked against known data breaches (`PASSWORD_COMPROMISED`): only the first five characters of the password's SHA-1 hash leave the server. In development, emails are printed to the API's log unless Brevo is set up.
 
 #### Errors
 
@@ -585,14 +609,20 @@ The road from here to a full application is written up in two documents:
 - [x] App shell and form components for the signed-in areas: a top bar, a side rail that folds to icons, a phone tab bar with a "More" sheet, a login page, route guards for each account type and demo accounts in the seed
 - [x] Demo deployment on Render, live at [hirengo.onrender.com](https://hirengo.onrender.com) ([Deploy the demo](#deploy-the-demo))
 
-Next up from the plan:
+**Phase 1: identity and profiles** (in progress)
+
+- [x] Sign-up for job seekers, volunteers and NGOs: email confirmation, "Check your email", password reset, a breached-password check and stored consents
+- [x] Email through Brevo ([decision 0003](docs/decisions/0003-email-provider.md))
+- [ ] Log in and sign up in the navbar, and the signed-in account there
+- [ ] Onboarding for talent and NGOs. Until then, the confirmation link lands on the area's home
+- [ ] Talent profile and CV, organizations, team invites and verification upload
+
+Later in the plan:
 
 - [ ] NGO profile pages
 - [ ] Opportunity posting for NGOs (the "Post a Job" button still points at the hero search)
 - [ ] Applying on the site instead of by email
-- [ ] Sign-up and login for job seekers, volunteers and NGOs
 - [ ] Newsletter endpoint
-- [ ] Deployment
 
 ## Author
 

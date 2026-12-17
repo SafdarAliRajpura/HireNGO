@@ -2,17 +2,21 @@ import { randomBytes } from 'node:crypto'
 import { betterAuth } from 'better-auth'
 import { mongodbAdapter } from 'better-auth/adapters/mongodb'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned'
 import { twoFactor } from 'better-auth/plugins/two-factor'
 import { z } from 'zod'
 import { appUrl as siteUrl } from '../config/appUrl.js'
 import { logger } from '../config/logger.js'
+import { reportError } from '../config/monitoring.js'
 import {
+  NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   SIGN_UP_ACCOUNT_TYPES,
   STAFF_ROLES,
   USER_STATUSES,
 } from '../constants/accounts.js'
+import { currentConsents } from '../constants/legal.js'
 import { CLIENT_IP_HEADER } from '../middleware/forwardClientIp.js'
 import { sendEmail } from '../services/mailer.js'
 import * as emails from './emails.js'
@@ -48,14 +52,21 @@ function validationFailed(fields) {
   })
 }
 
-// Email sign-up must say which kind of account it is and confirm the person is 18 or older.
+// Email sign-up must say which kind of account it is, give a name, confirm the person is 18 or
+// older and accept the Terms of Service and Privacy Policy.
 const checkSignUp = createAuthMiddleware(async (ctx) => {
   if (ctx.path !== '/sign-up/email') return
   const fields = {}
   if (!SIGN_UP_ACCOUNT_TYPES.includes(ctx.body?.accountType)) {
     fields.accountType = 'Choose whether you are looking for work or represent an NGO.'
   }
+  const name = typeof ctx.body?.name === 'string' ? ctx.body.name.trim() : ''
+  if (!name) fields.name = 'Enter your name.'
+  else if (name.length > NAME_MAX_LENGTH) fields.name = `Keep your name to ${NAME_MAX_LENGTH} characters or fewer.`
   if (ctx.body?.ageConfirmed !== true) fields.ageConfirmed = 'Confirm that you are 18 or older.'
+  if (ctx.body?.acceptedTerms !== true) {
+    fields.acceptedTerms = 'Accept the Terms of Service and Privacy Policy to continue.'
+  }
   if (Object.keys(fields).length > 0) throw validationFailed(fields)
 })
 
@@ -71,8 +82,10 @@ const authLogger = {
  * Builds the sign-in service on an open MongoDB connection. Its endpoints live under
  * /api/v1/auth (see app.js) and its data in the users, sessions, accounts, verifications and
  * twoFactors collections. Pass the client as well to run multi-step changes in transactions.
+ * checkBreachedPasswords: refuse passwords found in data breaches (on everywhere but tests, which
+ * would otherwise call the breach service for every sign-up).
  */
-export function createAuth({ db, client }) {
+export function createAuth({ db, client, checkBreachedPasswords = process.env.NODE_ENV !== 'test' }) {
   const appUrl = siteUrl()
   // The address people open, so links in emails and Google's redirect go through the app.
   const baseURL = process.env.BETTER_AUTH_URL || appUrl
@@ -169,7 +182,18 @@ export function createAuth({ db, client }) {
         create: {
           async before(user, ctx) {
             if (ctx?.path !== '/sign-up/email') return { data: user }
-            return { data: { ...user, ageConfirmedAt: new Date() } }
+            return { data: { ...user, name: user.name.trim(), ageConfirmedAt: new Date() } }
+          },
+          // The Terms and Privacy versions accepted at sign-up. Better Auth would store a list as
+          // text, so it is written straight to MongoDB, once the new account has been saved.
+          async after(user, ctx) {
+            if (ctx?.path !== '/sign-up/email') return
+            try {
+              await db.collection('users').updateOne({ email: user.email }, { $set: { consents: currentConsents() } })
+            } catch (error) {
+              logger.error({ err: error }, 'Could not store the consents of a new account')
+              reportError(error)
+            }
           },
         },
         update: {
@@ -188,6 +212,14 @@ export function createAuth({ db, client }) {
       },
     },
 
-    plugins: [twoFactor({ issuer: 'HireNGO' })],
+    plugins: [
+      twoFactor({ issuer: 'HireNGO' }),
+      // Sends only the first five characters of the password's SHA-1 hash to Have I Been Pwned.
+      haveIBeenPwned({
+        enabled: checkBreachedPasswords,
+        customPasswordCompromisedMessage:
+          'This password has appeared in a data breach, so it is easy to guess. Choose a different one.',
+      }),
+    ],
   })
 }

@@ -64,4 +64,19 @@ describe('demo accounts', () => {
     const again = await browser(app).post(`${AUTH}/sign-in/email`, { email: demoAccounts[0].email, password: PASSWORD })
     expect(again.status).toBe(200)
   })
+
+  it('seeds with the breached-password check on, as npm run seed does outside tests', async () => {
+    const checked = createAuth({
+      db: mongoose.connection.db,
+      client: mongoose.connection.getClient(),
+      checkBreachedPasswords: true,
+    })
+    await loadDemoAccounts(checked, PASSWORD)
+
+    const signIn = await browser(createApp({ auth: checked })).post(`${AUTH}/sign-in/email`, {
+      email: demoAccounts[0].email,
+      password: PASSWORD,
+    })
+    expect(signIn.status).toBe(200)
+  })
 })

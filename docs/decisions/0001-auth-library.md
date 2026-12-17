@@ -42,7 +42,7 @@ The product plan says sign-in uses a proven library: we never write our own pass
 | :-- | :-- |
 | `server/src/auth/auth.js` | The Better Auth configuration (section 4) |
 | `server/src/auth/emails.js` | The text of the verification, "you already have an account" and reset emails |
-| `server/src/services/mailer.js` | Collects emails in tests and logs them in development. In production it refuses to send until an email provider is set up. |
+| `server/src/services/mailer.js` | Collects emails in tests and logs them in development. In production it refuses to send until an email provider is set up. Brevo came later ([decision 0003](0003-email-provider.md)). |
 | `server/src/middleware/auth.js` | `requireUser`: 401 without a session, 403 for a suspended account. `requireVerifiedEmail`: 403 until the email is confirmed. |
 | `server/src/routes/me.routes.js`, `server/src/controllers/me.controller.js` | `GET /api/v1/me`, which returns only public account fields |
 | `server/src/constants/accounts.js` | Account types, staff roles, statuses and password lengths |
@@ -116,14 +116,14 @@ Better Auth does not cover these out of the box. None of them blocks the decisio
 | No lockout per account. Limits are per IP address and path. | A hook on `/sign-in/email` counts failures per email address in a collection with a TTL index. It gives the same reply whether or not the address is registered. | Phase 1 |
 | Staff sessions of 12 hours | A `session.create` database hook shortens `expiresAt` for staff | Phase 1 |
 | Staff must use two-factor (A-01) | A `requireStaff` middleware answers 403 `TWO_FACTOR_SETUP_REQUIRED` until it is on, and the admin pages send staff to set it up | Phase 1 |
-| Breached passwords | Better Auth's `haveIBeenPwned` plugin. It sends only the first five characters of the password's SHA-1 hash, and its tests stub the network. | Phase 1 |
+| Breached passwords | Better Auth's `haveIBeenPwned` plugin. It sends only the first five characters of the password's SHA-1 hash, and its tests stub the network. | Closed: on for sign-up and password reset, off in tests unless a test turns it on |
 | Origin check on our own routes | A small middleware compares `Origin` (or `Referer`) with `CLIENT_URL` on every POST, PUT, PATCH and DELETE | Phase 1, with the first such route |
 | A new Google user has no account type and no 18+ confirmation | Onboarding asks for both before anything else | Phase 1 |
-| Consents (Terms and Privacy versions) | Stored on `users` with the sign-up screens | Phase 1 |
+| Consents (Terms and Privacy versions) | Stored on `users` with the sign-up screens | Closed: sign-up needs `acceptedTerms: true`, and the versions and time are stored on `users` once the account is saved |
 | Rate-limit counts live in memory | Fine for one server. Move them to the database if we ever run more than one. | When scaling |
 | Client IP behind the host's proxy | Better Auth reads the first `x-forwarded-for` address. Set `advanced.ipAddress` to the host's trusted proxy, so the limits use the real address and it cannot be faked. | Demo deployment |
 | Cookies across domains | SameSite=Lax cookies need the API on the same site as the client. The demo serves `/api` through the client's host with a rewrite, not from a second domain. | Closed: the demo serves the app and the API from one address ([decision 0002](0002-demo-hosting.md)) |
-| No email provider yet | The production mailer refuses to send until one is configured. Development logs each email. A local mail catcher can come later. | Phase 1, with the sign-up pages ([decision 0002](0002-demo-hosting.md)) |
+| No email provider yet | The production mailer refuses to send until one is configured. Development logs each email. A local mail catcher can come later. | Closed: Brevo over HTTPS ([decision 0003](0003-email-provider.md)) |
 | A TOTP code can be used again within its 30-second window | Accepted for now: only staff use two-factor, and the password is still needed. Revisit if staff numbers grow. | Later |
 | `requireUser` does not renew the session cookie | The client's session call renews it, so nothing to do | None |
 | If two sign-ups for one address arrive at the same instant, the second gets 422 `FAILED_TO_CREATE_USER` instead of the usual reply | Accepted: it only happens in a same-moment race, and the unique index still keeps one account | None |

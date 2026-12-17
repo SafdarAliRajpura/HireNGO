@@ -6,8 +6,15 @@ import { createAuth } from './auth/auth.js'
 import { connectDB } from './config/db.js'
 import { closeMonitoring, reportError } from './config/monitoring.js'
 import { readClientBuild } from './middleware/serveClient.js'
+import { emailDelivery } from './services/mailer.js'
 
 const PORT = process.env.PORT || 5000
+
+const EMAIL_STATUS = {
+  brevo: 'Email: sent through Brevo',
+  log: 'Email: printed to this log, not sent (set BREVO_API_KEY and EMAIL_FROM to send it)',
+  off: 'Email is off: set BREVO_API_KEY and EMAIL_FROM, or sign-up and password emails cannot be sent',
+}
 const CLIENT_DIST = fileURLToPath(new URL('../../client/dist', import.meta.url))
 
 /** In production the API also serves the React build; in development Vite serves the app. */
@@ -50,6 +57,10 @@ async function start() {
   } catch (error) {
     return fail('Failed to start', error)
   }
+
+  const delivery = emailDelivery()
+  if (delivery === 'off') console.warn(EMAIL_STATUS.off)
+  else console.log(EMAIL_STATUS[delivery])
 
   // Express 5 passes listen errors (such as a port already in use) to this callback.
   const server = app.listen(PORT, (error) => {

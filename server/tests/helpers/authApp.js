@@ -7,9 +7,12 @@ import { getOutbox } from '../../src/services/mailer.js'
 export const APP_ORIGIN = 'http://localhost:5173'
 export const AUTH = '/api/v1/auth'
 
-/** The app with sign-in, on the test database. Call it after useTestDatabase() has connected. */
-export function createAuthApp() {
-  const auth = createAuth({ db: mongoose.connection.db, client: mongoose.connection.getClient() })
+/**
+ * The app with sign-in, on the test database. Call it after useTestDatabase() has connected.
+ * options go to createAuth (checkBreachedPasswords, say).
+ */
+export function createAuthApp(options = {}) {
+  const auth = createAuth({ db: mongoose.connection.db, client: mongoose.connection.getClient(), ...options })
   return createApp({ auth })
 }
 

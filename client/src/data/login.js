@@ -14,8 +14,9 @@ export const login = {
   },
   submit: 'Log in',
   submitting: 'Logging in…',
-  newHere: 'New to HireNGO? Sign-up opens soon. Until then, browse roles without an account.',
-  browse: 'Browse roles',
+  forgot: 'Forgot your password?',
+  newHere: 'New to HireNGO?',
+  signup: 'Create an account',
   errors: {
     emailMissing: 'Enter your email address.',
     emailInvalid: 'Enter an email address like name@example.com.',

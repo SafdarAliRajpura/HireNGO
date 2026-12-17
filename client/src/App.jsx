@@ -16,6 +16,10 @@ const JobDetail = lazy(() => import('./pages/JobDetail.jsx'))
 const Terms = lazy(() => import('./pages/Terms.jsx'))
 const Privacy = lazy(() => import('./pages/Privacy.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
+const Signup = lazy(() => import('./pages/Signup.jsx'))
+const VerifyEmail = lazy(() => import('./pages/VerifyEmail.jsx'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 // The signed-in areas (/app, /org, /admin) share one lazy shell with its own layout.
@@ -37,6 +41,10 @@ export default function App() {
             <Route path="terms" element={<Terms />} />
             <Route path="privacy" element={<Privacy />} />
             <Route path="login" element={<Login />} />
+            <Route path="signup" element={<Signup />} />
+            <Route path="verify-email" element={<VerifyEmail />} />
+            <Route path="forgot-password" element={<ForgotPassword />} />
+            <Route path="reset-password" element={<ResetPassword />} />
             {FormKit && <Route path="dev/forms" element={<FormKit />} />}
             <Route path="*" element={<NotFound />} />
           </Route>

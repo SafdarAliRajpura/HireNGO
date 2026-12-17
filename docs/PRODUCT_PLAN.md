@@ -131,8 +131,8 @@ Pages marked ✓ exist today.
 | :-- | :-- | :-- |
 | Sign up | `/signup` | "I'm looking for work" or "I represent an NGO"; Google or email; consent |
 | Log in | `/login` | Email and password or Google |
-| Forgot and reset password | `/forgot-password`, `/reset-password/:token` | Recovery |
-| Verify email | `/verify-email/:token` | Confirms the address |
+| Forgot and reset password | `/forgot-password`, `/reset-password` | Recovery |
+| Verify email | `/verify-email` | Confirms the address |
 | Talent onboarding | `/onboarding/talent` | Intent → causes → skills → availability; ends on matching roles |
 | NGO onboarding | `/onboarding/ngo` | Organization details → verification documents → first role draft |
 | Accept invite | `/invite/:token` | Join an NGO team |
@@ -238,7 +238,7 @@ Dashboard, verification queue, reports queue, roles in review, users, organizati
 | Files | Cloudflare R2 or Amazon S3, private, with signed upload and download links; local disk in development behind the same interface | CVs and NGO documents are sensitive |
 | Payments (Phase 2) | Razorpay Orders and Route (hold and release transfers to linked accounts), UPI; test mode until launch | India-first and built for marketplaces |
 | Real-time (Phase 2) | Socket.IO with a Redis adapter; polling in the MVP | Chat and live notifications |
-| Email | Resend or Amazon SES, templates in React Email; a local mail catcher in development | Transactional email and alert digests |
+| Email | Resend or Amazon SES, templates in React Email; a local mail catcher in development. The demo sends through Brevo until there is a domain ([decision 0003](decisions/0003-email-provider.md)) | Transactional email and alert digests |
 | Hosting (demo) | One Render web service that serves the app and the API ([decision 0002](decisions/0002-demo-hosting.md)); Atlas M0; Upstash Redis when background jobs arrive | Free tiers are enough for a demo, and one address keeps the session cookie first-party |
 | Quality | Vitest, Supertest, Playwright, axe-core, GitHub Actions, Sentry | Catch problems before users do |
 
@@ -354,4 +354,4 @@ For when the company decides to launch publicly (about two to three weeks):
 - A demo or review date from the company, so phases can be sized to it.
 - Whether CSR teams should ever post (needs a company account type).
 - ~~Which auth library to use.~~ Decided: Better Auth ([decision 0001](decisions/0001-auth-library.md)).
-- Whether the hosted demo should send real emails or only to a test inbox.
+- ~~Whether the hosted demo should send real emails or only to a test inbox.~~ Decided: real emails through Brevo ([decision 0003](decisions/0003-email-provider.md)).

@@ -9,5 +9,7 @@ export default defineConfig({
     // Tests never read server/.env, so they can never touch the real database.
     env: { NODE_ENV: 'test', LOG_LEVEL: 'silent', CLIENT_URL: 'http://localhost:5173' },
     hookTimeout: 120_000,
+    // Password hashing is slow by design, and test files run side by side.
+    testTimeout: 20_000,
   },
 })

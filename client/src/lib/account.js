@@ -1,0 +1,118 @@
+import { emailField, newPassword, requestErrors, signup } from '../data/account.js'
+import { sendJson } from './api.js'
+import { homeFor } from './appAreas.js'
+
+// The public account pages, their calls to the sign-in API (/api/v1/auth, Better Auth) and the
+// checks their forms run before sending. The server has the final say on every rule.
+
+export const SIGNUP_PATH = '/signup'
+export const VERIFY_EMAIL_PATH = '/verify-email'
+export const FORGOT_PASSWORD_PATH = '/forgot-password'
+export const RESET_PASSWORD_PATH = '/reset-password'
+
+export const ACCOUNT_TYPES = ['talent', 'ngo']
+export const NAME_MAX_LENGTH = 80
+export const PASSWORD_MIN_LENGTH = 10
+export const PASSWORD_MAX_LENGTH = 128
+// The server sends at most one confirmation email a minute.
+export const RESEND_WAIT_SECONDS = 60
+
+// Deliberately simple: something@something.tld, with no spaces.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+/** Where someone lands once their email is confirmed: their own area. */
+export function afterConfirmPath(accountType) {
+  return homeFor(accountType)
+}
+
+/** The account type named in a link such as /signup?as=ngo, or '' when it names none. */
+export function accountTypeFrom(value) {
+  return ACCOUNT_TYPES.includes(value) ? value : ''
+}
+
+/** The problem with an email address, or null. */
+export function emailProblem(value) {
+  const address = value.trim()
+  if (!address) return emailField.errors.missing
+  if (!EMAIL_PATTERN.test(address)) return emailField.errors.invalid
+  return null
+}
+
+/** The problem with a new password, or null: 10 to 128 characters and no other rules. */
+export function newPasswordProblem(value) {
+  if (!value) return newPassword.errors.missing
+  if (value.length < PASSWORD_MIN_LENGTH) return newPassword.errors.tooShort
+  if (value.length > PASSWORD_MAX_LENGTH) return newPassword.errors.tooLong
+  return null
+}
+
+/** Checks the sign-up form. Returns a message for each field with a problem. */
+export function validateSignUp({ accountType, name, email, password, ageConfirmed, acceptedTerms }) {
+  const errors = {}
+  if (!ACCOUNT_TYPES.includes(accountType)) errors.accountType = signup.errors.accountTypeMissing
+  const trimmed = name.trim()
+  if (!trimmed) errors.name = signup.errors.nameMissing
+  else if (trimmed.length > NAME_MAX_LENGTH) errors.name = signup.errors.nameTooLong
+  const emailError = emailProblem(email)
+  if (emailError) errors.email = emailError
+  const passwordError = newPasswordProblem(password)
+  if (passwordError) errors.password = passwordError
+  if (!ageConfirmed) errors.ageConfirmed = signup.errors.ageMissing
+  if (!acceptedTerms) errors.acceptedTerms = signup.errors.termsMissing
+  return errors
+}
+
+/** A message for a failed request that is about no field in particular. */
+export function requestProblem(error) {
+  if (error.status === 0) return requestErrors.offline
+  if (error.status === 429) return requestErrors.tooMany
+  return requestErrors.unknown
+}
+
+/** A refused new password (sign-up or reset) as a message for its field, or null. */
+export function passwordRefusal(error) {
+  if (error.code === 'PASSWORD_COMPROMISED') return newPassword.errors.breached
+  if (error.code === 'PASSWORD_TOO_SHORT') return newPassword.errors.tooShort
+  if (error.code === 'PASSWORD_TOO_LONG') return newPassword.errors.tooLong
+  return null
+}
+
+/**
+ * Turns a failed sign-up (an ApiError) into { fields, message }: fields holds messages for
+ * particular fields, message one for the form as a whole (or null).
+ */
+export function signUpFailure(error) {
+  const password = passwordRefusal(error)
+  if (password) return { fields: { password }, message: null }
+  if (error.code === 'INVALID_EMAIL') return { fields: { email: emailField.errors.invalid }, message: null }
+  if (error.code === 'VALIDATION_FAILED' && error.fields) return { fields: { ...error.fields }, message: null }
+  return { fields: {}, message: requestProblem(error) }
+}
+
+/** Creates an account; the server emails a confirmation link that opens /verify-email. */
+export function signUp({ accountType, name, email, password, ageConfirmed, acceptedTerms }) {
+  return sendJson('/auth/sign-up/email', {
+    accountType,
+    name: name.trim(),
+    email: email.trim(),
+    password,
+    ageConfirmed,
+    acceptedTerms,
+    callbackURL: VERIFY_EMAIL_PATH,
+  })
+}
+
+/** Asks for a new confirmation link. The answer is the same whether or not the address has an account. */
+export function resendConfirmation(email) {
+  return sendJson('/auth/send-verification-email', { email: email.trim(), callbackURL: VERIFY_EMAIL_PATH })
+}
+
+/** Asks for a password reset link. The answer is the same whether or not the address has an account. */
+export function requestPasswordReset(email) {
+  return sendJson('/auth/request-password-reset', { email: email.trim(), redirectTo: RESET_PASSWORD_PATH })
+}
+
+/** Sets a new password with the token from a reset link. */
+export function resetPassword(token, password) {
+  return sendJson('/auth/reset-password', { token, newPassword: password })
+}
