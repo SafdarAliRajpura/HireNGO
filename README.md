@@ -152,7 +152,7 @@ HireNGO/
 │       ├── routes/                 /api router and route modules
 │       ├── seed/                   sample NGOs and jobs, and the script that loads them
 │       └── utils/                  HTTP errors, slugs
-└── docs/                           images for this README
+└── docs/                           product plan, MVP spec and images for this README
 ```
 
 ## Getting started
@@ -362,6 +362,13 @@ Not built yet, and marked with a `TODO` in the code:
 - **Newsletter:** the sign-up form validates the address and simulates the request until a `/api/newsletter` endpoint exists.
 
 ## What's next
+
+The road from here to a full application is written up in two documents:
+
+- **[Product plan](docs/PRODUCT_PLAN.md):** decisions, user roles, site map, features by phase, architecture and roadmap.
+- **[MVP spec](docs/MVP_SPEC.md):** the three core journeys with acceptance criteria, plus the statuses, data model, API, notifications and definition of done for the first release.
+
+Next up from the plan:
 
 - [ ] NGO profile pages
 - [ ] Opportunity posting for NGOs (the "Post a Job" button still points at the hero search)
