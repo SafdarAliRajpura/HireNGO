@@ -201,8 +201,8 @@ The first four stages are **active**; the last three are **final**.
 1. On `/signup` the person picks "I'm looking for work".
 2. They continue with Google, or enter their name, email and a password.
 3. They tick "I am 18 or older" and accept the Terms and Privacy Policy. Each acceptance is stored with the document's version.
-4. An email sign-up gets a verification link, valid for 24 hours. A Google sign-up is already verified.
-5. They land on onboarding. They can browse straight away; applying needs a verified email.
+4. An email sign-up gets a verification link, valid for 24 hours, and sees "Check your email". A Google sign-up is already verified.
+5. The link signs them in and opens onboarding. Browsing roles needs no account, so nothing waits on the email. (Signing in only after the link keeps T-03 true; see [decision 0001](decisions/0001-auth-library.md).)
 
 ### A2. Onboarding
 
@@ -279,7 +279,8 @@ It is a dialog on larger screens and a full-screen sheet on phones.
   - a `talent` account is created;
   - a verification email is sent;
   - consents are stored with their versions;
-  - they land on `/onboarding/talent`, signed in.
+  - they see "Check your email", with no session yet;
+  - opening the link signs them in and lands them on `/onboarding/talent`.
 - **T-02** Given a visitor who has not ticked the 18+ box, when they submit, then sign-up is refused with an inline error and no account is created.
 - **T-03** Given an email that is already registered, when someone signs up with it:
   - the page shows the same response as for a new email;
@@ -1042,7 +1043,7 @@ Only seed data exists, so nothing live needs migrating.
 - **Base path:** `/api/v1`, with JSON and camelCase in both directions. `/api/health` stays where it is.
 - **Auth:**
   - A session cookie.
-  - Every POST, PUT, PATCH and DELETE also carries a CSRF token, provided by the auth library or a double-submit cookie.
+  - Every POST, PUT, PATCH and DELETE must come from the app's own origin (`Origin`, or `Referer` when it is missing), and the cookie is SameSite=Lax. The auth library checks its own routes; a middleware checks ours ([decision 0001](decisions/0001-auth-library.md)).
 - **Validation:**
   - Zod schemas, shared with the client forms.
   - Unknown fields are refused, strings are trimmed, and keys starting with `$` are refused.

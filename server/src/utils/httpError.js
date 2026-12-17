@@ -8,6 +8,7 @@ const DEFAULT_CODES = {
   413: 'PAYLOAD_TOO_LARGE',
   415: 'UNSUPPORTED_MEDIA_TYPE',
   429: 'RATE_LIMITED',
+  503: 'UNAVAILABLE',
 }
 
 export function codeForStatus(status) {

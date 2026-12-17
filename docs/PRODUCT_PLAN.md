@@ -353,5 +353,5 @@ For when the company decides to launch publicly (about two to three weeks):
 
 - A demo or review date from the company, so phases can be sized to it.
 - Whether CSR teams should ever post (needs a company account type).
-- Which auth library to use (decided in Phase 0).
+- ~~Which auth library to use.~~ Decided: Better Auth ([decision 0001](decisions/0001-auth-library.md)).
 - Whether the hosted demo should send real emails or only to a test inbox.

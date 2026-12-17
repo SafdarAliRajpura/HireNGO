@@ -110,6 +110,8 @@ Reusable motifs live in `client/src/components/thread/`: `StitchBorder`, `Thread
 | **Logging** | `pino`, `pino-http` | 10.4.0, 11.0.0 |
 | | `pino-pretty` (development) | 13.2.0 |
 | **Database** | `mongoose`, with MongoDB Atlas | 9.13.6 |
+| **Sign-in** | `better-auth`, with its MongoDB adapter | 1.7.30 |
+| | `mongodb` (the driver Mongoose uses, shared with the sign-in library) | 7.9.1 |
 | **Testing** | `vitest` (client and server) | 4.1.12 |
 | | `supertest` | 7.3.2 |
 | | `mongodb-memory-server` | 12.0.0 |
@@ -154,20 +156,22 @@ HireNGO/
 ├── server/                         Express API
 │   ├── .env.example                placeholder settings (copy to .env)
 │   ├── vitest.config.js            API tests against an in-memory MongoDB
-│   ├── tests/                      API and error-handling tests, test database helpers
+│   ├── tests/                      API, error-handling and sign-in tests, test database and TOTP helpers
 │   └── src/
 │       ├── server.js               entry point: connects to MongoDB, starts listening
-│       ├── app.js                  Express app: logging, security headers, CORS, rate limit, /api router, errors
+│       ├── app.js                  Express app: logging, security headers, CORS, rate limit, sign-in, /api router, errors
+│       ├── auth/                   sign-in setup (Better Auth) and the text of its emails
 │       ├── config/                 MongoDB connection, logger
-│       ├── constants/              allowed causes, job types, work modes, sorts and paging
+│       ├── constants/              allowed causes, job types, work modes, sorts, paging and account types
 │       ├── controllers/            route handlers
-│       ├── middleware/             request ids and logs, rate limit, validation, operator-key guard, 404, errors
+│       ├── middleware/             request ids and logs, rate limit, validation, operator-key guard, sign-in checks, 404, errors
 │       ├── models/                 Mongoose models: Ngo, Job
 │       ├── routes/                 /api router, /api/v1 router and route modules
 │       ├── seed/                   sample NGOs and jobs, the loader and the seed script
+│       ├── services/               email sending (an outbox in tests, the log in development)
 │       ├── utils/                  HTTP errors, validation errors, slugs
 │       └── validation/             Zod schemas for requests
-└── docs/                           product plan, MVP spec and images for this README
+└── docs/                           product plan, MVP spec, decision records and images for this README
 ```
 
 ## Getting started
@@ -202,6 +206,15 @@ Open `server/.env` and put your Atlas connection string in `MONGODB_URI`. The fi
 | `CLIENT_URL` | Origin allowed by CORS | `http://localhost:5173` |
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error` or `silent` | `info` |
 | `TRUST_PROXY` | How many proxies sit in front of the API when hosted (for example `1` on Render), so rate limits see the visitor's address | `0` |
+| `BETTER_AUTH_SECRET` | Signs sessions and email links. At least 32 random characters. **Required in production**; in development a random one is made at each start, which signs everyone out | none |
+| `BETTER_AUTH_URL` | The API's public address, when it differs from `CLIENT_URL` | `CLIENT_URL` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google". Leave empty to keep it off | none |
+
+To make a secret for `BETTER_AUTH_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
 > [!TIP]
 > If your database password contains special characters such as `@`, `#` or `/`, URL-encode them in `MONGODB_URI` (for example `@` becomes `%40`).
@@ -300,6 +313,8 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `GET` | `/api/health` | Service and database status |
 | `GET` | `/api/v1/jobs` | Open roles, newest first, with search, filters and pages |
 | `GET` | `/api/v1/jobs/:slug` | One role with its NGO, plus up to three open roles in the same cause |
+| `GET` | `/api/v1/me` | The signed-in account, or `401 UNAUTHENTICATED` |
+| Any | `/api/v1/auth/*` | Sign-up, email confirmation, sign-in and out, password reset, two-factor and Google, served by Better Auth |
 
 ```json
 {
@@ -333,6 +348,22 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 
 An unknown parameter or value returns `400 VALIDATION_FAILED`, with a message for each field; an unknown cause lists the allowed ones. `GET /api/v1/jobs/:slug` returns `{ "job": { ... }, "related": [ ... ] }`, or `404 NOT_FOUND` when there is no such role.
 
+#### Sign-in
+
+Sign-in is handled by [Better Auth](https://www.better-auth.com/) under `/api/v1/auth`; [decision 0001](docs/decisions/0001-auth-library.md) explains the choice and what is still to build. The main routes:
+
+| Method | Endpoint | Body or query |
+| :-- | :-- | :-- |
+| `POST` | `/api/v1/auth/sign-up/email` | `name`, `email`, `password` (10 to 128 characters), `accountType` (`talent` or `ngo`), `ageConfirmed: true`, `callbackURL` |
+| `GET` | `/api/v1/auth/verify-email` | `token` and `callbackURL`, from the link in the email. Signs the person in |
+| `POST` | `/api/v1/auth/sign-in/email` | `email`, `password`. Answers `twoFactorRedirect: true` when a code is needed |
+| `POST` | `/api/v1/auth/sign-out` | none |
+| `POST` | `/api/v1/auth/request-password-reset` | `email`, `redirectTo` |
+| `POST` | `/api/v1/auth/reset-password` | `token`, `newPassword` |
+| `POST` | `/api/v1/auth/two-factor/verify-totp` | `code` |
+
+A new account must confirm its email before it can sign in. Signing up with a registered email gets the same answer as a new one, and the owner is emailed instead. The session is an httpOnly cookie named `hirengo.session_token`, and requests from any origin other than `CLIENT_URL` are refused. In development, emails are written to the API's log instead of being sent.
+
 #### Errors
 
 Every error is JSON with a message, a code and, for validation, a message per field:
@@ -351,6 +382,8 @@ Every error is JSON with a message, a code and, for validation, a message per fi
 | Status | Code |
 | :-- | :-- |
 | 400 | `VALIDATION_FAILED`, `BAD_REQUEST` (for example invalid JSON, or field names starting with `$`) |
+| 401 | `UNAUTHENTICATED` |
+| 403 | `FORBIDDEN`, `ACCOUNT_SUSPENDED`, `EMAIL_NOT_VERIFIED` |
 | 404 | `NOT_FOUND` |
 | 409 | `CONFLICT` |
 | 413 | `PAYLOAD_TOO_LARGE` (bodies over 1 MB) |
@@ -439,7 +472,7 @@ The road from here to a full application is written up in two documents:
 - [x] Tests: Vitest on the client and server, with API tests against an in-memory MongoDB
 - [x] CI on GitHub Actions: lint, tests and build
 - [ ] Error tracking with Sentry
-- [ ] Trial of an auth library for sign-up and sign-in
+- [x] Trial of an auth library for sign-up and sign-in: Better Auth, with 21 tests ([decision 0001](docs/decisions/0001-auth-library.md))
 - [ ] App shell and form components for the signed-in areas
 - [ ] Demo deployment
 
