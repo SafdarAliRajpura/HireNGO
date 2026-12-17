@@ -17,24 +17,43 @@ export class ApiError extends Error {
 }
 
 /**
- * GETs /api/v1<path> and returns the parsed JSON. Throws ApiError on a network failure or a
- * non-2xx response, and rethrows the AbortError when the signal aborts.
+ * Calls /api/v1<path> and returns the parsed JSON (null for an empty body). Throws ApiError on
+ * a network failure or a non-2xx response, and rethrows the AbortError when the signal aborts.
+ * Requests go to the same origin, so the browser sends the session cookie with them.
  */
-export async function getJson(path, { signal } = {}) {
+async function request(path, { method = 'GET', body, signal } = {}) {
+  const headers = { Accept: 'application/json' }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+
   let response
   try {
-    response = await fetch(`${API_BASE}${path}`, { signal, headers: { Accept: 'application/json' } })
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      signal,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new ApiError('Could not reach the server.', 0)
   }
 
-  const body = await response.json().catch(() => null)
+  const data = await response.json().catch(() => null)
   if (!response.ok) {
-    throw new ApiError(body?.message ?? response.statusText, response.status, {
-      code: body?.code ?? null,
-      fields: body?.fields ?? null,
+    throw new ApiError(data?.message ?? response.statusText, response.status, {
+      code: data?.code ?? null,
+      fields: data?.fields ?? null,
     })
   }
-  return body
+  return data
+}
+
+/** GETs /api/v1<path> and returns the parsed JSON. */
+export function getJson(path, { signal } = {}) {
+  return request(path, { signal })
+}
+
+/** Sends `body` as JSON to /api/v1<path> (POST unless `method` says otherwise). */
+export function sendJson(path, body = {}, { method = 'POST', signal } = {}) {
+  return request(path, { method, body, signal })
 }

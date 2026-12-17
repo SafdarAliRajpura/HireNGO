@@ -1,0 +1,47 @@
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { getJson, sendJson } from '../lib/api.js'
+import { SessionContext } from './useSession.js'
+
+const IDLE = { status: 'idle', user: null, error: null }
+
+/** Turns the answer from /api/v1/me (or its error) into session state. */
+function toState(result) {
+  if (result.user) return { status: 'signedIn', user: result.user, error: null }
+  const { error } = result
+  if (error.status === 401) return { status: 'signedOut', user: null, error: null }
+  if (error.code === 'ACCOUNT_SUSPENDED') return { status: 'suspended', user: null, error }
+  return { status: 'error', user: null, error }
+}
+
+/**
+ * Holds the signed-in account for the whole app. Nothing is fetched until a component calls
+ * useSession(), so public pages never ask the API who is signed in.
+ */
+export default function SessionProvider({ children }) {
+  const [state, setState] = useState(IDLE)
+  // The request in flight, shared by everyone who asks while it runs.
+  const pending = useRef(null)
+
+  const refresh = useCallback(() => {
+    if (pending.current) return pending.current
+    setState((current) => (current.status === 'signedIn' ? current : { ...IDLE, status: 'loading' }))
+    pending.current = getJson('/me')
+      .then(({ user }) => ({ user }), (error) => ({ error }))
+      .then((result) => {
+        pending.current = null
+        const next = toState(result)
+        setState(next)
+        return next
+      })
+    return pending.current
+  }, [])
+
+  // byUser tells the signed-in areas not to offer a way back to the page they were on.
+  const signOut = useCallback(async () => {
+    await sendJson('/auth/sign-out')
+    setState({ status: 'signedOut', user: null, error: null, byUser: true })
+  }, [])
+
+  const value = useMemo(() => ({ ...state, refresh, signOut }), [state, refresh, signOut])
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
+}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, getJson } from './api.js'
+import { ApiError, getJson, sendJson } from './api.js'
 
 function respond(status, body) {
   const text = typeof body === 'string' ? body : JSON.stringify(body)
@@ -47,5 +47,38 @@ describe('getJson', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(abort))
 
     await expect(getJson('/jobs')).rejects.toBe(abort)
+  })
+})
+
+describe('sendJson', () => {
+  it('POSTs the body as JSON and returns the reply', async () => {
+    const fetch = vi.fn().mockResolvedValue(respond(200, { ok: true }))
+    vi.stubGlobal('fetch', fetch)
+
+    await expect(sendJson('/auth/sign-in/email', { email: 'a@b.example' })).resolves.toEqual({ ok: true })
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/v1/auth/sign-in/email',
+      expect.objectContaining({
+        method: 'POST',
+        body: '{"email":"a@b.example"}',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      }),
+    )
+  })
+
+  it('takes another method and sends an empty object by default', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetch)
+
+    await expect(sendJson('/me', undefined, { method: 'DELETE' })).resolves.toBeNull()
+    expect(fetch).toHaveBeenCalledWith('/api/v1/me', expect.objectContaining({ method: 'DELETE', body: '{}' }))
+  })
+
+  it('throws an ApiError with the code from the reply', async () => {
+    const body = { message: 'Invalid email or password', code: 'INVALID_EMAIL_OR_PASSWORD' }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respond(401, body)))
+
+    const error = await sendJson('/auth/sign-in/email', {}).catch((err) => err)
+    expect(error).toMatchObject({ status: 401, code: 'INVALID_EMAIL_OR_PASSWORD' })
   })
 })

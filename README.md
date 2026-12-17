@@ -133,11 +133,14 @@ HireNGO/
 │   ├── public/logos/               partner NGO logos (placeholders)
 │   └── src/
 │       ├── main.jsx                entry point
-│       ├── App.jsx                 routes; every page but Home is lazy-loaded
+│       ├── App.jsx                 routes; every page but Home is lazy-loaded, and so is the signed-in shell
 │       ├── index.css               design tokens (@theme), keyframes, base styles
 │       ├── components/
 │       │   ├── about/              About page parts: swatches, timeline, advisors
+│       │   ├── app/                signed-in shell: top bar, side rail, phone tab bar and sheet, account menu, guards
 │       │   ├── brand/              woven-H logo
+│       │   ├── dev/                parts of the development-only form kit page
+│       │   ├── forms/              form kit: fields, choice cards, error summary, buttons
 │       │   ├── home/               hero, loom, partner ribbon, impact, journey
 │       │   ├── icons/              hand-drawn LinkedIn icon
 │       │   ├── jobs/               job cards, search, filters, apply and NGO panels
@@ -149,8 +152,11 @@ HireNGO/
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, with their tests
-│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, NotFound
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in checks, with their tests
+│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, NotFound
+│       │   ├── app/                the signed-in area pages and their 404
+│       │   └── dev/                the form kit page (development only)
+│       ├── session/                SessionProvider and useSession: who is signed in
 │       ├── theme/                  ThemeProvider, useTheme
 │       └── three/                  WebGL stage helper and the two 3D scenes
 ├── server/                         Express API
@@ -167,7 +173,7 @@ HireNGO/
 │       ├── middleware/             request ids and logs, rate limit, validation, operator-key guard, sign-in checks, 404, errors
 │       ├── models/                 Mongoose models: Ngo, Job
 │       ├── routes/                 /api router, /api/v1 router and route modules
-│       ├── seed/                   sample NGOs and jobs, the loader and the seed script
+│       ├── seed/                   sample NGOs and jobs, demo accounts, the loader and the seed script
 │       ├── services/               email sending (an outbox in tests, the log in development)
 │       ├── utils/                  HTTP errors, validation errors, slugs
 │       └── validation/             Zod schemas for requests
@@ -209,6 +215,7 @@ Open `server/.env` and put your Atlas connection string in `MONGODB_URI`. The fi
 | `BETTER_AUTH_SECRET` | Signs sessions and email links. At least 32 random characters. **Required in production**; in development a random one is made at each start, which signs everyone out | none |
 | `BETTER_AUTH_URL` | The API's public address, when it differs from `CLIENT_URL` | `CLIENT_URL` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google". Leave empty to keep it off | none |
+| `DEMO_PASSWORD` | Password for the demo accounts that `npm run seed` creates, 10 to 128 characters. Leave empty to skip them | none |
 
 To make a secret for `BETTER_AUTH_SECRET`:
 
@@ -237,6 +244,16 @@ npm run seed
 ```
 
 It replaces whatever is in the `ngos` and `jobs` collections and touches nothing else. Run it again any time to reset the sample roles; their posting and closing dates are counted from the day you run it, so they stay current.
+
+When `DEMO_PASSWORD` is set in `server/.env`, the seed also creates three demo accounts, already confirmed, that log in with that password at **http://localhost:5173/login**:
+
+| Email | Account | Lands on |
+| :-- | :-- | :-- |
+| `talent@hirengo.example` | Job seeker or volunteer (Asha Rao) | `/app` |
+| `ngo-owner@hirengo.example` | NGO owner (Meera Iyer) | `/org` |
+| `moderator@hirengo.example` | HireNGO moderator (Kabir Shah) | `/admin` |
+
+Seeding again replaces these three accounts and signs them out everywhere. No other account is touched.
 
 ### 5. Run it
 
@@ -272,7 +289,7 @@ The server tests start their own MongoDB in memory and never read `server/.env`,
 | :-- | :-- | :-- |
 | root | `npm run dev:client` | Start the client dev server (`npm --prefix client run dev`) |
 | root | `npm run dev:server` | Start the API with auto-restart (`npm --prefix server run dev`) |
-| root | `npm run seed` | Load the sample NGOs and jobs (`npm --prefix server run seed`) |
+| root | `npm run seed` | Load the sample NGOs and jobs, and the demo accounts (`npm --prefix server run seed`) |
 | root | `npm test` | Run the server tests, then the client tests |
 | root | `npm run lint` | Lint the server, then the client |
 | root | `npm run build` | Build the client |
@@ -283,7 +300,7 @@ The server tests start their own MongoDB in memory and never read `server/.env`,
 | `client/` | `npm test` | Run the unit tests once (`npm run test:watch` keeps them running) |
 | `server/` | `npm run dev` | Start the API and restart it on changes (nodemon) |
 | `server/` | `npm start` | Start the API with Node |
-| `server/` | `npm run seed` | Replace the `ngos` and `jobs` collections with the sample data |
+| `server/` | `npm run seed` | Replace the `ngos` and `jobs` collections with the sample data, and the demo accounts when `DEMO_PASSWORD` is set |
 | `server/` | `npm test` | Run the API tests against an in-memory MongoDB (`npm run test:watch` keeps them running) |
 | `server/` | `npm run lint` | Lint the code and tests with oxlint |
 
@@ -300,6 +317,11 @@ The server tests start their own MongoDB in memory and never read `server/.env`,
 | `/about` | About Us, "The Weave" |
 | `/terms` | Terms of Service |
 | `/privacy` | Privacy Policy |
+| `/login` | Log in with email and password. `?next=/app/...` returns to the page that asked for it |
+| `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings |
+| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings |
+| `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log |
+| `/dev/forms` | The form kit in every state. Development only; production builds leave it out |
 | any other path | A "loose thread" 404 page |
 
 Jobs, the role page, About, Terms, Privacy and the 404 page are lazy-loaded. The three.js scenes load in chunks of their own once the browser is idle, so they never block the first paint.
@@ -473,7 +495,7 @@ The road from here to a full application is written up in two documents:
 - [x] CI on GitHub Actions: lint, tests and build
 - [ ] Error tracking with Sentry
 - [x] Trial of an auth library for sign-up and sign-in: Better Auth, with 21 tests ([decision 0001](docs/decisions/0001-auth-library.md))
-- [ ] App shell and form components for the signed-in areas
+- [x] App shell and form components for the signed-in areas: a top bar, a side rail that folds to icons, a phone tab bar with a "More" sheet, a login page, route guards for each account type and demo accounts in the seed
 - [ ] Demo deployment
 
 Next up from the plan:
