@@ -1,29 +1,24 @@
 import { DEFAULT_LIMIT } from '../constants/paging.js'
 import Job from '../models/Job.js'
 import Ngo from '../models/Ngo.js'
+import {
+  LIST_FIELDS,
+  NGO_CARD_FIELDS,
+  SORTS,
+  categoryFilter,
+  findJobCards,
+  openFilter,
+} from '../services/openJobs.js'
 import httpError from '../utils/httpError.js'
 
 const MAX_QUERY_LENGTH = 100
 const MAX_SEARCH_WORDS = 6
 const RELATED_LIMIT = 3
 
-// Cards need only these NGO fields; the detail page gets the whole NGO.
-const NGO_CARD_FIELDS = 'name slug city state verified'
+// A role's own page gets the whole NGO; cards get NGO_CARD_FIELDS.
 const NGO_DETAIL_FIELDS = '-__v -createdAt -updatedAt'
-// The listing leaves out the long text that only the detail page shows.
-const LIST_FIELDS = '-description -responsibilities -requirements -benefits -__v -createdAt -updatedAt'
-
-const SORTS = {
-  newest: { postedAt: -1, _id: -1 },
-  closing: { deadline: 1, _id: 1 },
-}
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-
-/** Open roles whose deadline has not passed. */
-function openFilter() {
-  return { status: 'open', deadline: { $gte: new Date() } }
-}
 
 function escapeRegExp(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -89,7 +84,8 @@ async function searchFilter(q) {
 
 /**
  * GET /api/v1/jobs
- * Query (checked by listJobsQuery): q (search words), category, type (job | volunteer),
+ * Query (checked by listJobsQuery): q (search words), category (one or more causes, repeated:
+ * ?category=education&category=healthcare), type (job | volunteer),
  * mode (on-site | hybrid | remote), sort (newest | closing), page (1 to 1000), limit (1 to 48, default 12).
  * Returns { items, total, page, pages, limit }; each job carries a short ngo object.
  */
@@ -98,22 +94,13 @@ export async function listJobs(req, res) {
     req.valid.query
 
   const filter = openFilter()
-  if (category) filter.category = category
+  if (category?.length) filter.category = categoryFilter(category)
   if (type) filter.type = type
   if (mode) filter.mode = mode
   const search = await searchFilter(q)
   if (search) Object.assign(filter, search)
 
-  const [items, total] = await Promise.all([
-    Job.find(filter)
-      .sort(SORTS[sort])
-      .skip((pageNumber - 1) * pageSize)
-      .limit(pageSize)
-      .select(LIST_FIELDS)
-      .populate('ngo', NGO_CARD_FIELDS)
-      .lean(),
-    Job.countDocuments(filter),
-  ])
+  const { items, total } = await findJobCards(filter, { sort, skip: (pageNumber - 1) * pageSize, limit: pageSize })
 
   res.json({
     items,

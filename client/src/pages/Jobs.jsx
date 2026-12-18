@@ -54,7 +54,7 @@ export default function Jobs() {
   }
 
   function clearFilters() {
-    update({ q: '', category: '', type: '', mode: '' })
+    update({ q: '', category: [], type: '', mode: '' })
   }
 
   const firstLoad = status === 'loading' && !data

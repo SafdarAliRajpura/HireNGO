@@ -10,6 +10,7 @@ import {
   hoursProblem,
   profileBody,
   saveFailure,
+  startingStep,
   suggestedSkills,
   throughStep,
   tidyText,
@@ -173,5 +174,17 @@ describe('saveFailure', () => {
   it('explains a failed request', () => {
     expect(saveFailure(new ApiError('offline', 0))).toEqual({ fields: {}, message: requestErrors.offline })
     expect(saveFailure(new ApiError('busy', 429))).toEqual({ fields: {}, message: requestErrors.tooMany })
+  })
+})
+
+describe('startingStep', () => {
+  it('opens the step named in the link', () => {
+    expect(startingStep('causes')).toBe(1)
+    expect(startingStep('availability')).toBe(3)
+  })
+
+  it('opens the first step for no step or an unknown one', () => {
+    expect(startingStep(null)).toBe(0)
+    expect(startingStep('photo')).toBe(0)
   })
 })

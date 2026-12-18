@@ -11,16 +11,20 @@ export const SKILL_MAX_LENGTH = 50
 export const HOURS_PER_WEEK_MIN = 1
 export const HOURS_PER_WEEK_MAX = 60
 
-// The completeness meter (A3). The points add up to 100.
+// The completeness meter (A3). The points add up to 100. They are listed in the order the
+// profile card suggests adding them: first what finds better roles, then what NGOs read.
 export const COMPLETENESS_POINTS = {
   name: 10,
-  headline: 15,
-  city: 10,
-  skills: 20,
   causes: 10,
+  skills: 20,
+  city: 10,
+  headline: 15,
   background: 15,
   cv: 20,
 }
 
 // "Three or more skills" earns the skills points.
 export const COMPLETENESS_MIN_SKILLS = 3
+
+// "Roles for you" on the talent home (A2).
+export const RECOMMENDED_ROLES = 6

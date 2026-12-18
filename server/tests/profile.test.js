@@ -10,6 +10,12 @@ useTestDatabase()
 
 const PATH = '/api/v1/me/profile'
 
+const POINTS = { name: 10, causes: 10, skills: 20, city: 10, headline: 15, background: 15, cv: 20 }
+
+/** The completeness checklist with the given items done, in the profile card's order. */
+const checklist = (...done) =>
+  Object.entries(POINTS).map(([item, points]) => ({ item, points, done: done.includes(item) }))
+
 const EMPTY = {
   intents: [],
   causes: [],
@@ -17,6 +23,7 @@ const EMPTY = {
   availability: { hoursPerWeek: null, modes: [] },
   location: { city: '', state: '' },
   completeness: 10,
+  checklist: checklist('name'),
   onboarded: false,
 }
 
@@ -103,7 +110,9 @@ describe('PUT /api/v1/me/profile', () => {
     const saved = await client.put(PATH, FILLED)
 
     expect(saved.status).toBe(200)
-    expect(saved.body).toEqual({ profile: { ...FILLED, completeness: 50, onboarded: false } })
+    expect(saved.body).toEqual({
+      profile: { ...FILLED, completeness: 50, checklist: checklist('name', 'causes', 'skills', 'city'), onboarded: false },
+    })
     expect((await client.get(PATH)).body).toEqual(saved.body)
 
     const stored = await TalentProfile.findOne({ user: user._id }).lean()
@@ -137,7 +146,12 @@ describe('PUT /api/v1/me/profile', () => {
 
     const res = await client.put(PATH, { causes: ['healthcare'] })
 
-    expect(res.body.profile).toEqual({ ...EMPTY, causes: ['healthcare'], completeness: 20 })
+    expect(res.body.profile).toEqual({
+      ...EMPTY,
+      causes: ['healthcare'],
+      completeness: 20,
+      checklist: checklist('name', 'causes'),
+    })
   })
 
   it('records the end of onboarding once, keeping the first time', async () => {

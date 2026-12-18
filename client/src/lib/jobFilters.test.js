@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { JOBS_PER_PAGE } from '../data/jobOptions.js'
-import { hasActiveFilters, readFilters, toApiPath, toSearchParams } from './jobFilters.js'
+import { hasActiveFilters, jobsQuery, readFilters, toApiPath, toSearchParams, toggleCause } from './jobFilters.js'
 
-const DEFAULTS = { q: '', category: '', type: '', mode: '', sort: 'newest', page: 1 }
+const DEFAULTS = { q: '', category: [], type: '', mode: '', sort: 'newest', page: 1 }
 
 describe('readFilters', () => {
   it('gives the defaults for an empty URL', () => {
@@ -13,7 +13,7 @@ describe('readFilters', () => {
     const params = new URLSearchParams('q= teacher &category=education&type=job&mode=remote&sort=closing&page=3')
     expect(readFilters(params)).toEqual({
       q: 'teacher',
-      category: 'education',
+      category: ['education'],
       type: 'job',
       mode: 'remote',
       sort: 'closing',
@@ -24,6 +24,11 @@ describe('readFilters', () => {
   it('drops unknown values and bad pages', () => {
     const params = new URLSearchParams('category=space&type=intern&mode=moon&sort=random&page=-2')
     expect(readFilters(params)).toEqual(DEFAULTS)
+  })
+
+  it('reads several causes, once each, in the listed order', () => {
+    const params = new URLSearchParams('category=healthcare&category=space&category=education&category=healthcare')
+    expect(readFilters(params).category).toEqual(['education', 'healthcare'])
   })
 
   it('cuts the search to 100 characters', () => {
@@ -37,15 +42,28 @@ describe('toSearchParams', () => {
     expect(toSearchParams(DEFAULTS).toString()).toBe('')
   })
 
+  it('repeats the category param for each cause', () => {
+    expect(toSearchParams({ ...DEFAULTS, category: ['education', 'healthcare'] }).toString()).toBe(
+      'category=education&category=healthcare',
+    )
+  })
+
   it('round-trips through readFilters', () => {
-    const filters = { q: 'health', category: 'healthcare', type: 'volunteer', mode: 'hybrid', sort: 'closing', page: 2 }
+    const filters = {
+      q: 'health',
+      category: ['education', 'healthcare'],
+      type: 'volunteer',
+      mode: 'hybrid',
+      sort: 'closing',
+      page: 2,
+    }
     expect(readFilters(toSearchParams(filters))).toEqual(filters)
   })
 })
 
 describe('toApiPath', () => {
   it('asks for one page of results', () => {
-    expect(toApiPath({ ...DEFAULTS, category: 'education' })).toBe(`/jobs?category=education&limit=${JOBS_PER_PAGE}`)
+    expect(toApiPath({ ...DEFAULTS, category: ['education'] })).toBe(`/jobs?category=education&limit=${JOBS_PER_PAGE}`)
   })
 })
 
@@ -54,7 +72,38 @@ describe('hasActiveFilters', () => {
     expect(hasActiveFilters({ ...DEFAULTS, sort: 'closing', page: 4 })).toBe(false)
   })
 
-  it.each(['q', 'category', 'type', 'mode'])('is true when %s is set', (key) => {
+  it.each(['q', 'type', 'mode'])('is true when %s is set', (key) => {
     expect(hasActiveFilters({ ...DEFAULTS, [key]: 'x' })).toBe(true)
+  })
+
+  it('is true when a cause is picked', () => {
+    expect(hasActiveFilters({ ...DEFAULTS, category: ['education'] })).toBe(true)
+  })
+})
+
+describe('toggleCause', () => {
+  it('adds a cause in the listed order', () => {
+    expect(toggleCause(['healthcare'], 'education')).toEqual(['education', 'healthcare'])
+  })
+
+  it('takes out a cause that is there', () => {
+    expect(toggleCause(['education', 'healthcare'], 'education')).toEqual(['healthcare'])
+  })
+})
+
+describe('jobsQuery', () => {
+  it('builds the listing query for causes and a type', () => {
+    expect(jobsQuery({ causes: ['healthcare', 'education'], type: 'volunteer' })).toBe(
+      '?category=education&category=healthcare&type=volunteer',
+    )
+  })
+
+  it('is empty with no causes and no type', () => {
+    expect(jobsQuery({ causes: [], type: null })).toBe('')
+    expect(jobsQuery()).toBe('')
+  })
+
+  it('drops unknown causes and types', () => {
+    expect(jobsQuery({ causes: ['space'], type: 'intern' })).toBe('')
   })
 })

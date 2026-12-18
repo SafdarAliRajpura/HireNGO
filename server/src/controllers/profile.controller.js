@@ -1,5 +1,5 @@
 import TalentProfile from '../models/TalentProfile.js'
-import { talentCompleteness } from '../rules/talentCompleteness.js'
+import { completenessChecklist, talentCompleteness } from '../rules/talentCompleteness.js'
 
 /**
  * The profile as the app sees it. Empty text is '' and no hours is null, so forms can use
@@ -21,6 +21,7 @@ function profileView(profile, user) {
     },
     // Worked out again here, since the name lives on the account and can change on its own.
     completeness: talentCompleteness({ name: user.name, profile: saved }),
+    checklist: completenessChecklist({ name: user.name, profile: saved }),
     onboarded: Boolean(saved.onboardedAt),
   }
 }

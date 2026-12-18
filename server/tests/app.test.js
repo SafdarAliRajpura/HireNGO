@@ -126,7 +126,7 @@ describe('GET /api/v1/jobs query checks', () => {
     ['mode=moon', 'mode'],
     ['sort=random', 'sort'],
     ['q=a&q=b', 'q'],
-    ['category=education&category=healthcare', 'category'],
+    ['category=education&category=space', 'category'],
     ['utm_source=mail', 'utm_source'],
   ])('refuses %s', async (query, field) => {
     const res = await request(app).get(`/api/v1/jobs?${query}`)

@@ -5,6 +5,7 @@ import { iconMap } from '../../data/iconMap.js'
 import { jobSorts, jobTypes, workModes } from '../../data/jobOptions.js'
 import { pages } from '../../data/pages.js'
 import { deepenForWhiteText } from '../../lib/color.js'
+import { toggleCause } from '../../lib/jobFilters.js'
 import SegmentedControl from './SegmentedControl.jsx'
 
 const copy = pages.jobs.filters
@@ -12,7 +13,8 @@ const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
 const LEGEND = 'text-xs font-semibold tracking-[0.2em] text-fg-muted uppercase'
 
-// "All causes" first, then each cause. Selected cause chips fill with their dye, deepened where
+// "All causes" first, then each cause. Several causes can be picked at once; "All causes" clears
+// them. Selected cause chips fill with their dye, deepened where
 // needed so white text keeps AA (as in the hero). "All causes" fills like the type toggles:
 // indigo by day, marigold at night.
 const CHIP = `group inline-flex items-center gap-2 rounded-full border border-border bg-bg/70 py-1.5 pr-3.5 pl-3 text-sm font-medium whitespace-nowrap text-fg transition-colors duration-300 motion-reduce:transition-none ${FOCUS_RING}`
@@ -33,7 +35,7 @@ const MODES = [{ id: '', label: copy.anyMode }, ...workModes]
 
 /**
  * Cause chips, type and work mode toggles, and the sort order. Every change calls
- * onChange({ key: value }); an empty value clears that filter.
+ * onChange({ key: value }); an empty value clears that filter. category is a list of cause ids.
  */
 export default function JobFilters({ filters, onChange, onClear, hasFilters }) {
   const causesId = useId()
@@ -52,13 +54,13 @@ export default function JobFilters({ filters, onChange, onClear, hasFilters }) {
         >
           {CAUSES.map((cause) => {
             const { Icon } = cause
-            const pressed = filters.category === cause.id
+            const pressed = cause.id ? filters.category.includes(cause.id) : filters.category.length === 0
             return (
               <li key={cause.id || 'all'} className="shrink-0">
                 <button
                   type="button"
                   aria-pressed={pressed}
-                  onClick={() => onChange({ category: cause.id })}
+                  onClick={() => onChange({ category: cause.id ? toggleCause(filters.category, cause.id) : [] })}
                   style={cause.id ? { '--dye': cause.dye, '--fill': cause.fill } : undefined}
                   className={`${CHIP} ${cause.id ? DYED : ALL}`}
                 >

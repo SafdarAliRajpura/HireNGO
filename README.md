@@ -154,15 +154,16 @@ HireNGO/
 │       │   ├── layout/             layout, navbar and its account button, footer, cursor, loader, announcer
 │       │   ├── legal/              legal page, contents thread, reading progress
 │       │   ├── onboarding/         talent onboarding: the progress thread, the four steps and their buttons
+│       │   ├── talent/             talent home: the profile card with its loom and next step, "Roles for you"
 │       │   ├── thread/             reusable thread motifs
 │       │   ├── transitions/        thread curtain and the links that trigger it
 │       │   └── ui/                 buttons, newsletter form, counters, social links
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading, pop-over panels
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, error tracking, with their tests
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent home's next step and wording, error tracking, with their tests
 │       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, TalentOnboarding, NotFound
-│       │   ├── app/                the signed-in area pages and their 404
+│       │   ├── app/                the talent home, a placeholder for each page still to build, and the areas' 404
 │       │   └── dev/                the form kit page (development only)
 │       ├── session/                SessionProvider, useSession and useSignOut: who is signed in
 │       ├── theme/                  ThemeProvider, useTheme
@@ -183,9 +184,9 @@ HireNGO/
 │       ├── middleware/             request ids and logs, rate limit, origin check, validation, operator-key guard, sign-in and account-type checks, the React build, 404, errors
 │       ├── models/                 Mongoose models: Ngo, Job, TalentProfile
 │       ├── routes/                 /api router, /api/v1 router and route modules
-│       ├── rules/                  business rules with unit tests: the profile completeness score
+│       ├── rules/                  business rules with unit tests: the profile completeness score and its checklist
 │       ├── seed/                   sample NGOs and jobs, demo accounts, the loader and the seed script
-│       ├── services/               email sending: an outbox in tests, the log in development, Brevo when it is set up
+│       ├── services/               email sending (an outbox in tests, the log in development, Brevo when it is set up) and the open-roles query the listing and "Roles for you" share
 │       ├── utils/                  HTTP errors, validation errors, slugs
 │       └── validation/             Zod schemas for requests
 └── docs/                           product plan, MVP spec, decision records and images for this README
@@ -423,7 +424,7 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | :-- | :-- |
 | `/` | Home: hero, partner ribbon, impact metrics, How it works |
 | `/#search`, `/#partners`, `/#how-it-works` | Sections of the home page, used by the navbar, footer and buttons |
-| `/jobs` | Jobs and volunteering: search, filter by cause, type and work mode, sort and page through open roles. Filters live in the URL, e.g. `/jobs?q=teacher&type=volunteer` |
+| `/jobs` | Jobs and volunteering: search, filter by cause, type and work mode, sort and page through open roles. Filters live in the URL, e.g. `/jobs?q=teacher&type=volunteer`; several causes repeat `category`, e.g. `/jobs?category=education&category=healthcare` |
 | `/jobs/:slug` | One role: the full description, an "Apply by email" panel, the NGO and more roles in the same cause |
 | `/about` | About Us, "The Weave" |
 | `/terms` | Terms of Service |
@@ -431,10 +432,10 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/login` | Log in with email and password, with links to reset the password and to sign up. `?next=/app/...` returns to the page that asked for it |
 | `/signup` | Create an account as a job seeker or volunteer, or as an NGO (`?as=ngo` picks NGO), then "Check your email" with a button to send the link again |
 | `/verify-email` | Where the confirmation link lands: the person is signed in and goes on to onboarding (job seekers and volunteers) or their area's home (NGOs). An expired or broken link explains what happened and sends a new one |
-| `/onboarding/talent` | Four short steps for a new job seeker or volunteer, with a marigold thread filling along the top: what they are looking for, causes, skills, and hours, work modes and place. Each step can be skipped; Continue saves, and Finish opens `/app` |
+| `/onboarding/talent` | Four short steps for a new job seeker or volunteer, with a marigold thread filling along the top: what they are looking for, causes, skills, and hours, work modes and place. Each step can be skipped; Continue saves, and Finish opens `/app`. `?step=causes` (or `intent`, `skills`, `availability`) opens that step first |
 | `/forgot-password` | Ask for a password reset link |
 | `/reset-password` | Choose a new password, from the link in the reset email |
-| `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings |
+| `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings. The home has the profile card (completeness and the next thing to add) and "Roles for you"; the other pages are placeholders |
 | `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings |
 | `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log |
 | `/dev/forms` | The form kit in every state. Development only; production builds leave it out |
@@ -453,8 +454,9 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `GET` | `/api/v1/jobs/:slug` | One role with its NGO, plus up to three open roles in the same cause |
 | `GET` | `/api/v1/me` | The signed-in account, or `401 UNAUTHENTICATED` |
 | `GET` | `/api/v1/session` | The signed-in account like `/me`, or `{ "user": null }` for a visitor. The navbar asks it on every page, so visitors get an answer rather than an error. Never cached |
-| `GET` | `/api/v1/me/profile` | The signed-in job seeker's or volunteer's profile, with its completeness score (empty before the first save). NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
+| `GET` | `/api/v1/me/profile` | The signed-in job seeker's or volunteer's profile, with its completeness score and checklist (empty before the first save). NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
 | `PUT` | `/api/v1/me/profile` | Saves the whole profile and returns it. `onboarded: true` records that onboarding is finished |
+| `GET` | `/api/v1/me/recommendations` | Up to six open roles for the job seeker's or volunteer's causes and type, newest first, for "Roles for you". NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
 | Any | `/api/v1/auth/*` | Sign-up, email confirmation, sign-in and out, password reset, two-factor and Google, served by Better Auth |
 
 ```json
@@ -470,7 +472,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | Parameter | Values | Default |
 | :-- | :-- | :-- |
 | `q` | Search words. Each word must match the start of a word in the title, summary, skills, cause, type, work mode, commitment, city, state or NGO name, so `teacher pune` finds teaching roles in Pune | none |
-| `category` | `education`, `healthcare`, `environment`, `women-empowerment`, `child-welfare`, `disaster-relief`, `animal-welfare`, `rural-development` | all causes |
+| `category` | `education`, `healthcare`, `environment`, `women-empowerment`, `child-welfare`, `disaster-relief`, `animal-welfare`, `rural-development`. Repeat it for several causes: `category=education&category=healthcare` | all causes |
 | `type` | `job` (paid) or `volunteer` | both |
 | `mode` | `on-site`, `hybrid` or `remote` | any |
 | `sort` | `newest` or `closing` | `newest` |
@@ -509,12 +511,28 @@ An unknown parameter or value returns `400 VALIDATION_FAILED`, with a message fo
     "availability": { "hoursPerWeek": 8, "modes": ["remote"] },
     "location": { "city": "Pune", "state": "Maharashtra" },
     "completeness": 50,
+    "checklist": [
+      { "item": "name", "points": 10, "done": true },
+      { "item": "causes", "points": 10, "done": true },
+      "...",
+      { "item": "cv", "points": 20, "done": false }
+    ],
     "onboarded": true
   }
 }
 ```
 
-Completeness follows the spec's points: name 10, headline 15, city 10, three or more skills 20, a cause 10, experience or education 15 and a CV 20. Onboarding can reach 50; the profile editor adds the rest.
+Completeness follows the spec's points: name 10, a cause 10, three or more skills 20, city 10, headline 15, experience or education 15 and a CV 20. `checklist` lists them in that order, the order the talent home suggests them, each with `done`; the first one not done is the next thing to add. Onboarding can reach 50; the profile editor adds the rest.
+
+`GET /api/v1/me/recommendations` feeds "Roles for you" on the talent home: up to six open roles in the profile's causes (every cause when none are picked) and, when the person wants only paid roles or only volunteering, of that type, newest first. `filters` says what was used, so "See all" can open `/jobs` with the same filters. It is never cached.
+
+```json
+{
+  "items": [{ "title": "Online Spoken English Tutor", "category": "education", "type": "volunteer", "...": "..." }],
+  "total": 3,
+  "filters": { "causes": ["education", "healthcare"], "type": "volunteer" }
+}
+```
 
 #### Sign-in
 
@@ -653,7 +671,8 @@ The road from here to a full application is written up in two documents:
 - [x] Talent onboarding: four skippable steps (intent, causes, skills, availability) behind the confirmation link, saved to the talent profile with its completeness score
 - [x] Origin check on the API's own write routes
 - [ ] NGO onboarding. Until then, an NGO's confirmation link lands on the NGO area's home
-- [ ] "Roles for you" and the profile card on the talent home
+- [x] Talent home: "Roles for you" (open roles in the person's causes and type, with "See all" opening the listing with the same filters) and the profile card (completeness as a loom and the next thing to add)
+- [x] Several causes at once in the jobs listing's filters
 - [ ] Talent profile and CV, organizations, team invites and verification upload
 
 Later in the plan:

@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { getMe, getSession } from '../controllers/me.controller.js'
 import { getProfile, saveProfile } from '../controllers/profile.controller.js'
+import { getRecommendations } from '../controllers/recommendations.controller.js'
 import { optionalUser, requireAccountType, requireUser, requireVerifiedEmail } from '../middleware/auth.js'
 import validate from '../middleware/validate.js'
 import { talentProfileBody } from '../validation/profile.schemas.js'
@@ -14,5 +15,6 @@ router.get('/me', requireUser, getMe)
 router.get('/session', optionalUser, getSession)
 router.get('/me/profile', ...talentOnly, getProfile)
 router.put('/me/profile', ...talentOnly, validate({ body: talentProfileBody }), saveProfile)
+router.get('/me/recommendations', ...talentOnly, getRecommendations)
 
 export default router

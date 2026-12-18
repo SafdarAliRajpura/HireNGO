@@ -74,6 +74,16 @@ describe('GET /api/v1/jobs', () => {
     expect(res.body.items.every((job) => job[field] === value)).toBe(true)
   })
 
+  it('filters by several causes at once, each repeated in the query', async () => {
+    const res = await list('?category=education&category=healthcare&type=volunteer&limit=48')
+    const expected = sampleJobs.filter(
+      (job) => ['education', 'healthcare'].includes(job.category) && job.type === 'volunteer',
+    )
+    expect(res.status).toBe(200)
+    expect(res.body.total).toBe(expected.length)
+    expect(res.body.items.map((job) => job.title).sort()).toEqual(expected.map((job) => job.title).sort())
+  })
+
   it('treats an empty value as no filter', async () => {
     const res = await list('?category=&type=')
     expect(res.status).toBe(200)

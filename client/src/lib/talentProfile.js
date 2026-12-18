@@ -27,6 +27,11 @@ export const STEP_FIELDS = {
   availability: ['hours', 'modes', 'city', 'state'],
 }
 
+/** The step to open first: the one named in ?step= (as the home's links do), else the first. */
+export function startingStep(stepId) {
+  return Math.max(0, onboarding.steps.findIndex((step) => step.id === stepId))
+}
+
 /** The onboarding draft for a profile from the API. */
 export function draftFrom(profile) {
   if (!profile) return { ...EMPTY_DRAFT }

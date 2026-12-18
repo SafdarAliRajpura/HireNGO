@@ -1,6 +1,6 @@
 // The completeness meter (docs/MVP_SPEC.md, A3).
 import { describe, expect, it } from 'vitest'
-import { talentCompleteness } from '../src/rules/talentCompleteness.js'
+import { completenessChecklist, talentCompleteness } from '../src/rules/talentCompleteness.js'
 
 const full = {
   headline: 'Teacher and data volunteer',
@@ -39,6 +39,14 @@ describe('talentCompleteness', () => {
     ['CV', { cv: null }, 20],
   ])('takes away the points for %s', (_, change, points) => {
     expect(talentCompleteness({ name: 'Asha Rao', profile: { ...full, ...change } })).toBe(100 - points)
+  })
+
+  it('lists each item with its points in the order the profile card suggests them', () => {
+    const list = completenessChecklist({ name: 'Asha Rao', profile: { causes: ['education'] } })
+    expect(list.map(({ item }) => item)).toEqual(['name', 'causes', 'skills', 'city', 'headline', 'background', 'cv'])
+    expect(list.reduce((sum, { points }) => sum + points, 0)).toBe(100)
+    expect(list.filter(({ done }) => done).map(({ item }) => item)).toEqual(['name', 'causes'])
+    expect(list.find(({ done }) => !done).item).toBe('skills')
   })
 
   it('counts education when there is no experience', () => {

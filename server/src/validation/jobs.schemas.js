@@ -20,10 +20,21 @@ function wholeNumber(name, max) {
   )
 }
 
+const categoryMessage = `Unknown category. Use one of: ${CATEGORIES.join(', ')}.`
+
+// One cause or several (?category=education&category=healthcare), as a list without repeats.
+// Empty values are dropped, so ?category= still means every cause.
+const categories = optional(
+  z
+    .union([z.string(), z.array(z.string())], { error: categoryMessage })
+    .transform((value) => [...new Set((Array.isArray(value) ? value : [value]).filter(Boolean))])
+    .refine((list) => list.every((id) => CATEGORIES.includes(id)), { error: categoryMessage }),
+)
+
 /** GET /api/v1/jobs. Unknown parameters are refused. */
 export const listJobsQuery = z.strictObject({
   q: optional(z.string({ error: 'q must be a single search term.' })),
-  category: choice(CATEGORIES, 'category'),
+  category: categories,
   type: choice(JOB_TYPES, 'type'),
   mode: choice(WORK_MODES, 'mode'),
   sort: choice(JOB_SORTS, 'sort'),

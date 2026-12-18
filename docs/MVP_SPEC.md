@@ -217,6 +217,8 @@ When they finish they reach `/app`, which shows:
 - **"Roles for you":** open roles in their causes and intents, newest first, up to six.
 - **A profile card:** their completeness score and the next thing to add.
 
+  As built: with no causes picked, "Roles for you" shows the newest open roles in every cause and asks for causes. A type filter applies only when the person wants paid roles or volunteering, not both. The next thing to add follows the checklist from `GET /me/profile` (name, causes, skills, city, headline, experience, CV), and items that onboarding sets link straight to their step.
+
 ### A3. Profile
 
 - **The editor at `/app/profile`:** covers every field in [7.2](#72-talentprofiles).

@@ -15,13 +15,19 @@ const CHECKS = {
 }
 
 /**
- * The completeness score of a talent profile, 0 to 100 (docs/MVP_SPEC.md, A3).
- * name is the account's name, which lives on the user, not the profile.
+ * Each item of the meter with its points and whether the profile has it, in the order the
+ * profile card suggests them: [{ item, points, done }]. The first one not done is the next
+ * thing to add. name is the account's name, which lives on the user, not the profile.
  */
+export function completenessChecklist({ name, profile = {} }) {
+  return Object.entries(COMPLETENESS_POINTS).map(([item, points]) => ({
+    item,
+    points,
+    done: CHECKS[item]({ name, profile }),
+  }))
+}
+
+/** The completeness score of a talent profile, 0 to 100 (docs/MVP_SPEC.md, A3). */
 export function talentCompleteness({ name, profile = {} }) {
-  let score = 0
-  for (const [item, points] of Object.entries(COMPLETENESS_POINTS)) {
-    if (CHECKS[item]({ name, profile })) score += points
-  }
-  return score
+  return completenessChecklist({ name, profile }).reduce((score, { points, done }) => score + (done ? points : 0), 0)
 }

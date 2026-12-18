@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { onboarding } from '../../data/onboarding.js'
 import useScrollTo from '../../hooks/useScrollTo.js'
 import { homeFor } from '../../lib/appAreas.js'
@@ -11,6 +11,7 @@ import {
   profileBody,
   saveFailure,
   saveProfile,
+  startingStep,
   throughStep,
   validateAvailability,
   withSaved,
@@ -33,10 +34,11 @@ const FIELDS = ['intents', 'causes', 'skill', 'hours', 'modes', 'city', 'state']
  * The four onboarding steps for a loaded profile. Continue saves the answers up to this step and
  * moves on; Skip moves on without this step's answers (putting back what was saved); Back keeps
  * them unsaved. Finishing (or skipping the last step) marks onboarding as done and opens /app.
- * Each new step moves focus to its heading.
+ * Each new step moves focus to its heading. ?step=causes opens that step first.
  */
 export default function OnboardingSteps({ profile }) {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const scrollTo = useScrollTo()
   const { refresh } = useSession()
   const baseId = useId()
@@ -45,7 +47,7 @@ export default function OnboardingSteps({ profile }) {
   const summaryRef = useRef(null)
   const focusHeading = useRef(false)
 
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(() => startingStep(searchParams.get('step')))
   const [saved, setSaved] = useState(() => draftFrom(profile))
   const [draft, setDraft] = useState(saved)
   const [skillText, setSkillText] = useState('')
