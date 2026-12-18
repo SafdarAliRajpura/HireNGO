@@ -32,10 +32,11 @@ export function emailDelivery(env = process.env) {
 }
 
 /**
- * Sends one plain-text email through Brevo and resolves with its message id. Throws when Brevo
- * cannot be reached or does not accept it; the error never includes the API key.
+ * Sends one email through Brevo, as plain text and, when it has one, HTML, and resolves with its
+ * message id. Throws when Brevo cannot be reached or does not accept it; the error never includes
+ * the API key.
  */
-export async function sendWithBrevo({ to, subject, text }, { apiKey, from }) {
+export async function sendWithBrevo({ to, subject, text, html }, { apiKey, from }) {
   let response
   try {
     response = await fetch(BREVO_URL, {
@@ -46,6 +47,7 @@ export async function sendWithBrevo({ to, subject, text }, { apiKey, from }) {
         to: [{ email: to }],
         subject,
         textContent: text,
+        ...(html ? { htmlContent: html } : {}),
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
@@ -61,7 +63,7 @@ export async function sendWithBrevo({ to, subject, text }, { apiKey, from }) {
   return body?.messageId ?? null
 }
 
-/** Sends { to, subject, text }. A failure is logged, reported to error tracking and thrown. */
+/** Sends { to, subject, text, html? }. A failure is logged, reported to error tracking and thrown. */
 export async function sendEmail(email) {
   const delivery = emailDelivery()
   if (delivery === 'outbox') {

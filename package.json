@@ -7,6 +7,7 @@
     "dev:client": "npm --prefix client run dev",
     "dev:server": "npm --prefix server run dev",
     "seed": "npm --prefix server run seed",
+    "email:preview": "npm --prefix server run email:preview",
     "test": "npm --prefix server test && npm --prefix client test",
     "lint": "npm --prefix server run lint && npm --prefix client run lint",
     "build": "npm --prefix client run build"

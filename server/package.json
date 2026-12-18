@@ -7,6 +7,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed": "node src/seed/seed.js",
+    "email:preview": "node src/emails/preview.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "oxlint src tests"

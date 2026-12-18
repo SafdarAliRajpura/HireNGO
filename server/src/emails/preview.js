@@ -1,0 +1,28 @@
+// Writes every email, filled with sample details, to HTML files you can open in a browser, so the
+// design can be checked without sending anything. Run it with: npm run email:preview
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { DEV_APP_URL as appUrl } from '../config/appUrl.js'
+import * as emails from '../auth/emails.js'
+
+const user = { name: 'Asha Rao', email: 'talent@hirengo.example', accountType: 'talent' }
+const api = `${appUrl}/api/v1/auth`
+
+const samples = {
+  'verify-email': emails.verifyEmail({ user, url: `${api}/verify-email?token=sample&callbackURL=%2Fverify-email`, appUrl }),
+  'existing-account': emails.existingAccount({ user, appUrl }),
+  'reset-password': emails.resetPassword({ user, url: `${api}/reset-password/sample?callbackURL=%2Freset-password`, appUrl }),
+}
+
+const folder = join(tmpdir(), 'hirengo-email-previews')
+mkdirSync(folder, { recursive: true })
+
+for (const [name, email] of Object.entries(samples)) {
+  const file = join(folder, `${name}.html`)
+  writeFileSync(file, email.html)
+  writeFileSync(join(folder, `${name}.txt`), email.text)
+  console.log(`${email.subject}\n  ${pathToFileURL(file)}`)
+}
+console.log(`\nThe plain-text versions are next to them, in ${folder}`)

@@ -27,7 +27,7 @@ The product plan names Resend or Amazon SES for email. The demo adds three limit
 
 **Brevo's transactional email API**, called with `fetch` from [`server/src/services/mailer.js`](../../server/src/services/mailer.js), with no SDK:
 
-- **Request:** `POST https://api.brevo.com/v3/smtp/email` with the key in the `api-key` header, plain text, the sender name "HireNGO" and the `EMAIL_FROM` address. It gives up after 10 seconds.
+- **Request:** `POST https://api.brevo.com/v3/smtp/email` with the key in the `api-key` header, the email as HTML and plain text, the sender name "HireNGO" and the `EMAIL_FROM` address. It gives up after 10 seconds.
 - **Settings:** `BREVO_API_KEY` and `EMAIL_FROM`. [`render.yaml`](../../render.yaml) lists both with `sync: false`, so their values are typed into Render's dashboard and never committed.
 - **Where email goes:**
 
@@ -47,6 +47,6 @@ The product plan names Resend or Amazon SES for email. The demo adds three limit
 - **Volume:** 300 emails a day is plenty for a demo. Alerts and digests in Phase 3 will need a paid plan or another provider.
 - **Spam:** until there is a domain, emails come from Brevo on behalf of the `EMAIL_FROM` address and may land in spam. The "Check your email" pages say to look there.
 - **Authorized IPs:** Brevo can refuse API calls from IP addresses it does not know. Render's outgoing addresses can change, so that blocking has to stay off for the demo. When it is on, sends fail with a 401 in the log.
-- **Plain text for now:** the emails are the plain text in `server/src/auth/emails.js`. Templates in React Email can come with the notifications in Phase 3.
+- **Design:** every email is HTML in the site's woven design, with a plain-text version made from the same content ([`server/src/emails/layout.js`](../../server/src/emails/layout.js)). The layout is tables with inline styles, with no images or web fonts, so it looks the same in most inboxes and loads nothing from elsewhere. `npm run email:preview` writes the emails to files to look at. React Email can take over if the templates grow with the notifications in Phase 3.
 - **Going live:** move the sender to HireNGO's own domain with SPF, DKIM and DMARC, and choose again between Brevo, Resend and SES for the volume by then. A switch changes `sendWithBrevo` and nothing else.
 - **Setting it up:** the steps are in the README, under [Deploy the demo](../../README.md#deploy-the-demo).

@@ -45,6 +45,16 @@ describe('Brevo', () => {
     })
   })
 
+  it('sends the HTML version too when the email has one', async () => {
+    const fetch = stubBrevo(201, { messageId: '<1@relay.example>' })
+
+    await sendWithBrevo({ ...EMAIL, html: '<p>Hi Asha</p>' }, SETTINGS)
+
+    const body = JSON.parse(fetch.mock.calls[0][1].body)
+    expect(body.textContent).toBe(EMAIL.text)
+    expect(body.htmlContent).toBe('<p>Hi Asha</p>')
+  })
+
   it('says why Brevo refused, without the key', async () => {
     stubBrevo(401, { code: 'unauthorized', message: 'Key not found' })
 

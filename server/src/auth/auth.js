@@ -130,11 +130,8 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       resetPasswordTokenExpiresIn: HOUR,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: ({ user, url }) => sendEmail(emails.resetPassword({ user, url })),
-      onExistingUserSignUp: ({ user }) =>
-        sendEmail(
-          emails.existingAccount({ user, loginUrl: `${appUrl}/login`, resetUrl: `${appUrl}/forgot-password` }),
-        ),
+      sendResetPassword: ({ user, url }) => sendEmail(emails.resetPassword({ user, url, appUrl })),
+      onExistingUserSignUp: ({ user }) => sendEmail(emails.existingAccount({ user, appUrl })),
     },
 
     emailVerification: {
@@ -142,7 +139,7 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
       sendOnSignIn: true,
       autoSignInAfterVerification: true,
       expiresIn: DAY,
-      sendVerificationEmail: ({ user, url }) => sendEmail(emails.verifyEmail({ user, url })),
+      sendVerificationEmail: ({ user, url }) => sendEmail(emails.verifyEmail({ user, url, appUrl })),
     },
 
     socialProviders: google,

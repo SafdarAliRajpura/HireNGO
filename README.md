@@ -174,10 +174,11 @@ HireNGO/
 │       ├── instrument.js           loaded first: reads .env and turns on error tracking
 │       ├── server.js               entry point: connects to MongoDB, starts listening; in production also serves the React build
 │       ├── app.js                  Express app: logging, security headers, CORS, rate limit, sign-in, /api router, errors
-│       ├── auth/                   sign-in setup (Better Auth) and the text of its emails
+│       ├── auth/                   sign-in setup (Better Auth) and the content of its emails
 │       ├── config/                 MongoDB connection, logger, site address, content security policy, error tracking
 │       ├── constants/              allowed causes, job types, work modes, sorts, paging, account types and the Terms and Privacy versions
 │       ├── controllers/            route handlers
+│       ├── emails/                 the woven layout every email uses (HTML and plain text) and the preview script
 │       ├── middleware/             request ids and logs, rate limit, validation, operator-key guard, sign-in checks, the React build, 404, errors
 │       ├── models/                 Mongoose models: Ngo, Job
 │       ├── routes/                 /api router, /api/v1 router and route modules
@@ -282,7 +283,7 @@ npm run dev:client
 
 Open **http://localhost:5173** and **http://localhost:5173/jobs** for the listing. The API's health check is at **http://localhost:5000/api/health**.
 
-To try sign-up, open **http://localhost:5173/signup**. Unless Brevo is set up, the confirmation email is printed in the API terminal: open its link to confirm the address and sign in. Password reset emails appear there too.
+To try sign-up, open **http://localhost:5173/signup**. Unless Brevo is set up, the confirmation email is printed in the API terminal: open its link to confirm the address and sign in. Password reset emails appear there too. To see how the emails look, run `npm run email:preview` and open the files it lists in a browser.
 
 ### 6. Run the checks
 
@@ -396,6 +397,7 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | root | `npm run dev:client` | Start the client dev server (`npm --prefix client run dev`) |
 | root | `npm run dev:server` | Start the API with auto-restart (`npm --prefix server run dev`) |
 | root | `npm run seed` | Load the sample NGOs and jobs, and the demo accounts (`npm --prefix server run seed`) |
+| root | `npm run email:preview` | Write every email, with sample details, to HTML files to open in a browser (`npm --prefix server run email:preview`) |
 | root | `npm test` | Run the server tests, then the client tests |
 | root | `npm run lint` | Lint the server, then the client |
 | root | `npm run build` | Build the client |
@@ -407,6 +409,7 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `server/` | `npm run dev` | Start the API and restart it on changes (nodemon) |
 | `server/` | `npm start` | Start the API with Node |
 | `server/` | `npm run seed` | Replace the `ngos` and `jobs` collections with the sample data, and the demo accounts when `DEMO_PASSWORD` is set |
+| `server/` | `npm run email:preview` | Write every email to HTML and text files in the system's temp folder, and print where |
 | `server/` | `npm test` | Run the API tests against an in-memory MongoDB (`npm run test:watch` keeps them running) |
 | `server/` | `npm run lint` | Lint the code and tests with oxlint |
 
