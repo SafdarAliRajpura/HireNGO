@@ -57,7 +57,7 @@ The whole interface grows from one idea: **every person and every cause is a thr
 
 | Section | What it does |
 | :-- | :-- |
-| **Navbar** | A transparent bar that turns into a floating pill once the page scrolls, and slips away while you read down the page. It holds a stitched-outline button, a day/night toggle and a mobile menu that keeps keyboard focus inside it. |
+| **Navbar** | A transparent bar that turns into a floating pill once the page scrolls, and slips away while you read down the page. It holds a stitched-outline button, a day/night toggle, an account button and a mobile menu that keeps keyboard focus inside it. Visitors get Sign up and Log in; signed-in people get their avatar, a link to their workroom and Sign out. "Post a Job" leads NGOs to sign up, or to their area once signed in. |
 | **Hero** | The headline rises word by word over a 3D loom of swaying warps, marigold wefts and glowing knots. Choosing a cause tag dyes the loom in that cause's colour, and the search bar leads to the jobs listing. |
 | **Partner ribbon** | Twelve partner NGO logos on a tilted woven ribbon, in two rows sliding in opposite directions like warp and weft. It is pure CSS, pauses on hover or focus and has a "Pause logos" switch. |
 | **Impact metrics** | NGOs, jobs and volunteers count up once, each over a small cloth that weaves itself row by row as its number grows. |
@@ -151,19 +151,19 @@ HireNGO/
 │       │   ├── home/               hero, loom, partner ribbon, impact, journey
 │       │   ├── icons/              hand-drawn LinkedIn icon
 │       │   ├── jobs/               job cards, search, filters, apply and NGO panels
-│       │   ├── layout/             layout, navbar, footer, cursor, loader, announcer
+│       │   ├── layout/             layout, navbar and its account button, footer, cursor, loader, announcer
 │       │   ├── legal/              legal page, contents thread, reading progress
 │       │   ├── thread/             reusable thread motifs
 │       │   ├── transitions/        thread curtain and the links that trigger it
 │       │   └── ui/                 buttons, newsletter form, counters, social links
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
-│       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading
+│       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading, pop-over panels
 │       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, error tracking, with their tests
 │       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, NotFound
 │       │   ├── app/                the signed-in area pages and their 404
 │       │   └── dev/                the form kit page (development only)
-│       ├── session/                SessionProvider and useSession: who is signed in
+│       ├── session/                SessionProvider, useSession and useSignOut: who is signed in
 │       ├── theme/                  ThemeProvider, useTheme
 │       └── three/                  WebGL stage helper and the two 3D scenes
 ├── server/                         Express API
@@ -449,6 +449,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `GET` | `/api/v1/jobs` | Open roles, newest first, with search, filters and pages |
 | `GET` | `/api/v1/jobs/:slug` | One role with its NGO, plus up to three open roles in the same cause |
 | `GET` | `/api/v1/me` | The signed-in account, or `401 UNAUTHENTICATED` |
+| `GET` | `/api/v1/session` | The signed-in account like `/me`, or `{ "user": null }` for a visitor. The navbar asks it on every page, so visitors get an answer rather than an error. Never cached |
 | Any | `/api/v1/auth/*` | Sign-up, email confirmation, sign-in and out, password reset, two-factor and Google, served by Better Auth |
 
 ```json
@@ -616,14 +617,14 @@ The road from here to a full application is written up in two documents:
 
 - [x] Sign-up for job seekers, volunteers and NGOs: email confirmation, "Check your email", password reset, a breached-password check and stored consents
 - [x] Email through Brevo ([decision 0003](docs/decisions/0003-email-provider.md))
-- [ ] Log in and sign up in the navbar, and the signed-in account there
+- [x] Log in and sign up in the navbar, and the signed-in account there
 - [ ] Onboarding for talent and NGOs. Until then, the confirmation link lands on the area's home
 - [ ] Talent profile and CV, organizations, team invites and verification upload
 
 Later in the plan:
 
 - [ ] NGO profile pages
-- [ ] Opportunity posting for NGOs (the "Post a Job" button still points at the hero search)
+- [ ] Opportunity posting for NGOs ("Post a Job" leads to NGO sign-up, or to the NGO area once signed in)
 - [ ] Applying on the site instead of by email
 - [ ] Newsletter endpoint
 

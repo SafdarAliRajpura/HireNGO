@@ -7,8 +7,8 @@ const FOCUS_RING =
 const LOOKS = {
   // Desktop bar: muted until hovered or current, with the thread drawn underneath.
   bar: {
-    link: `group relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-fg-muted transition-colors hover:text-fg focus-visible:text-fg aria-[current=page]:text-fg ${FOCUS_RING}`,
-    thread: 'absolute bottom-0.5 left-3 h-1.5 w-[calc(100%-1.5rem)]',
+    link: `group relative whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold text-fg-muted xl:px-3 transition-colors hover:text-fg focus-visible:text-fg aria-[current=page]:text-fg ${FOCUS_RING}`,
+    thread: 'absolute bottom-0.5 left-2 h-1.5 w-[calc(100%-1rem)] xl:left-3 xl:w-[calc(100%-1.5rem)]',
   },
   // Mobile menu: large Fraunces text with a short thread trailing after it.
   menu: {

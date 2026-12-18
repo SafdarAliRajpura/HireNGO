@@ -8,10 +8,13 @@ import useHeaderScroll from '../../hooks/useHeaderScroll.js'
 import useMenuLock from '../../hooks/useMenuLock.js'
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion.js'
 import { ease } from '../../lib/motion.js'
+import { navActions } from '../../lib/navActions.js'
+import useSession from '../../session/useSession.js'
 import Logo from '../brand/Logo.jsx'
 import ThreadLink from '../transitions/ThreadLink.jsx'
 import ButtonLink from '../ui/ButtonLink.jsx'
 import MobileMenu from './MobileMenu.jsx'
+import NavAccount from './NavAccount.jsx'
 import NavItem from './NavItem.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 
@@ -38,6 +41,8 @@ export default function Navbar() {
   const menuButtonRef = useRef(null)
   const wasOpen = useRef(false)
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const actions = navActions(navbar.actions, useSession())
 
   // The menu remembers which navigation it was opened on, so any route change
   // (a link click, the back button) closes it without an extra effect.
@@ -55,7 +60,7 @@ export default function Navbar() {
   }, [open])
 
   const pill = scrolled && !open
-  const visible = !hidden || open || hasKeyboardFocus
+  const visible = !hidden || open || hasKeyboardFocus || accountOpen
   const motionTransition = reducedMotion ? { duration: 0 } : { duration: 0.45, ease }
 
   // Keep the bar on screen while someone is moving through it with the keyboard.
@@ -102,7 +107,7 @@ export default function Navbar() {
           </ThreadLink>
 
           <nav aria-label={navbar.desktopNavLabel} className="relative hidden lg:block">
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center gap-0.5 xl:gap-1">
               {navLinks.map((link) => (
                 <li key={link.id}>
                   <NavItem link={link} />
@@ -111,13 +116,14 @@ export default function Navbar() {
             </ul>
           </nav>
 
-          <div className="relative hidden items-center gap-3 justify-self-end lg:flex">
+          <div className="relative hidden items-center gap-2 justify-self-end lg:flex xl:gap-3">
             <ThemeToggle />
-            {navbar.actions.map((action) => (
+            {actions.map((action) => (
               <ButtonLink key={action.id} to={action.to} variant={action.variant}>
                 {action.label}
               </ButtonLink>
             ))}
+            <NavAccount onOpenChange={setAccountOpen} />
           </div>
 
           <div className="relative flex items-center gap-2 lg:hidden">

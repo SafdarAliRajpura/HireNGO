@@ -4,8 +4,11 @@ import { navbar } from '../../data/navbar.js'
 import { navLinks } from '../../data/navLinks.js'
 import { site } from '../../data/site.js'
 import { ease, fadeUp } from '../../lib/motion.js'
+import { navActions } from '../../lib/navActions.js'
+import useSession from '../../session/useSession.js'
 import WovenPattern from '../thread/WovenPattern.jsx'
 import ButtonLink from '../ui/ButtonLink.jsx'
+import MenuAccount from './MenuAccount.jsx'
 import NavItem from './NavItem.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 
@@ -22,12 +25,14 @@ const FOOTER = {
 /**
  * The full-screen menu below lg. Always indigo with khadi text: data-theme="dark" scopes the
  * night colours to this overlay in both themes. Rendered inside the header (under its bar) by
- * Navbar, which handles opening, closing, scroll locking and focus trapping.
+ * Navbar, which handles opening, closing, scroll locking and focus trapping. Above the
+ * call-to-action buttons sits the account: Log in and Sign up, or who is signed in.
  */
 export default function MobileMenu({ id }) {
   const rootRef = useRef(null)
   const firstLinkRef = useRef(null)
   const isPresent = useIsPresent()
+  const actions = navActions(navbar.actions, useSession())
 
   useEffect(() => {
     firstLinkRef.current?.focus()
@@ -63,8 +68,9 @@ export default function MobileMenu({ id }) {
         </nav>
 
         <motion.div variants={FOOTER} initial="hidden" animate="visible" className="mt-auto pt-12">
-          <div className="grid grid-cols-2 gap-3 sm:flex">
-            {navbar.actions.map((action) => (
+          <MenuAccount />
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:flex">
+            {actions.map((action) => (
               <ButtonLink key={action.id} to={action.to} variant={action.variant}>
                 {action.label}
               </ButtonLink>

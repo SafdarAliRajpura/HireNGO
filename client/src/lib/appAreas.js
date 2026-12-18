@@ -1,5 +1,8 @@
 import { appAreas } from '../data/appAreas.js'
 
+// Kept in its own file so the public navbar can show avatars without loading the areas' data.
+export { initials } from './initials.js'
+
 /** The signed-in area for an account type ('talent', 'ngo' or 'staff'), or undefined. */
 export function areaFor(accountType) {
   return appAreas.find((area) => area.accountType === accountType)
@@ -19,12 +22,4 @@ export function itemHref(area, item) {
 /** The first name to greet someone by: the first word of their name, if any. */
 export function firstName(name) {
   return typeof name === 'string' ? (name.trim().split(/\s+/)[0] ?? '') : ''
-}
-
-/** Up to two initials for an avatar: "Asha Rao" gives "AR", "asha" gives "A". */
-export function initials(name) {
-  const words = typeof name === 'string' ? name.trim().split(/\s+/).filter(Boolean) : []
-  if (words.length === 0) return '?'
-  const letters = words.length === 1 ? [words[0]] : [words[0], words[words.length - 1]]
-  return letters.map((word) => [...word][0].toUpperCase()).join('')
 }

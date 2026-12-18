@@ -1,4 +1,4 @@
-import { initials } from '../../lib/appAreas.js'
+import { initials } from '../../lib/initials.js'
 
 /**
  * A round picture of the account: its image, or its initials on marigold.

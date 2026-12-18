@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect } from 'react'
 export const SessionContext = createContext(null)
 
 /**
- * The signed-in account, loaded from /api/v1/me the first time any component asks.
+ * The signed-in account, loaded from /api/v1/session the first time any component asks.
  * status: 'loading', 'signedIn', 'signedOut', 'suspended' or 'error'.
  * user: the account's public fields while signed in, otherwise null.
  * byUser: true once the person has signed out here themselves.
