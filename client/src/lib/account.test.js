@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { emailField, newPassword, requestErrors, signup } from '../data/account.js'
 import {
+  TALENT_ONBOARDING_PATH,
   accountTypeFrom,
+  afterConfirmPath,
   emailProblem,
   newPasswordProblem,
   passwordRefusal,
@@ -95,5 +97,16 @@ describe('failures', () => {
     expect(requestProblem(new ApiError('Could not reach the server.', 0))).toBe(requestErrors.offline)
     expect(requestProblem(new ApiError('Too many requests', 429))).toBe(requestErrors.tooMany)
     expect(signUpFailure(new ApiError('Internal', 500))).toEqual({ fields: {}, message: requestErrors.unknown })
+  })
+})
+
+describe('afterConfirmPath', () => {
+  it('sends a new job seeker or volunteer to onboarding', () => {
+    expect(afterConfirmPath('talent')).toBe(TALENT_ONBOARDING_PATH)
+    expect(TALENT_ONBOARDING_PATH).toBe('/onboarding/talent')
+  })
+
+  it('sends an NGO to its own area', () => {
+    expect(afterConfirmPath('ngo')).toBe('/org')
   })
 })

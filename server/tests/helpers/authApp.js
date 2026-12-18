@@ -18,7 +18,7 @@ export function createAuthApp(options = {}) {
 
 /**
  * A browser-like client: it keeps cookies and sends the app's Origin, as the real app does.
- * post() and get() return supertest requests.
+ * post(), put() and get() return supertest requests.
  */
 export function browser(app) {
   const agent = request.agent(app)
@@ -26,6 +26,7 @@ export function browser(app) {
     agent,
     post: (path, body) => agent.post(path).set('Origin', APP_ORIGIN).send(body),
     get: (path) => agent.get(path).set('Origin', APP_ORIGIN),
+    put: (path, body) => agent.put(path).set('Origin', APP_ORIGIN).send(body),
   }
 }
 

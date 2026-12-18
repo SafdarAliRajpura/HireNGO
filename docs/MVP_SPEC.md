@@ -737,10 +737,10 @@ The rules are kept as data in the server's constants, so they can be tuned from 
 | handle | string | Unique when set; for the public page |
 | headline | string | Up to 120 characters |
 | about | string | Up to 2,000 characters |
-| location | { city, state } | |
+| location | { city, state } | state is one of India's 28 states and 8 union territories |
 | languages | [{ name, level: `basic`, `fluent` or `native` }] | |
 | skills | [string] | Up to 30 |
-| causes | [cause id] | 1 to 8 |
+| causes | [cause id] | Up to 8. Empty until chosen, since every onboarding step can be skipped |
 | intents | [`job`, `volunteer`, `project`] | `project` is stored now and used in Phase 2 |
 | availability | { hoursPerWeek 1 to 60, modes } | |
 | experience | [{ title, organization, start, end, current, summary }] | Up to 20 |
@@ -753,7 +753,7 @@ The rules are kept as data in the server's constants, so they can be tuned from 
 **Indexes:**
 - `user` (unique)
 - `handle` (unique, sparse)
-- `{ causes, intents }`
+- `causes` (MongoDB cannot put two array fields in one index, so `intents`, with three values, has none)
 
 ### 7.3 organizations (replaces `ngos`)
 

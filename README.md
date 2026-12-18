@@ -153,14 +153,15 @@ HireNGO/
 │       │   ├── jobs/               job cards, search, filters, apply and NGO panels
 │       │   ├── layout/             layout, navbar and its account button, footer, cursor, loader, announcer
 │       │   ├── legal/              legal page, contents thread, reading progress
+│       │   ├── onboarding/         talent onboarding: the progress thread, the four steps and their buttons
 │       │   ├── thread/             reusable thread motifs
 │       │   ├── transitions/        thread curtain and the links that trigger it
 │       │   └── ui/                 buttons, newsletter form, counters, social links
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading, pop-over panels
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, error tracking, with their tests
-│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, NotFound
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, error tracking, with their tests
+│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, TalentOnboarding, NotFound
 │       │   ├── app/                the signed-in area pages and their 404
 │       │   └── dev/                the form kit page (development only)
 │       ├── session/                SessionProvider, useSession and useSignOut: who is signed in
@@ -169,19 +170,20 @@ HireNGO/
 ├── server/                         Express API
 │   ├── .env.example                placeholder settings (copy to .env)
 │   ├── vitest.config.js            API tests against an in-memory MongoDB
-│   ├── tests/                      API, error-handling, sign-in, sign-up and email tests, test database and TOTP helpers
+│   ├── tests/                      API, error-handling, sign-in, sign-up, email, profile and origin-check tests, test database and TOTP helpers
 │   └── src/
 │       ├── instrument.js           loaded first: reads .env and turns on error tracking
 │       ├── server.js               entry point: connects to MongoDB, starts listening; in production also serves the React build
 │       ├── app.js                  Express app: logging, security headers, CORS, rate limit, sign-in, /api router, errors
 │       ├── auth/                   sign-in setup (Better Auth) and the content of its emails
 │       ├── config/                 MongoDB connection, logger, site address, content security policy, error tracking
-│       ├── constants/              allowed causes, job types, work modes, sorts, paging, account types and the Terms and Privacy versions
+│       ├── constants/              allowed causes, job types, work modes, sorts, paging, account types, profile limits, Indian states and the Terms and Privacy versions
 │       ├── controllers/            route handlers
 │       ├── emails/                 the woven layout every email uses (HTML and plain text) and the preview script
-│       ├── middleware/             request ids and logs, rate limit, validation, operator-key guard, sign-in checks, the React build, 404, errors
-│       ├── models/                 Mongoose models: Ngo, Job
+│       ├── middleware/             request ids and logs, rate limit, origin check, validation, operator-key guard, sign-in and account-type checks, the React build, 404, errors
+│       ├── models/                 Mongoose models: Ngo, Job, TalentProfile
 │       ├── routes/                 /api router, /api/v1 router and route modules
+│       ├── rules/                  business rules with unit tests: the profile completeness score
 │       ├── seed/                   sample NGOs and jobs, demo accounts, the loader and the seed script
 │       ├── services/               email sending: an outbox in tests, the log in development, Brevo when it is set up
 │       ├── utils/                  HTTP errors, validation errors, slugs
@@ -428,7 +430,8 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/privacy` | Privacy Policy |
 | `/login` | Log in with email and password, with links to reset the password and to sign up. `?next=/app/...` returns to the page that asked for it |
 | `/signup` | Create an account as a job seeker or volunteer, or as an NGO (`?as=ngo` picks NGO), then "Check your email" with a button to send the link again |
-| `/verify-email` | Where the confirmation link lands: the person is signed in and goes to their area's home. An expired or broken link explains what happened and sends a new one |
+| `/verify-email` | Where the confirmation link lands: the person is signed in and goes on to onboarding (job seekers and volunteers) or their area's home (NGOs). An expired or broken link explains what happened and sends a new one |
+| `/onboarding/talent` | Four short steps for a new job seeker or volunteer, with a marigold thread filling along the top: what they are looking for, causes, skills, and hours, work modes and place. Each step can be skipped; Continue saves, and Finish opens `/app` |
 | `/forgot-password` | Ask for a password reset link |
 | `/reset-password` | Choose a new password, from the link in the reset email |
 | `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings |
@@ -450,6 +453,8 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `GET` | `/api/v1/jobs/:slug` | One role with its NGO, plus up to three open roles in the same cause |
 | `GET` | `/api/v1/me` | The signed-in account, or `401 UNAUTHENTICATED` |
 | `GET` | `/api/v1/session` | The signed-in account like `/me`, or `{ "user": null }` for a visitor. The navbar asks it on every page, so visitors get an answer rather than an error. Never cached |
+| `GET` | `/api/v1/me/profile` | The signed-in job seeker's or volunteer's profile, with its completeness score (empty before the first save). NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
+| `PUT` | `/api/v1/me/profile` | Saves the whole profile and returns it. `onboarded: true` records that onboarding is finished |
 | Any | `/api/v1/auth/*` | Sign-up, email confirmation, sign-in and out, password reset, two-factor and Google, served by Better Auth |
 
 ```json
@@ -484,6 +489,33 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 
 An unknown parameter or value returns `400 VALIDATION_FAILED`, with a message for each field; an unknown cause lists the allowed ones. `GET /api/v1/jobs/:slug` returns `{ "job": { ... }, "related": [ ... ] }`, or `404 NOT_FOUND` when there is no such role.
 
+`PUT /api/v1/me/profile` takes the whole profile. A field left out is saved empty, and unknown fields are refused.
+
+| Field | Values |
+| :-- | :-- |
+| `intents` | `job` and/or `volunteer` (projects are coming soon) |
+| `causes` | Any of the eight cause ids |
+| `skills` | Up to 30, each up to 50 characters. Spaces are tidied and repeats dropped, ignoring case |
+| `availability` | `{ "hoursPerWeek": 1 to 60 or null, "modes": ["on-site", "hybrid", "remote"] }` |
+| `location` | `{ "city": up to 80 characters, "state": a state or union territory of India, or "" }` |
+| `onboarded` | `true` when onboarding is finished; the first time is kept |
+
+```json
+{
+  "profile": {
+    "intents": ["volunteer"],
+    "causes": ["education", "environment"],
+    "skills": ["Teaching", "Hindi", "Data entry"],
+    "availability": { "hoursPerWeek": 8, "modes": ["remote"] },
+    "location": { "city": "Pune", "state": "Maharashtra" },
+    "completeness": 50,
+    "onboarded": true
+  }
+}
+```
+
+Completeness follows the spec's points: name 10, headline 15, city 10, three or more skills 20, a cause 10, experience or education 15 and a CV 20. Onboarding can reach 50; the profile editor adds the rest.
+
 #### Sign-in
 
 Sign-in is handled by [Better Auth](https://www.better-auth.com/) under `/api/v1/auth`; [decision 0001](docs/decisions/0001-auth-library.md) explains the choice and what is still to build. The main routes:
@@ -499,7 +531,7 @@ Sign-in is handled by [Better Auth](https://www.better-auth.com/) under `/api/v1
 | `POST` | `/api/v1/auth/reset-password` | `token`, `newPassword` |
 | `POST` | `/api/v1/auth/two-factor/verify-totp` | `code` |
 
-A new account must confirm its email before it can sign in. Signing up with a registered email gets the same answer as a new one, and the owner is emailed instead. The session is an httpOnly cookie named `hirengo.session_token`, and requests from any origin other than `CLIENT_URL` are refused. Sign-up stores the versions of the Terms of Service and Privacy Policy the person accepted. New passwords are checked against known data breaches (`PASSWORD_COMPROMISED`): only the first five characters of the password's SHA-1 hash leave the server. In development, emails are printed to the API's log unless Brevo is set up.
+A new account must confirm its email before it can sign in. Signing up with a registered email gets the same answer as a new one, and the owner is emailed instead. The session is an httpOnly cookie named `hirengo.session_token`, and requests from any origin other than `CLIENT_URL` are refused. Our own routes do the same: a `POST`, `PUT`, `PATCH` or `DELETE` whose `Origin` (or `Referer`) is not the site gets `403 ORIGIN_NOT_ALLOWED`, which with the SameSite=Lax cookie stands in for CSRF tokens. Sign-up stores the versions of the Terms of Service and Privacy Policy the person accepted. New passwords are checked against known data breaches (`PASSWORD_COMPROMISED`): only the first five characters of the password's SHA-1 hash leave the server. In development, emails are printed to the API's log unless Brevo is set up.
 
 #### Errors
 
@@ -520,7 +552,7 @@ Every error is JSON with a message, a code and, for validation, a message per fi
 | :-- | :-- |
 | 400 | `VALIDATION_FAILED`, `BAD_REQUEST` (for example invalid JSON, or field names starting with `$`) |
 | 401 | `UNAUTHENTICATED` |
-| 403 | `FORBIDDEN`, `ACCOUNT_SUSPENDED`, `EMAIL_NOT_VERIFIED` |
+| 403 | `FORBIDDEN`, `ACCOUNT_SUSPENDED`, `EMAIL_NOT_VERIFIED`, `WRONG_ACCOUNT_TYPE`, `ORIGIN_NOT_ALLOWED` |
 | 404 | `NOT_FOUND` |
 | 409 | `CONFLICT` |
 | 413 | `PAYLOAD_TOO_LARGE` (bodies over 1 MB) |
@@ -618,7 +650,10 @@ The road from here to a full application is written up in two documents:
 - [x] Sign-up for job seekers, volunteers and NGOs: email confirmation, "Check your email", password reset, a breached-password check and stored consents
 - [x] Email through Brevo ([decision 0003](docs/decisions/0003-email-provider.md))
 - [x] Log in and sign up in the navbar, and the signed-in account there
-- [ ] Onboarding for talent and NGOs. Until then, the confirmation link lands on the area's home
+- [x] Talent onboarding: four skippable steps (intent, causes, skills, availability) behind the confirmation link, saved to the talent profile with its completeness score
+- [x] Origin check on the API's own write routes
+- [ ] NGO onboarding. Until then, an NGO's confirmation link lands on the NGO area's home
+- [ ] "Roles for you" and the profile card on the talent home
 - [ ] Talent profile and CV, organizations, team invites and verification upload
 
 Later in the plan:

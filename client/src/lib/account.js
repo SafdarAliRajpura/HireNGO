@@ -9,6 +9,7 @@ export const SIGNUP_PATH = '/signup'
 export const VERIFY_EMAIL_PATH = '/verify-email'
 export const FORGOT_PASSWORD_PATH = '/forgot-password'
 export const RESET_PASSWORD_PATH = '/reset-password'
+export const TALENT_ONBOARDING_PATH = '/onboarding/talent'
 
 export const ACCOUNT_TYPES = ['talent', 'ngo']
 export const NAME_MAX_LENGTH = 80
@@ -20,9 +21,12 @@ export const RESEND_WAIT_SECONDS = 60
 // Deliberately simple: something@something.tld, with no spaces.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-/** Where someone lands once their email is confirmed: their own area. */
+/**
+ * Where someone lands once their email is confirmed: onboarding for a job seeker or
+ * volunteer (docs/MVP_SPEC.md, A1), otherwise their own area.
+ */
 export function afterConfirmPath(accountType) {
-  return homeFor(accountType)
+  return accountType === 'talent' ? TALENT_ONBOARDING_PATH : homeFor(accountType)
 }
 
 /** The account type named in a link such as /signup?as=ngo, or '' when it names none. */

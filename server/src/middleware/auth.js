@@ -41,6 +41,23 @@ export async function optionalUser(req, res, next) {
   next()
 }
 
+// How the 403 for the wrong kind of account names each kind.
+const ACCOUNT_TYPE_NAMES = { talent: 'job seeker and volunteer', ngo: 'NGO', staff: 'staff' }
+
+/**
+ * After requireUser: only accounts of the given type get through (403 WRONG_ACCOUNT_TYPE).
+ *
+ *   router.get('/me/profile', requireUser, requireAccountType('talent'), getProfile)
+ */
+export function requireAccountType(type) {
+  return function checkAccountType(req, res, next) {
+    if (req.user?.accountType !== type) {
+      throw httpError(403, `This is only for ${ACCOUNT_TYPE_NAMES[type]} accounts.`, { code: 'WRONG_ACCOUNT_TYPE' })
+    }
+    next()
+  }
+}
+
 /** After requireUser: only accounts with a confirmed email get through (403 EMAIL_NOT_VERIFIED). */
 export function requireVerifiedEmail(req, res, next) {
   if (!req.user?.emailVerified) {

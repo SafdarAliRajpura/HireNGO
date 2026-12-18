@@ -11,6 +11,7 @@ import notFound from './middleware/notFound.js'
 import apiRateLimit from './middleware/rateLimit.js'
 import rejectOperatorKeys from './middleware/rejectOperatorKeys.js'
 import requestLogger from './middleware/requestLogger.js'
+import sameOrigin from './middleware/sameOrigin.js'
 import { serveClient } from './middleware/serveClient.js'
 import apiRouter from './routes/index.js'
 
@@ -46,6 +47,8 @@ export function createApp({ auth, client, rateLimit } = {}) {
   // The sign-in service reads its own request bodies, so it comes before express.json().
   if (auth) app.all(`${AUTH_BASE_PATH}/*splat`, forwardClientIp, toNodeHandler(auth))
 
+  // Our own routes refuse changes from other sites before reading the body.
+  app.use('/api', sameOrigin(siteUrl))
   app.use(express.json({ limit: '1mb' }))
   app.use(rejectOperatorKeys)
   app.use('/api', apiRouter)

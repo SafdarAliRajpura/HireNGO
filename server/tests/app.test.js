@@ -3,8 +3,11 @@
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import { createApp } from '../src/app.js'
+import { DEV_APP_URL } from '../src/config/appUrl.js'
 
 const app = createApp()
+// Changes must come from the site itself (sameOrigin.js), so these posts carry its Origin.
+const post = (path) => request(app).post(path).set('Origin', DEV_APP_URL)
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 describe('GET /api/health', () => {
@@ -28,8 +31,7 @@ describe('error format', () => {
   })
 
   it('answers malformed JSON with 400 BAD_REQUEST', async () => {
-    const res = await request(app)
-      .post('/api/v1/jobs')
+    const res = await post('/api/v1/jobs')
       .set('Content-Type', 'application/json')
       .send('{"title":')
     expect(res.status).toBe(400)
@@ -37,8 +39,7 @@ describe('error format', () => {
   })
 
   it('answers an oversized body with 413', async () => {
-    const res = await request(app)
-      .post('/api/v1/jobs')
+    const res = await post('/api/v1/jobs')
       .set('Content-Type', 'application/json')
       .send(JSON.stringify({ text: 'x'.repeat(1_100_000) }))
     expect(res.status).toBe(413)
@@ -48,14 +49,14 @@ describe('error format', () => {
   it.each([{ $where: 'sleep(1000)' }, { title: { $gt: '' } }, { list: [{ 'a.b': 1 }] }])(
     'refuses operator keys in the body: %j',
     async (body) => {
-      const res = await request(app).post('/api/v1/jobs').send(body)
+      const res = await post('/api/v1/jobs').send(body)
       expect(res.status).toBe(400)
       expect(res.body.code).toBe('BAD_REQUEST')
     },
   )
 
   it('lets ordinary bodies through to routing', async () => {
-    const res = await request(app).post('/api/v1/jobs').send({ title: 'Teacher', tags: ['a', 'b'] })
+    const res = await post('/api/v1/jobs').send({ title: 'Teacher', tags: ['a', 'b'] })
     expect(res.status).toBe(404)
   })
 })

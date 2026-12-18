@@ -117,7 +117,7 @@ Better Auth does not cover these out of the box. None of them blocks the decisio
 | Staff sessions of 12 hours | A `session.create` database hook shortens `expiresAt` for staff | Phase 1 |
 | Staff must use two-factor (A-01) | A `requireStaff` middleware answers 403 `TWO_FACTOR_SETUP_REQUIRED` until it is on, and the admin pages send staff to set it up | Phase 1 |
 | Breached passwords | Better Auth's `haveIBeenPwned` plugin. It sends only the first five characters of the password's SHA-1 hash, and its tests stub the network. | Closed: on for sign-up and password reset, off in tests unless a test turns it on |
-| Origin check on our own routes | A small middleware compares `Origin` (or `Referer`) with `CLIENT_URL` on every POST, PUT, PATCH and DELETE | Phase 1, with the first such route |
+| Origin check on our own routes | A small middleware compares `Origin` (or `Referer`) with `CLIENT_URL` on every POST, PUT, PATCH and DELETE | Closed with the first such route (`PUT /api/v1/me/profile`): `sameOrigin.js` answers `403 ORIGIN_NOT_ALLOWED` on `/api`, and requests with neither header are refused too |
 | A new Google user has no account type and no 18+ confirmation | Onboarding asks for both before anything else | Phase 1 |
 | Consents (Terms and Privacy versions) | Stored on `users` with the sign-up screens | Closed: sign-up needs `acceptedTerms: true`, and the versions and time are stored on `users` once the account is saved |
 | Rate-limit counts live in memory | Fine for one server. Move them to the database if we ever run more than one. | When scaling |
