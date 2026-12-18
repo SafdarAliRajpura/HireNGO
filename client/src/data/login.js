@@ -27,5 +27,7 @@ export const login = {
     offline: 'We could not reach HireNGO. Check your connection and try again.',
     twoFactor: 'This account uses two-factor sign-in, which this page does not support yet.',
     unknown: 'Something went wrong on our side. Please try again.',
+    // Google sent the person back here with ?error= (they cancelled, or sign-in failed).
+    google: 'Google sign-in did not finish. Try again, or log in with your email and password.',
   },
 }

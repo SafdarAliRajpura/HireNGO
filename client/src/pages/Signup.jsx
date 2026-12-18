@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import AccountPage from '../components/account/AccountPage.jsx'
 import CheckEmail from '../components/account/CheckEmail.jsx'
+import GoogleSignIn from '../components/account/GoogleSignIn.jsx'
 import SignupForm from '../components/account/SignupForm.jsx'
 import TextLink from '../components/account/TextLink.jsx'
-import { signup } from '../data/account.js'
+import { google, signup } from '../data/account.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 import { accountTypeFrom } from '../lib/account.js'
 import { homeFor } from '../lib/appAreas.js'
@@ -14,6 +15,8 @@ import useSession from '../session/useSession.js'
 /**
  * /signup: create a talent or NGO account, then "Check your email". The confirmation link
  * signs the person in (see /verify-email). /signup?as=ngo starts with the NGO card chosen.
+ * With Google set up, "Sign up with Google" comes first; Google sign-ups choose their type on
+ * /welcome (with the NGO card chosen there too for ?as=ngo).
  * Someone already signed in goes to their own area.
  */
 export default function Signup() {
@@ -61,6 +64,7 @@ export default function Signup() {
         </p>
       }
     >
+      <GoogleSignIn label={google.signUp} accountType={params.get('as')} />
       <SignupForm
         initialValues={initialValues}
         onSignedUp={(values) => {

@@ -107,7 +107,8 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
 
     user: {
       additionalFields: {
-        // Chosen at sign-up; Google sign-ups choose it during onboarding.
+        // Chosen at email sign-up. An account made with Google has none until the person
+        // chooses it, with the 18+ and terms consents, through POST /api/v1/me/account-type.
         accountType: {
           type: 'string',
           required: false,
@@ -194,16 +195,15 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
           },
         },
         update: {
-          // The account type is set once: at sign-up, or in onboarding after Google sign-up.
+          // The account type cannot change through Better Auth's own endpoints (update-user).
+          // Google sign-ups set it once through POST /api/v1/me/account-type, which also stores
+          // the 18+ confirmation and the consents.
           async before(data, ctx) {
             if (!('accountType' in data) || !ctx?.path) return { data }
-            if (ctx.context.session?.user?.accountType) {
-              throw new APIError('BAD_REQUEST', {
-                message: 'The account type cannot be changed.',
-                code: 'FORBIDDEN',
-              })
-            }
-            return { data }
+            throw new APIError('BAD_REQUEST', {
+              message: 'The account type cannot be changed here.',
+              code: 'FORBIDDEN',
+            })
           },
         },
       },

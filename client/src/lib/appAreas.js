@@ -8,8 +8,15 @@ export function areaFor(accountType) {
   return appAreas.find((area) => area.accountType === accountType)
 }
 
-/** Where an account lands after signing in: its area's home, or the public home page. */
+// An account made with Google has no type until its owner chooses one here.
+export const WELCOME_PATH = '/welcome'
+
+/**
+ * Where an account lands after signing in: its area's home. An account without a type yet goes
+ * to /welcome to choose one; an unknown type goes to the public home page.
+ */
 export function homeFor(accountType) {
+  if (!accountType) return WELCOME_PATH
   return areaFor(accountType)?.base ?? '/'
 }
 

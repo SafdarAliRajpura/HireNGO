@@ -6,10 +6,12 @@ import {
   accountTypeFrom,
   afterConfirmPath,
   emailProblem,
+  googleSignInBody,
   newPasswordProblem,
   passwordRefusal,
   requestProblem,
   signUpFailure,
+  validateAccountChoice,
   validateSignUp,
 } from './account.js'
 import { ApiError } from './api.js'
@@ -114,5 +116,45 @@ describe('afterConfirmPath', () => {
 
   it('sends any other account to its own area', () => {
     expect(afterConfirmPath('staff')).toBe('/admin')
+  })
+
+  it('sends an account made with Google to choose its type first', () => {
+    expect(afterConfirmPath(null)).toBe('/welcome')
+  })
+})
+
+describe('googleSignInBody', () => {
+  it('brings new accounts to /welcome to choose their type, and failures to /login', () => {
+    expect(googleSignInBody()).toEqual({
+      provider: 'google',
+      callbackURL: '/welcome',
+      newUserCallbackURL: '/welcome',
+      errorCallbackURL: '/login',
+    })
+  })
+
+  it('picks the NGO card first when the person came to sign up as an NGO', () => {
+    expect(googleSignInBody({ accountType: 'ngo' }).newUserCallbackURL).toBe('/welcome?as=ngo')
+    expect(googleSignInBody({ accountType: 'staff' }).newUserCallbackURL).toBe('/welcome')
+  })
+
+  it('keeps a return link on this site only', () => {
+    expect(googleSignInBody({ next: '/org/team?tab=invites' }).callbackURL).toBe('/welcome?next=%2Forg%2Fteam%3Ftab%3Dinvites')
+    expect(googleSignInBody({ next: 'https://evil.example/' }).callbackURL).toBe('/welcome')
+    expect(googleSignInBody({ next: '//evil.example' }).callbackURL).toBe('/welcome')
+  })
+})
+
+describe('validateAccountChoice', () => {
+  it('asks for the type, the 18+ box and the Terms box', () => {
+    expect(validateAccountChoice({ accountType: '', ageConfirmed: false, acceptedTerms: false })).toEqual({
+      accountType: signup.errors.accountTypeMissing,
+      ageConfirmed: signup.errors.ageMissing,
+      acceptedTerms: signup.errors.termsMissing,
+    })
+    expect(validateAccountChoice({ accountType: 'staff', ageConfirmed: true, acceptedTerms: true })).toEqual({
+      accountType: signup.errors.accountTypeMissing,
+    })
+    expect(validateAccountChoice({ accountType: 'ngo', ageConfirmed: true, acceptedTerms: true })).toEqual({})
   })
 })

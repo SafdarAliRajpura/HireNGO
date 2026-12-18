@@ -342,6 +342,8 @@ This is step 1 of 3. It creates the organization and makes the person its Owner.
 - **Logo:** PNG, JPG or WebP, up to 1 MB.
 - **Contact email and phone:** for HireNGO staff only; never shown publicly.
 
+  As built: the website, the founding year and the logo are optional. A website typed without `https://` gets it. The logo is sent when the person continues, and the step can be opened again from the organization card on `/org`, which stands in for the `/org/profile` editor until that is built.
+
 ### B3. Verification
 
 This is step 2 of 3; the NGO can also come back to it later at `/org/verification`.
@@ -354,9 +356,13 @@ This is step 2 of 3; the NGO can also come back to it later at `/org/verificatio
 
 Submitting sets the status to `pending`, and a banner on `/org` shows it.
 
+  As built: documents upload as soon as they are chosen, each with the certificate it is. "Save for later" keeps the Darpan ID and registration number as a draft, and the step checks the Darpan ID's format before saving. Until `/org/verification` is built, the organization card on `/org` shows the status and links back to this step with `?step=verification`. Files are stored as [decision 0004](decisions/0004-file-storage.md) describes.
+
 ### B4. First role
 
 This is step 3 of 3 and can be skipped. It opens the posting wizard; the role saves as a draft and can be published once the NGO is verified.
+
+  As built: posting arrives in Phase 2, so for now this step describes it and then opens `/org`.
 
 ### B5. Team
 
@@ -582,6 +588,8 @@ Add, rename or hide causes, skills and cities. Items are hidden, never deleted, 
 - **Google sign-in:**
   - It links to an existing account with the same verified email.
   - A new Google user picks an account type and confirms 18+ before going on.
+
+  As built: Google sign-in returns to `/welcome`. A new account picks its type there and ticks the 18+ and Terms boxes, and the consents are stored as at email sign-up; then it goes on to that type's onboarding. Until it has a type, every signed-in page sends it to `/welcome`. On `/signup?as=ngo`, the NGO card is already picked on `/welcome`.
 - **Sessions:**
   - An httpOnly, Secure, SameSite=Lax cookie.
   - 30 days rolling for talent and NGO members; 12 hours for staff.

@@ -1,6 +1,7 @@
 import { emailField, newPassword, requestErrors, signup } from '../data/account.js'
 import { sendJson } from './api.js'
-import { homeFor } from './appAreas.js'
+import { WELCOME_PATH, homeFor } from './appAreas.js'
+import { LOGIN_PATH, safeNextPath } from './nextPath.js'
 
 // The public account pages, their calls to the sign-in API (/api/v1/auth, Better Auth) and the
 // checks their forms run before sending. The server has the final say on every rule.
@@ -120,4 +121,45 @@ export function requestPasswordReset(email) {
 /** Sets a new password with the token from a reset link. */
 export function resetPassword(token, password) {
   return sendJson('/auth/reset-password', { token, newPassword: password })
+}
+
+/** A query string such as "?as=ngo" from the values that are set, or "". */
+function query(values) {
+  const params = new URLSearchParams(Object.entries(values).filter(([, value]) => value))
+  const text = params.toString()
+  return text ? `?${text}` : ''
+}
+
+/**
+ * The body that starts Google sign-in. A new account comes back to /welcome to choose its type
+ * (?as=ngo picks NGO first); an existing one also comes back to /welcome, which sends it on to
+ * `next` or its home. If Google sign-in fails, Better Auth sends the person to /login?error=.
+ */
+export function googleSignInBody({ accountType = '', next = null } = {}) {
+  return {
+    provider: 'google',
+    callbackURL: `${WELCOME_PATH}${query({ next: safeNextPath(next) })}`,
+    newUserCallbackURL: `${WELCOME_PATH}${query({ as: accountTypeFrom(accountType) })}`,
+    errorCallbackURL: LOGIN_PATH,
+  }
+}
+
+/** Asks the API for Google's sign-in page, then opens it. */
+export async function startGoogleSignIn(options) {
+  const { url } = await sendJson('/auth/sign-in/social', googleSignInBody(options))
+  window.location.assign(url)
+}
+
+/** Checks the /welcome form: the account type, the 18+ box and the Terms box. */
+export function validateAccountChoice({ accountType, ageConfirmed, acceptedTerms }) {
+  const errors = {}
+  if (!ACCOUNT_TYPES.includes(accountType)) errors.accountType = signup.errors.accountTypeMissing
+  if (!ageConfirmed) errors.ageConfirmed = signup.errors.ageMissing
+  if (!acceptedTerms) errors.acceptedTerms = signup.errors.termsMissing
+  return errors
+}
+
+/** Sets the account type of an account made with Google, with the 18+ and terms consents. */
+export function chooseAccountType({ accountType, ageConfirmed, acceptedTerms }) {
+  return sendJson('/me/account-type', { accountType, ageConfirmed, acceptedTerms })
 }

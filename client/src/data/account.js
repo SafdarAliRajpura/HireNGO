@@ -159,3 +159,29 @@ export const resetPassword = {
     action: 'Send a new link',
   },
 }
+
+// "Continue with Google" on the sign-up and log-in pages, shown only when the server has it set up.
+export const google = {
+  signUp: 'Sign up with Google',
+  logIn: 'Continue with Google',
+  opening: 'Opening Google…',
+  // Between the Google button and the email form.
+  or: 'or with your email',
+  // When Google could not be reached from this page.
+  failed: 'We could not open Google sign-in. Try again, or use your email.',
+}
+
+// /welcome: someone who signed up with Google says which kind of account it is, as the sign-up
+// form would have asked.
+export const welcome = {
+  meta: {
+    title: 'Finish signing up',
+    description: 'Tell HireNGO whether you are looking for work or represent an NGO.',
+  },
+  eyebrow: 'Welcome to HireNGO',
+  heading: { lead: 'One last', emphasis: 'thread' },
+  intro: (name) =>
+    `${name ? `Hello ${name}. ` : ''}You signed up with Google. Tell us how you will use HireNGO; this cannot be changed later.`,
+  submit: 'Continue',
+  submitting: 'Saving…',
+}

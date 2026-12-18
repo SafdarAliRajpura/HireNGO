@@ -8,7 +8,10 @@ describe('areas', () => {
     expect(homeFor('talent')).toBe('/app')
     expect(homeFor('ngo')).toBe('/org')
     expect(homeFor('staff')).toBe('/admin')
-    expect(homeFor(null)).toBe('/')
+    expect(homeFor('visitor')).toBe('/')
+    // An account made with Google chooses its type first.
+    expect(homeFor(null)).toBe('/welcome')
+    expect(homeFor(undefined)).toBe('/welcome')
   })
 
   it('builds links inside and outside an area', () => {

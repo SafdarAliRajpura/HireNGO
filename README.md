@@ -143,17 +143,19 @@ HireNGO/
 │       ├── index.css               design tokens (@theme), keyframes, base styles
 │       ├── components/
 │       │   ├── about/              About page parts: swatches, timeline, advisors
-│       │   ├── account/            sign-up, "Check your email", email confirmation and password reset parts
+│       │   ├── account/            sign-up, Google sign-in, the account type choice, "Check your email", email confirmation and password reset parts
 │       │   ├── app/                signed-in shell: top bar, side rail, phone tab bar and sheet, account menu, guards
 │       │   ├── brand/              woven-H logo
 │       │   ├── dev/                parts of the development-only form kit page
-│       │   ├── forms/              form kit: fields, choice cards, error summary, buttons
+│       │   ├── forms/              form kit: fields, choice cards, file chooser, error summary, buttons
 │       │   ├── home/               hero, loom, partner ribbon, impact, journey
 │       │   ├── icons/              hand-drawn LinkedIn icon
 │       │   ├── jobs/               job cards, search, filters, apply and NGO panels
 │       │   ├── layout/             layout, navbar and its account button, footer, cursor, loader, announcer
 │       │   ├── legal/              legal page, contents thread, reading progress
+│       │   ├── ngoOnboarding/      NGO onboarding: the three steps, the logo and document uploads, the review status
 │       │   ├── onboarding/         talent onboarding: the progress thread, the four steps and their buttons
+│       │   ├── org/                NGO home: the organization card with its logo and verification status
 │       │   ├── talent/             talent home: the profile card with its loom and next step, "Roles for you"
 │       │   ├── thread/             reusable thread motifs
 │       │   ├── transitions/        thread curtain and the links that trigger it
@@ -161,9 +163,9 @@ HireNGO/
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading, pop-over panels
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent home's next step and wording, error tracking, with their tests
-│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, TalentOnboarding, NotFound
-│       │   ├── app/                the talent home, a placeholder for each page still to build, and the areas' 404
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent home's next step and wording, the NGO's organization and its checks, error tracking, with their tests
+│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, Welcome, TalentOnboarding, NgoOnboarding, NotFound
+│       │   ├── app/                the talent and NGO homes, a placeholder for each page still to build, and the areas' 404
 │       │   └── dev/                the form kit page (development only)
 │       ├── session/                SessionProvider, useSession and useSignOut: who is signed in
 │       ├── theme/                  ThemeProvider, useTheme
@@ -171,23 +173,23 @@ HireNGO/
 ├── server/                         Express API
 │   ├── .env.example                placeholder settings (copy to .env)
 │   ├── vitest.config.js            API tests against an in-memory MongoDB
-│   ├── tests/                      API, error-handling, sign-in, sign-up, email, profile and origin-check tests, test database and TOTP helpers
+│   ├── tests/                      API, error-handling, sign-in, sign-up, email, profile, organization, file storage and origin-check tests, test database and TOTP helpers
 │   └── src/
 │       ├── instrument.js           loaded first: reads .env and turns on error tracking
 │       ├── server.js               entry point: connects to MongoDB, starts listening; in production also serves the React build
 │       ├── app.js                  Express app: logging, security headers, CORS, rate limit, sign-in, /api router, errors
 │       ├── auth/                   sign-in setup (Better Auth) and the content of its emails
 │       ├── config/                 MongoDB connection, logger, site address, content security policy, error tracking
-│       ├── constants/              allowed causes, job types, work modes, sorts, paging, account types, profile limits, Indian states and the Terms and Privacy versions
+│       ├── constants/              allowed causes, job types, work modes, sorts, paging, account types, profile, organization and file limits, Indian states and the Terms and Privacy versions
 │       ├── controllers/            route handlers
 │       ├── emails/                 the woven layout every email uses (HTML and plain text) and the preview script
-│       ├── middleware/             request ids and logs, rate limit, origin check, validation, operator-key guard, sign-in and account-type checks, the React build, 404, errors
-│       ├── models/                 Mongoose models: Ngo, Job, TalentProfile
+│       ├── middleware/             request ids and logs, rate limit, origin check, validation, operator-key guard, sign-in and account-type checks, organization membership, file uploads, the React build, 404, errors
+│       ├── models/                 Mongoose models: Ngo, Job, TalentProfile, Organization, Membership, File
 │       ├── routes/                 /api router, /api/v1 router and route modules
 │       ├── rules/                  business rules with unit tests: the profile completeness score and its checklist
 │       ├── seed/                   sample NGOs and jobs, demo accounts, the loader and the seed script
-│       ├── services/               email sending (an outbox in tests, the log in development, Brevo when it is set up) and the open-roles query the listing and "Roles for you" share
-│       ├── utils/                  HTTP errors, validation errors, slugs
+│       ├── services/               email sending (an outbox in tests, the log in development, Brevo when it is set up) the open-roles query the listing and "Roles for you" share, and file storage (memory, or an S3-compatible bucket) with its records
+│       ├── utils/                  HTTP errors, validation errors, slugs, file types and names
 │       └── validation/             Zod schemas for requests
 └── docs/                           product plan, MVP spec, decision records and images for this README
 ```
@@ -226,10 +228,11 @@ Open `server/.env` and put your Atlas connection string in `MONGODB_URI`. The fi
 | `TRUST_PROXY` | How many proxies sit in front of the API when hosted (for example `1` on Render), so rate limits see the visitor's address | `0` |
 | `BETTER_AUTH_SECRET` | Signs sessions and email links. At least 32 random characters. **Required in production**; in development a random one is made at each start, which signs everyone out | none |
 | `BETTER_AUTH_URL` | The API's public address, when it differs from `CLIENT_URL` | `CLIENT_URL` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google". Leave empty to keep it off | none |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on "Continue with Google" on the sign-up and log-in pages: an OAuth client from Google Cloud whose redirect URI is the site's address plus `/api/v1/auth/callback/google` (see [Deploy the demo](#deploy-the-demo)). Leave empty to keep the button hidden | none |
 | `SENTRY_DSN` | Error tracking: the DSN of a Sentry Node.js project. Leave empty to keep it off | none |
 | `BREVO_API_KEY` | Sends email through [Brevo](https://www.brevo.com), together with `EMAIL_FROM`. Without both, development prints each email to the API log and production sends none | none |
 | `EMAIL_FROM` | The sender address for emails, added and verified in Brevo | none |
+| `STORAGE_ENDPOINT`, `STORAGE_REGION`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | File storage for NGO logos and verification documents: a private [Backblaze B2](https://www.backblaze.com/cloud-storage) bucket, or any S3-compatible one ([decision 0004](docs/decisions/0004-file-storage.md)). Without all five, development keeps files in memory until the API restarts and production refuses uploads | none |
 | `DEMO_PASSWORD` | Password for the demo accounts that `npm run seed` creates, 10 to 128 characters. Leave empty to skip them | none |
 
 To make a secret for `BETTER_AUTH_SECRET`:
@@ -304,7 +307,7 @@ The server tests start their own MongoDB in memory and never read `server/.env`,
 
 The demo is live at **https://hirengo.onrender.com**. It runs as one free web service on [Render](https://render.com), which builds the React app and serves it from the same address as the API, so the session cookie stays first-party and there is one thing to deploy. [`render.yaml`](render.yaml) describes the service, and [decision 0002](docs/decisions/0002-demo-hosting.md) explains the choices.
 
-You need a Render account (sign in with GitHub), your Atlas cluster, a [Brevo](https://www.brevo.com) account for the sign-up and password emails and, for error tracking, a [Sentry](https://sentry.io) account. All four have free plans.
+You need a Render account (sign in with GitHub), your Atlas cluster, a [Brevo](https://www.brevo.com) account for the sign-up and password emails, a [Backblaze](https://www.backblaze.com/cloud-storage) account for NGO logos and documents and, optionally, a [Google Cloud](https://console.cloud.google.com) project for "Continue with Google" and a [Sentry](https://sentry.io) account for error tracking. All of them have free plans.
 
 ### 1. Prepare the database
 
@@ -349,7 +352,31 @@ Render's free plan blocks SMTP, so the server sends email through Brevo's HTTPS 
 
 Without a domain of your own, emails for a free address such as Gmail go out from one of Brevo's addresses on its behalf, so they may land in spam. A domain with SPF, DKIM and DMARC fixes that before going live.
 
-### 4. Create the service
+### 4. Set up file storage with Backblaze B2
+
+NGO logos and verification documents live in a private Backblaze B2 bucket, reached through its S3-compatible API ([decision 0004](docs/decisions/0004-file-storage.md)). The free plan holds 10 GB and needs no card. In Backblaze:
+
+1. Sign up for **B2 Cloud Storage** and pick the region your data should live in.
+2. Under **Buckets → Create a Bucket**, name it (bucket names are unique across Backblaze, for example `hirengo-demo-files-<something of yours>`) and set **Files in Bucket are** to **Private**.
+3. Copy the bucket's **Endpoint**, such as `s3.eu-central-003.backblazeb2.com`. `STORAGE_ENDPOINT` is that address with `https://` in front, and `STORAGE_REGION` is the part between `s3.` and `.backblazeb2.com` (here `eu-central-003`).
+4. Under **Application Keys → Add a New Application Key**, name it `hirengo-demo`, allow access to **the new bucket only**, with **Read and Write** access. Copy the **keyID** and the **applicationKey**: Backblaze shows the second one only once.
+
+The bucket needs no CORS rules: uploads go through the API, and the browser only follows the five-minute links the API signs. Keep the key out of chats and commits; if it leaks, delete it in Backblaze and make a new one.
+
+### 5. Turn on Google sign-in (optional)
+
+Without these two values the Google button stays hidden and everything else works. In the [Google Cloud console](https://console.cloud.google.com):
+
+1. Create a project, for example `HireNGO demo`.
+2. Open **Google Auth Platform** (in older layouts, **APIs & Services → OAuth consent screen**). Give the app the name HireNGO and a support email, and choose the **External** audience. While the app is in **Testing**, only the test users you add can sign in with Google; publish it when anyone should.
+3. Under **Clients** (or **Credentials → Create credentials → OAuth client ID**), make a **Web application** client:
+   - **Authorized JavaScript origins:** `https://<your-service>.onrender.com` and, for development, `http://localhost:5173`
+   - **Authorized redirect URIs:** `https://<your-service>.onrender.com/api/v1/auth/callback/google` and `http://localhost:5173/api/v1/auth/callback/google`
+4. Copy the **Client ID** and the **Client secret**. Put them in `server/.env` for development, and on Render in the next step. Keep the secret out of chats and commits.
+
+Someone who signs up with Google has no account type yet, so they land on `/welcome`, which asks whether they are looking for work or represent an NGO, with the 18+ and Terms boxes, and then opens that onboarding. Signing in with Google to an existing account with the same email links the two.
+
+### 6. Create the service
 
 1. In the Render dashboard, choose **New → Blueprint** and connect this repository. Render reads `render.yaml`.
 2. Fill in the values it asks for:
@@ -361,15 +388,23 @@ Without a domain of your own, emails for a free address such as Gmail go out fro
    | `VITE_SENTRY_DSN` | The React project's DSN, or empty. It is built into the app, so changing it needs a new deploy |
    | `BREVO_API_KEY` | The key from step 3. Without it the demo sends no email |
    | `EMAIL_FROM` | The sender address you confirmed in step 3 |
+   | `STORAGE_ENDPOINT` | `https://` and the bucket's endpoint, from step 4 |
+   | `STORAGE_REGION` | The region in that endpoint, such as `eu-central-003` |
+   | `STORAGE_BUCKET` | The bucket's name |
+   | `STORAGE_ACCESS_KEY_ID` | The application key's keyID |
+   | `STORAGE_SECRET_ACCESS_KEY` | The application key's applicationKey. Without the five storage values, NGOs cannot upload a logo or documents |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The OAuth client from step 5, or empty to keep Google off |
 
    Render makes `BETTER_AUTH_SECRET` itself, sets `NODE_ENV` and `PORT`, and the app takes its address from Render, so `CLIENT_URL` is only needed for a custom domain. If the service already exists, add new values on its **Environment** page instead; saving them deploys again.
 3. Deploy. The build installs both apps, builds the client and starts `node server/src/server.js`. Render switches traffic over only when **/api/health** answers.
 
-### 5. Check it
+### 7. Check it
 
 - `https://<your-service>.onrender.com/api/health` shows `"db":"connected"`.
 - Log in at `/login` with a demo account and the demo password.
 - The service's log says `Email: sent through Brevo` when it starts. Sign up at `/signup` with your own address: the email arrives within a minute or two (look in spam too), and its link signs you in.
+- The log also says `Files: stored in the STORAGE_BUCKET bucket`. Sign up as an NGO, add a logo during onboarding, and it shows on `/org`; the file appears in the bucket under `logo/`.
+- With Google set up, `/signup` and `/login` show the Google button. A new Google account lands on `/welcome` to choose job seeker or NGO.
 - Errors appear under **Issues** in Sentry, tagged with the commit and the request id that the API's log line and error reply carry.
 
 ### How the demo behaves
@@ -378,6 +413,7 @@ Without a domain of your own, emails for a free address such as Gmail go out fro
 - **Free plan:** the service sleeps after 15 minutes without visits, so the first visit after a quiet spell takes up to a minute. Free services share 750 hours a month.
 - **Security headers:** a strict Content-Security-Policy (scripts only from the site, the inline theme script allowed by its hash), HSTS, and Secure, httpOnly, SameSite=Lax session cookies over HTTPS.
 - **Email:** sign-up confirmations and password resets go out through Brevo's free plan, up to 300 a day. Until HireNGO has a domain they come from Brevo on behalf of the sender address, so they may land in spam. The demo accounts are already confirmed.
+- **Files:** logos and documents are private in the bucket. The app shows them through links that last five minutes, and a replaced or removed file is deleted from the bucket.
 
 ### Try a production build locally
 
@@ -429,14 +465,16 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/about` | About Us, "The Weave" |
 | `/terms` | Terms of Service |
 | `/privacy` | Privacy Policy |
-| `/login` | Log in with email and password, with links to reset the password and to sign up. `?next=/app/...` returns to the page that asked for it |
-| `/signup` | Create an account as a job seeker or volunteer, or as an NGO (`?as=ngo` picks NGO), then "Check your email" with a button to send the link again |
-| `/verify-email` | Where the confirmation link lands: the person is signed in and goes on to onboarding (job seekers and volunteers) or their area's home (NGOs). An expired or broken link explains what happened and sends a new one |
+| `/login` | Log in with email and password (or Google, when it is set up), with links to reset the password and to sign up. `?next=/app/...` returns to the page that asked for it. Google sends people back here with `?error=` when its sign-in did not finish, and the page says so |
+| `/signup` | Create an account as a job seeker or volunteer, or as an NGO (`?as=ngo` picks NGO), then "Check your email" with a button to send the link again. "Sign up with Google" comes first when it is set up |
+| `/welcome` | Where Google sign-in returns. A new Google account says whether it is looking for work or represents an NGO, ticks the 18+ and Terms boxes, and goes on to that onboarding; until then every signed-in page sends it here. An account that already has a type goes on to `?next=` or its home |
+| `/verify-email` | Where the confirmation link lands: the person is signed in and goes on to onboarding: `/onboarding/talent` for job seekers and volunteers, `/onboarding/ngo` for NGOs. An expired or broken link explains what happened and sends a new one |
 | `/onboarding/talent` | Four short steps for a new job seeker or volunteer, with a marigold thread filling along the top: what they are looking for, causes, skills, and hours, work modes and place. Each step can be skipped; Continue saves, and Finish opens `/app`. `?step=causes` (or `intent`, `skills`, `availability`) opens that step first |
+| `/onboarding/ngo` | Three steps for a new NGO. **Organization:** name, legal form, causes, description, website, logo, place and the contact details only staff see; Continue makes the organization with the person as its owner. **Verification:** NGO Darpan ID, registration number and documents (which upload as soon as they are chosen), then "Submit for review", or "Save for later". Once submitted the details are locked until the review ends; after a rejection the reviewer's reason shows above the form. **First role:** a look at posting roles, which opens in Phase 2, then `/org`. `?step=verification` opens that step first |
 | `/forgot-password` | Ask for a password reset link |
 | `/reset-password` | Choose a new password, from the link in the reset email |
 | `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings. The home has the profile card (completeness and the next thing to add) and "Roles for you"; the other pages are placeholders |
-| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings |
+| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it); the other pages are placeholders |
 | `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log |
 | `/dev/forms` | The form kit in every state. Development only; production builds leave it out |
 | any other path | A "loose thread" 404 page |
@@ -457,6 +495,19 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `GET` | `/api/v1/me/profile` | The signed-in job seeker's or volunteer's profile, with its completeness score and checklist (empty before the first save). NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
 | `PUT` | `/api/v1/me/profile` | Saves the whole profile and returns it. `onboarded: true` records that onboarding is finished |
 | `GET` | `/api/v1/me/recommendations` | Up to six open roles for the job seeker's or volunteer's causes and type, newest first, for "Roles for you". NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
+| `GET` | `/api/v1/sign-in-options` | `{ "google": true }` when "Continue with Google" is set up, so the pages show the button only then |
+| `POST` | `/api/v1/me/account-type` | For an account made with Google: sets `accountType` (`talent` or `ngo`) once, with `ageConfirmed: true` and `acceptedTerms: true`, storing the consents as sign-up does. `409 ACCOUNT_TYPE_SET` once it has one |
+| `GET` | `/api/v1/me/organization` | The NGO account's organization and the person's role in it (`owner`, `admin` or `recruiter`), or `{ "organization": null, "role": null }` before onboarding has made one. Talent and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
+| `POST` | `/api/v1/orgs` | Makes the organization, with the person as its owner and verification `unsubmitted`. `409 ALREADY_IN_ORGANIZATION` when they already belong to one |
+| `GET` | `/api/v1/orgs/:orgId` | The organization, for its members. Anyone else gets `404` |
+| `PATCH` | `/api/v1/orgs/:orgId` | Changes the fields sent (owners and admins) |
+| `PUT`, `DELETE` | `/api/v1/orgs/:orgId/logo` | Replaces or removes the logo: a PNG, JPG or WebP of up to 1 MB |
+| `PUT` | `/api/v1/orgs/:orgId/verification` | Saves the Darpan ID and registration number as a draft |
+| `POST` | `/api/v1/orgs/:orgId/verification/documents?kind=` | Adds a document: `kind` is `registration`, `12a`, `12ab`, `80g`, `csr1`, `fcra` or `other`; a PDF, JPG or PNG of up to 10 MB, at most eight |
+| `DELETE` | `/api/v1/orgs/:orgId/verification/documents/:fileId` | Removes a document |
+| `POST` | `/api/v1/orgs/:orgId/verification/submit` | Sends the details for review (status `pending`). Needs the Darpan ID, the registration number and the registration certificate |
+| `GET` | `/api/v1/files/:fileId/link` | `{ "url", "expiresAt" }`: a link to the file that lasts five minutes, for members of its organization |
+| `GET` | `/api/v1/files/:fileId/open` | Redirects to that link, so a plain `<a>` or `<img>` can open the file |
 | Any | `/api/v1/auth/*` | Sign-up, email confirmation, sign-in and out, password reset, two-factor and Google, served by Better Auth |
 
 ```json
@@ -534,6 +585,48 @@ Completeness follows the spec's points: name 10, a cause 10, three or more skill
 }
 ```
 
+#### Organizations and files
+
+`POST /api/v1/orgs` takes the organization step's fields and needs a confirmed NGO account; `PATCH` takes any of them. The other routes are for the organization's members, and only owners and admins may change anything: a recruiter gets `403 FORBIDDEN`, and a suspended organization `403 ORGANIZATION_NOT_ACTIVE`.
+
+| Field | Values |
+| :-- | :-- |
+| `name` | 2 to 120 characters. The organization's address (its slug) is made from it once and kept |
+| `legalType` | `trust`, `society` or `section8` |
+| `causes` | One to four cause ids |
+| `description` | Up to 1,000 characters |
+| `website` | Optional. `example.org` is stored as `https://example.org` |
+| `city`, `state` | The city (up to 80 characters) and a state or union territory of India |
+| `foundedYear` | Optional, from 1800 to this year |
+| `email`, `phone` | Contact details for HireNGO staff, never shown on the public profile. The phone has 10 to 13 digits |
+
+`PUT /verification` takes `darpanId` (two letters, the year and seven digits, such as `MH/2019/0123456`; spaces are dropped and letters made capitals) and `registrationNumber` (up to 60 characters), either of which may be empty while it is a draft. Once submitted, the details and documents cannot change (`409 VERIFICATION_LOCKED`) until the review ends; after a rejection they can, and `reason` says what the reviewer asked for. Other organizations with the same Darpan ID or registration number are noted for the reviewer, and the NGO is not told.
+
+Files are sent as the raw request body, with their name in an `X-File-Name` header (URL-encoded). The server checks the size and the real type from the file's first bytes, never its name, and answers `413 FILE_TOO_LARGE` or `415 UNSUPPORTED_FILE_TYPE`. Every response with an organization carries the whole of it:
+
+```json
+{
+  "organization": {
+    "id": "6b24b2...",
+    "name": "Seva Shiksha Trust",
+    "slug": "seva-shiksha-trust",
+    "legalType": "trust",
+    "causes": ["education", "child-welfare"],
+    "logo": { "id": "6b24b2...", "name": "logo.png", "contentType": "image/png", "size": 5120 },
+    "verification": {
+      "status": "pending",
+      "darpanId": "MH/2009/0456789",
+      "registrationNumber": "E-2241/Pune",
+      "documents": [{ "kind": "registration", "file": { "id": "6b24b2...", "name": "certificate.pdf", "contentType": "application/pdf", "size": 182000 } }],
+      "submittedAt": "2026-12-18T09:43:00.000Z",
+      "reason": null
+    },
+    "...": "..."
+  },
+  "role": "owner"
+}
+```
+
 #### Sign-in
 
 Sign-in is handled by [Better Auth](https://www.better-auth.com/) under `/api/v1/auth`; [decision 0001](docs/decisions/0001-auth-library.md) explains the choice and what is still to build. The main routes:
@@ -568,14 +661,16 @@ Every error is JSON with a message, a code and, for validation, a message per fi
 
 | Status | Code |
 | :-- | :-- |
-| 400 | `VALIDATION_FAILED`, `BAD_REQUEST` (for example invalid JSON, or field names starting with `$`) |
+| 400 | `VALIDATION_FAILED`, `BAD_REQUEST` (for example invalid JSON, or field names starting with `$`), `FILE_MISSING` |
 | 401 | `UNAUTHENTICATED` |
-| 403 | `FORBIDDEN`, `ACCOUNT_SUSPENDED`, `EMAIL_NOT_VERIFIED`, `WRONG_ACCOUNT_TYPE`, `ORIGIN_NOT_ALLOWED` |
+| 403 | `FORBIDDEN`, `ACCOUNT_SUSPENDED`, `EMAIL_NOT_VERIFIED`, `WRONG_ACCOUNT_TYPE`, `ORIGIN_NOT_ALLOWED`, `ORGANIZATION_NOT_ACTIVE` |
 | 404 | `NOT_FOUND` |
-| 409 | `CONFLICT` |
-| 413 | `PAYLOAD_TOO_LARGE` (bodies over 1 MB) |
+| 409 | `CONFLICT`, `ACCOUNT_TYPE_SET`, `ALREADY_IN_ORGANIZATION`, `VERIFICATION_LOCKED`, `TOO_MANY_DOCUMENTS` |
+| 413 | `PAYLOAD_TOO_LARGE` (JSON bodies over 1 MB), `FILE_TOO_LARGE` |
+| 415 | `UNSUPPORTED_FILE_TYPE` |
 | 429 | `RATE_LIMITED`, with a `Retry-After` header |
 | 500 | `INTERNAL`, with a `requestId`. Outside production it also carries the real message and stack. |
+| 502, 503 | `STORAGE_FAILED` (the bucket did not answer), `STORAGE_OFF` (file storage is not set up) |
 
 #### Every response
 
@@ -668,12 +763,14 @@ The road from here to a full application is written up in two documents:
 - [x] Sign-up for job seekers, volunteers and NGOs: email confirmation, "Check your email", password reset, a breached-password check and stored consents
 - [x] Email through Brevo ([decision 0003](docs/decisions/0003-email-provider.md))
 - [x] Log in and sign up in the navbar, and the signed-in account there
+- [x] "Continue with Google" on the sign-up and log-in pages, when it is set up. A new Google account chooses job seeker or NGO on `/welcome`, with the 18+ and Terms boxes
 - [x] Talent onboarding: four skippable steps (intent, causes, skills, availability) behind the confirmation link, saved to the talent profile with its completeness score
 - [x] Origin check on the API's own write routes
-- [ ] NGO onboarding. Until then, an NGO's confirmation link lands on the NGO area's home
+- [x] NGO onboarding: the organization with its logo, verification details and documents sent for review, and a look at posting the first role, behind the confirmation link. The NGO home shows the organization and where its verification stands
+- [x] File storage on Backblaze B2, with private files and five-minute links ([decision 0004](docs/decisions/0004-file-storage.md))
 - [x] Talent home: "Roles for you" (open roles in the person's causes and type, with "See all" opening the listing with the same filters) and the profile card (completeness as a loom and the next thing to add)
 - [x] Several causes at once in the jobs listing's filters
-- [ ] Talent profile and CV, organizations, team invites and verification upload
+- [ ] Talent profile and CV, team invites, and the staff review of verifications
 
 Later in the plan:
 

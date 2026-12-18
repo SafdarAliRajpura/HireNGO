@@ -2,11 +2,13 @@ import { CircleCheck, LogIn } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Navigate, useLocation, useSearchParams } from 'react-router'
 import AccountPage from '../components/account/AccountPage.jsx'
+import GoogleSignIn from '../components/account/GoogleSignIn.jsx'
 import TextLink from '../components/account/TextLink.jsx'
 import Button from '../components/forms/Button.jsx'
 import ErrorSummary from '../components/forms/ErrorSummary.jsx'
 import PasswordField from '../components/forms/PasswordField.jsx'
 import TextField from '../components/forms/TextField.jsx'
+import { google } from '../data/account.js'
 import { login } from '../data/login.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 import { FORGOT_PASSWORD_PATH, SIGNUP_PATH, VERIFY_EMAIL_PATH } from '../lib/account.js'
@@ -17,8 +19,10 @@ import { safeNextPath } from '../lib/nextPath.js'
 import useSession from '../session/useSession.js'
 
 /**
- * /login: email and password. On success it goes to the `?next=` path when that is a page on
- * this site, otherwise to the account's own area. Someone already signed in goes straight there.
+ * /login: email and password, or Google when the server has it set up. On success it goes to
+ * the `?next=` path when that is a page on this site, otherwise to the account's own area.
+ * Someone already signed in goes straight there. Google sends people back here with ?error=
+ * when its sign-in did not finish.
  */
 export default function Login() {
   usePageMeta(login.meta)
@@ -32,7 +36,8 @@ export default function Login() {
   const summaryRef = useRef(null)
   const [values, setValues] = useState({ email: '', password: '' })
   const [fieldErrors, setFieldErrors] = useState({})
-  const [failure, setFailure] = useState(null) // { message, field? } from the server
+  // { message, field? } from the server, or from Google sending the person back with ?error=.
+  const [failure, setFailure] = useState(() => (params.get('error') ? { message: login.errors.google } : null))
   const [submitting, setSubmitting] = useState(false)
   // Counts failed attempts; each one moves focus to the error summary.
   const [failedAttempts, setFailedAttempts] = useState(0)
@@ -122,6 +127,7 @@ export default function Login() {
         </p>
       )}
       <ErrorSummary ref={summaryRef} errors={summary} className="mb-6" />
+      <GoogleSignIn label={google.logIn} next={next} />
 
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
         <TextField

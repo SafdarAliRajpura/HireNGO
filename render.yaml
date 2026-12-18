@@ -50,6 +50,12 @@ services:
         sync: false
       - key: STORAGE_SECRET_ACCESS_KEY
         sync: false
+      # "Continue with Google" (optional): an OAuth client from Google Cloud. Without both values the
+      # button stays hidden. Values go in on the service's Environment page.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       # A random 256-bit key made by Render.
       - key: BETTER_AUTH_SECRET
         generateValue: true
