@@ -38,6 +38,18 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      # File storage on Backblaze B2 (docs/decisions/0004-file-storage.md). Values go in on the
+      # service's Environment page.
+      - key: STORAGE_ENDPOINT
+        sync: false
+      - key: STORAGE_REGION
+        sync: false
+      - key: STORAGE_BUCKET
+        sync: false
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
+        sync: false
       # A random 256-bit key made by Render.
       - key: BETTER_AUTH_SECRET
         generateValue: true

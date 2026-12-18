@@ -91,7 +91,7 @@ export const appAreas = [
         label: 'Overview',
         icon: 'LayoutDashboard',
         tab: true,
-        soon: soon(2, 'Your open roles, new applicants and verification status at a glance.'),
+        soon: soon(2, 'Your open roles and new applicants at a glance.'),
       },
       {
         id: 'opportunities',

@@ -7,6 +7,7 @@ import { connectDB } from './config/db.js'
 import { closeMonitoring, reportError } from './config/monitoring.js'
 import { readClientBuild } from './middleware/serveClient.js'
 import { emailDelivery } from './services/mailer.js'
+import { storageMode } from './services/storage.js'
 
 const PORT = process.env.PORT || 5000
 
@@ -14,6 +15,11 @@ const EMAIL_STATUS = {
   brevo: 'Email: sent through Brevo',
   log: 'Email: printed to this log, not sent (set BREVO_API_KEY and EMAIL_FROM to send it)',
   off: 'Email is off: set BREVO_API_KEY and EMAIL_FROM, or sign-up and password emails cannot be sent',
+}
+const STORAGE_STATUS = {
+  s3: 'Files: stored in the STORAGE_BUCKET bucket',
+  memory: 'Files: kept in memory until the API restarts (set the STORAGE_* settings to store them)',
+  off: 'File storage is off: set the STORAGE_* settings, or NGO logos and documents cannot be uploaded',
 }
 const CLIENT_DIST = fileURLToPath(new URL('../../client/dist', import.meta.url))
 
@@ -61,6 +67,9 @@ async function start() {
   const delivery = emailDelivery()
   if (delivery === 'off') console.warn(EMAIL_STATUS.off)
   else console.log(EMAIL_STATUS[delivery])
+  const files = storageMode()
+  if (files === 'off') console.warn(STORAGE_STATUS.off)
+  else console.log(STORAGE_STATUS[files])
 
   // Express 5 passes listen errors (such as a port already in use) to this callback.
   const server = app.listen(PORT, (error) => {

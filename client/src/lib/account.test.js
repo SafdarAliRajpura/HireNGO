@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { emailField, newPassword, requestErrors, signup } from '../data/account.js'
 import {
+  NGO_ONBOARDING_PATH,
   TALENT_ONBOARDING_PATH,
   accountTypeFrom,
   afterConfirmPath,
@@ -106,7 +107,12 @@ describe('afterConfirmPath', () => {
     expect(TALENT_ONBOARDING_PATH).toBe('/onboarding/talent')
   })
 
-  it('sends an NGO to its own area', () => {
-    expect(afterConfirmPath('ngo')).toBe('/org')
+  it('sends a new NGO account to NGO onboarding', () => {
+    expect(afterConfirmPath('ngo')).toBe(NGO_ONBOARDING_PATH)
+    expect(NGO_ONBOARDING_PATH).toBe('/onboarding/ngo')
+  })
+
+  it('sends any other account to its own area', () => {
+    expect(afterConfirmPath('staff')).toBe('/admin')
   })
 })

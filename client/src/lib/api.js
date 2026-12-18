@@ -21,9 +21,15 @@ export class ApiError extends Error {
  * a network failure or a non-2xx response, and rethrows the AbortError when the signal aborts.
  * Requests go to the same origin, so the browser sends the session cookie with them.
  */
-async function request(path, { method = 'GET', body, signal } = {}) {
+async function request(path, { method = 'GET', body, file, signal } = {}) {
   const headers = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (file) {
+    // A file goes as the raw body, with its name in a header (the API's upload format).
+    headers['Content-Type'] = file.type || 'application/octet-stream'
+    headers['X-File-Name'] = encodeURIComponent(file.name ?? '')
+  } else if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
 
   let response
   try {
@@ -31,7 +37,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
       method,
       signal,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: file ?? (body === undefined ? undefined : JSON.stringify(body)),
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
@@ -56,4 +62,9 @@ export function getJson(path, { signal } = {}) {
 /** Sends `body` as JSON to /api/v1<path> (POST unless `method` says otherwise). */
 export function sendJson(path, body = {}, { method = 'POST', signal } = {}) {
   return request(path, { method, body, signal })
+}
+
+/** Uploads a File (or Blob with a name) to /api/v1<path> as the raw body (POST unless `method` says otherwise). */
+export function sendFile(path, file, { method = 'POST', signal } = {}) {
+  return request(path, { method, file, signal })
 }

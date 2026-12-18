@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, getJson, sendJson } from './api.js'
+import { ApiError, getJson, sendFile, sendJson } from './api.js'
 
 function respond(status, body) {
   const text = typeof body === 'string' ? body : JSON.stringify(body)
@@ -80,5 +80,34 @@ describe('sendJson', () => {
 
     const error = await sendJson('/auth/sign-in/email', {}).catch((err) => err)
     expect(error).toMatchObject({ status: 401, code: 'INVALID_EMAIL_OR_PASSWORD' })
+  })
+})
+
+describe('sendFile', () => {
+  it('sends the file as the raw body, with its type and encoded name', async () => {
+    const fetch = vi.fn().mockResolvedValue(respond(201, { organization: {} }))
+    vi.stubGlobal('fetch', fetch)
+    const file = new File(['%PDF-1.7'], 'प्रमाण पत्र.pdf', { type: 'application/pdf' })
+
+    await expect(sendFile('/orgs/1/verification/documents?kind=registration', file)).resolves.toEqual({ organization: {} })
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/v1/orgs/1/verification/documents?kind=registration',
+      expect.objectContaining({
+        method: 'POST',
+        body: file,
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/pdf',
+          'X-File-Name': encodeURIComponent('प्रमाण पत्र.pdf'),
+        },
+      }),
+    )
+  })
+
+  it('takes another method and a file without a type', async () => {
+    const fetch = vi.fn().mockResolvedValue(respond(200, {}))
+    vi.stubGlobal('fetch', fetch)
+    await sendFile('/orgs/1/logo', new File(['x'], 'logo'), { method: 'PUT' })
+    expect(fetch.mock.calls[0][1]).toMatchObject({ method: 'PUT', headers: { 'Content-Type': 'application/octet-stream' } })
   })
 })

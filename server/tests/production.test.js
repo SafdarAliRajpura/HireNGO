@@ -139,6 +139,12 @@ describe('content security policy', () => {
     expect(directives.connectSrc).toEqual(["'self'"])
   })
 
+  it('lets logos load from the file bucket when there is one', () => {
+    const bucket = 'https://s3.eu-central-003.backblazeb2.com'
+    expect(contentSecurityPolicy({ storage: bucket }).directives.imgSrc).toContain(bucket)
+    expect(contentSecurityPolicy({}).directives.imgSrc).toEqual(["'self'", 'data:', 'https://*.googleusercontent.com'])
+  })
+
   it('upgrades insecure requests only on an HTTPS site', () => {
     expect(contentSecurityPolicy({ appUrl: 'https://hirengo.onrender.com' }).directives).toHaveProperty(
       'upgradeInsecureRequests',

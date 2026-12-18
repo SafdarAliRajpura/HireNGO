@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router'
 import { appAreas } from '../../data/appAreas.js'
 import AreaNotFound from '../../pages/app/AreaNotFound.jsx'
 import AreaPage from '../../pages/app/AreaPage.jsx'
+import NgoHome from '../../pages/app/NgoHome.jsx'
 import TalentHome from '../../pages/app/TalentHome.jsx'
 import AppLayout from './AppLayout.jsx'
 import RequireAccount from './RequireAccount.jsx'
@@ -9,6 +10,7 @@ import RequireAccount from './RequireAccount.jsx'
 // The pages that are built, by area and navigation item. The rest are placeholders (AreaPage).
 const BUILT = {
   talent: { home: TalentHome },
+  ngo: { overview: NgoHome },
 }
 
 /**

@@ -1,0 +1,168 @@
+// Copy for NGO onboarding at /onboarding/ngo (docs/MVP_SPEC.md, B2 to B4): the organization, its
+// verification and the first role. Headings are { lead, emphasis }; the emphasis is in italics.
+
+export const ngoOnboarding = {
+  meta: {
+    title: 'Set up your organization',
+    description: 'Tell HireNGO about your NGO, then send your registration details for verification.',
+  },
+  eyebrow: 'Your organization',
+  // "Step 2 of 3"
+  step: 'Step',
+  of: 'of',
+  loadFailed: {
+    heading: { lead: 'We could not load', emphasis: 'your organization' },
+    body: 'Check your connection, then try again.',
+    action: 'Try again',
+  },
+  actions: {
+    back: 'Back',
+    next: 'Continue',
+    saving: 'Saving…',
+    saveForLater: 'Save for later',
+    submit: 'Submit for review',
+    submitting: 'Submitting…',
+    finish: 'Go to your organization',
+  },
+  // Shown when the server refused something that is about no field on this step.
+  refused: 'Some details could not be saved. Check them and try again.',
+
+  steps: [
+    {
+      id: 'organization',
+      label: 'Organization',
+      heading: { lead: 'Tell us about', emphasis: 'your NGO' },
+      intro: 'This makes your organization on HireNGO, with you as its owner. It stays private until it is verified.',
+      sections: {
+        about: 'About your organization',
+        place: 'Where you are',
+        contact: 'How HireNGO staff can reach you',
+      },
+      name: { label: 'Organization name' },
+      legalType: {
+        legend: 'Legal form',
+        options: [
+          { value: 'trust', label: 'Trust', description: 'A public charitable trust.', icon: 'Landmark' },
+          { value: 'society', label: 'Society', description: 'Registered under the Societies Registration Act.', icon: 'Users' },
+          { value: 'section8', label: 'Section 8 company', description: 'A not-for-profit company under the Companies Act.', icon: 'Building2' },
+        ],
+      },
+      causes: { legend: 'Causes you work on', hint: 'Pick one to four.' },
+      description: { label: 'Description', hint: 'What you do, for whom and where.' },
+      website: { label: 'Website', hint: 'Such as sevashiksha.org.' },
+      logo: {
+        label: 'Logo',
+        hint: 'A PNG, JPG or WebP, up to 1 MB.',
+        choose: 'Choose a logo',
+        change: 'Choose another',
+        remove: 'Remove',
+        none: 'No logo yet',
+        alt: (name) => `${name || 'Your organization'}’s logo`,
+        picked: (name) => `${name} will be uploaded when you continue.`,
+        removing: 'The logo will be removed when you continue.',
+      },
+      city: { label: 'City' },
+      state: { label: 'State or union territory' },
+      foundedYear: { label: 'Year founded' },
+      contactNote: 'Only HireNGO staff see these. They are never shown on your public profile.',
+      email: { label: 'Contact email' },
+      phone: { label: 'Contact phone', hint: 'With the area or country code, such as +91 98765 43210.' },
+      errors: {
+        nameMissing: 'Enter your organization’s name.',
+        nameTooLong: 'Keep the name to 120 characters.',
+        legalTypeMissing: 'Choose whether it is a trust, a society or a Section 8 company.',
+        causesMissing: 'Pick at least one cause.',
+        causesTooMany: 'Pick up to 4 causes.',
+        descriptionMissing: 'Describe your organization in a few sentences.',
+        descriptionTooLong: 'Keep the description to 1,000 characters.',
+        websiteInvalid: 'Enter a web address such as https://example.org.',
+        cityMissing: 'Enter the city.',
+        cityTooLong: 'Keep the city to 80 characters.',
+        stateMissing: 'Pick a state or union territory.',
+        foundedYearInvalid: (year) => `Enter the year it was founded, from 1800 to ${year}.`,
+        emailMissing: 'Enter a contact email address.',
+        emailInvalid: 'Enter an email address such as contact@example.org.',
+        phoneMissing: 'Enter a contact phone number.',
+        phoneInvalid: 'Enter a phone number with 10 to 13 digits, such as +91 98765 43210.',
+        logoType: 'Choose a PNG, JPG or WebP image.',
+        logoTooLarge: 'Choose an image of 1 MB or less.',
+      },
+    },
+    {
+      id: 'verification',
+      label: 'Verification',
+      heading: { lead: 'Get', emphasis: 'verified' },
+      intro:
+        'Verified NGOs get a badge, a public profile and can publish roles. Our team checks the details you send. You can also do this later.',
+      darpanId: {
+        label: 'NGO Darpan ID',
+        hint: 'Two letters, the year and seven digits, such as MH/2019/0123456. It is on your NGO Darpan page.',
+      },
+      registrationNumber: { label: 'Registration number', hint: 'As it appears on your registration certificate.' },
+      documents: {
+        legend: 'Documents',
+        hint: 'Your registration certificate, and any of 12A or 12AB, 80G, CSR-1 and FCRA you hold. PDF, JPG or PNG, up to 10 MB each, at most 8.',
+        none: 'No documents yet.',
+        kind: 'Document',
+        file: 'Upload a file',
+        choose: 'Choose a file',
+        uploading: 'Uploading…',
+        view: 'View',
+        remove: 'Remove',
+        newTab: '(opens in a new tab)',
+        // Read out after each change.
+        uploaded: (name) => `${name} uploaded.`,
+        removed: (name) => `${name} removed.`,
+        full: 'You have uploaded 8 documents, the most allowed. Remove one to add another.',
+        required: 'required',
+        kinds: {
+          registration: 'Registration certificate',
+          '12a': '12A certificate',
+          '12ab': '12AB certificate',
+          '80g': '80G certificate',
+          csr1: 'CSR-1 registration',
+          fcra: 'FCRA registration',
+          other: 'Other document',
+        },
+      },
+      // Shown in place of a detail that was never entered, once the details are locked.
+      notEntered: 'Not entered',
+      status: {
+        pending: {
+          title: 'Your details are with our team',
+          body: 'We will email you once they are checked. Until then they cannot be changed.',
+        },
+        verified: {
+          title: 'Your organization is verified',
+          body: 'Your badge shows on your profile and roles.',
+        },
+        rejected: {
+          title: 'We could not verify these details',
+          body: 'Fix what our team asked for below, then submit again.',
+          reason: 'What our team said:',
+        },
+      },
+      errors: {
+        darpanIdMissing: 'Enter your NGO Darpan ID.',
+        darpanIdInvalid: 'Enter the Darpan ID as two letters, the year and seven digits, such as MH/2019/0123456.',
+        registrationNumberMissing: 'Enter your registration number.',
+        registrationNumberTooLong: 'Keep the registration number to 60 characters.',
+        documentsMissing: 'Upload your registration certificate.',
+        documentType: 'Choose a PDF, JPG or PNG file.',
+        documentTooLarge: 'Choose a file of 10 MB or less.',
+      },
+    },
+    {
+      id: 'first-role',
+      label: 'First role',
+      heading: { lead: 'Your', emphasis: 'first role' },
+      intro: 'Posting roles opens with the next part of HireNGO, and this is where you will start.',
+      points: [
+        'Write a role step by step: what the person will do, the skills it needs, and pay or volunteer hours.',
+        'Save it as a draft whenever you like, and publish it once your organization is verified.',
+        'Applicants come straight to your organization, with a message thread for each one.',
+      ],
+      soon: 'Coming in Phase 2',
+    },
+  ],
+}

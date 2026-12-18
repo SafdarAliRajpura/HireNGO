@@ -16,13 +16,16 @@ const ORDER = categories.map((cause) => cause.id)
 /**
  * Step 2: the eight causes as checkbox tiles, two across on phones and four from sm up.
  * A picked tile takes on its cause's dye and shows a tick. id goes on the first checkbox.
+ * copy: { legend, hint? }.
  */
 export default function CausesStep({ copy, id, value, onChange, error }) {
   const errorId = error ? `${id}-error` : undefined
+  const hintId = copy.hint ? `${id}-hint` : undefined
 
   return (
-    <fieldset aria-describedby={errorId}>
+    <fieldset aria-describedby={[hintId, errorId].filter(Boolean).join(' ') || undefined}>
       <legend className="text-sm font-semibold text-fg">{copy.legend}</legend>
+      <FieldMessage id={hintId}>{copy.hint}</FieldMessage>
       <FieldMessage id={errorId} kind="error">
         {error}
       </FieldMessage>

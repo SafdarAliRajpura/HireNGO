@@ -13,6 +13,7 @@ import rejectOperatorKeys from './middleware/rejectOperatorKeys.js'
 import requestLogger from './middleware/requestLogger.js'
 import sameOrigin from './middleware/sameOrigin.js'
 import { serveClient } from './middleware/serveClient.js'
+import { storageOrigin } from './services/storage.js'
 import apiRouter from './routes/index.js'
 
 /**
@@ -37,6 +38,7 @@ export function createApp({ auth, client, rateLimit } = {}) {
         indexHtml: client?.indexHtml,
         // The browser reports errors to the Sentry project the client was built with.
         clientDsn: process.env.VITE_SENTRY_DSN,
+        storage: storageOrigin(),
         appUrl: siteUrl,
       }),
     }),

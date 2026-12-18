@@ -18,7 +18,8 @@ export function createAuthApp(options = {}) {
 
 /**
  * A browser-like client: it keeps cookies and sends the app's Origin, as the real app does.
- * post(), put() and get() return supertest requests.
+ * post(), put(), patch(), delete() and get() return supertest requests. upload() sends a file as
+ * the raw body, with its name in X-File-Name, as the app does.
  */
 export function browser(app) {
   const agent = request.agent(app)
@@ -27,6 +28,10 @@ export function browser(app) {
     post: (path, body) => agent.post(path).set('Origin', APP_ORIGIN).send(body),
     get: (path) => agent.get(path).set('Origin', APP_ORIGIN),
     put: (path, body) => agent.put(path).set('Origin', APP_ORIGIN).send(body),
+    patch: (path, body) => agent.patch(path).set('Origin', APP_ORIGIN).send(body),
+    delete: (path) => agent.delete(path).set('Origin', APP_ORIGIN),
+    upload: (path, bytes, { name = 'file', type = 'application/octet-stream', method = 'post' } = {}) =>
+      agent[method](path).set('Origin', APP_ORIGIN).set('Content-Type', type).set('X-File-Name', encodeURIComponent(name)).send(bytes),
   }
 }
 
@@ -54,4 +59,29 @@ export function setCookie(res, name) {
 export function setsCookie(res, name) {
   const cookie = setCookie(res, name)
   return Boolean(cookie) && !cookie.startsWith(`${name}=;`) && !/Max-Age=0/i.test(cookie)
+}
+
+let accounts = 0
+
+/**
+ * Signs up an account of the given type, confirms its email and returns { client, user }: the
+ * client is signed in, and user is the account's record in the users collection.
+ */
+export async function confirmedAccount(app, { accountType = 'talent', name = 'Asha Rao' } = {}) {
+  accounts += 1
+  const email = `account-${accounts}-${Date.now()}@test.example`
+  const client = browser(app)
+  const res = await client.post(`${AUTH}/sign-up/email`, {
+    name,
+    email,
+    password: 'woven threads 2027',
+    accountType,
+    ageConfirmed: true,
+    acceptedTerms: true,
+  })
+  if (res.status !== 200) throw new Error(`Sign-up failed: ${res.status} ${JSON.stringify(res.body)}`)
+  const confirm = await client.get(linkIn(lastEmailTo(email)))
+  if (confirm.status !== 302) throw new Error(`Confirming the email failed: ${confirm.status}`)
+  const user = await mongoose.connection.db.collection('users').findOne({ email })
+  return { client, user }
 }

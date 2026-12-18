@@ -21,10 +21,11 @@ function originOf(url) {
 /**
  * The Content-Security-Policy for helmet. Everything loads from this site; the only inline
  * scripts allowed are the ones in the built index.html, by hash, so the policy follows each build.
- * clientDsn is the Sentry address the browser reports errors to; appUrl turns on
- * upgrade-insecure-requests when the site is served over HTTPS.
+ * clientDsn is the Sentry address the browser reports errors to; storage is the file bucket's
+ * origin, so a logo can load from its signed link; appUrl turns on upgrade-insecure-requests when
+ * the site is served over HTTPS.
  */
-export function contentSecurityPolicy({ indexHtml, clientDsn, appUrl } = {}) {
+export function contentSecurityPolicy({ indexHtml, clientDsn, storage, appUrl } = {}) {
   const sentry = clientDsn ? originOf(clientDsn) : null
   const directives = {
     defaultSrc: ["'self'"],
@@ -33,8 +34,8 @@ export function contentSecurityPolicy({ indexHtml, clientDsn, appUrl } = {}) {
     scriptSrcAttr: ["'none'"],
     // Animations set inline style attributes, and index.html has the loading screen's first frame.
     styleSrc: ["'self'", "'unsafe-inline'"],
-    // Profile photos from Google sign-in.
-    imgSrc: ["'self'", 'data:', 'https://*.googleusercontent.com'],
+    // Profile photos from Google sign-in, and logos from the file bucket.
+    imgSrc: ["'self'", 'data:', 'https://*.googleusercontent.com', ...(storage ? [storage] : [])],
     fontSrc: ["'self'", 'data:'],
     connectSrc: sentry ? ["'self'", sentry] : ["'self'"],
     objectSrc: ["'none'"],
