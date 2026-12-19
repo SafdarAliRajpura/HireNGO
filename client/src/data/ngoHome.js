@@ -12,7 +12,7 @@ export const ngoHome = {
       action: 'Set up your organization',
     },
     legalTypes: { trust: 'Trust', society: 'Society', section8: 'Section 8 company' },
-    edit: 'Edit details',
+    edit: 'Edit profile',
     verification: {
       label: 'Verification',
       unsubmitted: {

@@ -6,6 +6,7 @@ import useAccountApi from '../../hooks/useAccountApi.js'
 import { NGO_ONBOARDING_PATH } from '../../lib/account.js'
 import { fadeUp } from '../../lib/motion.js'
 import { MY_ORGANIZATION_API, ORG_ADMIN_ROLES } from '../../lib/ngoOrganization.js'
+import { ORG_PROFILE_PATH } from '../../lib/orgProfile.js'
 import CauseTag from '../jobs/CauseTag.jsx'
 import WovenPattern from '../thread/WovenPattern.jsx'
 import ThreadLink from '../transitions/ThreadLink.jsx'
@@ -102,7 +103,7 @@ export default function OrganizationCard() {
                 </ul>
                 {canEdit && (
                   <ThreadLink
-                    to={NGO_ONBOARDING_PATH}
+                    to={ORG_PROFILE_PATH}
                     className={`-ml-3 mt-4 inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent/10 motion-reduce:transition-none ${FOCUS_RING}`}
                   >
                     <PenLine className="size-4" />

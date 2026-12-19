@@ -1,5 +1,5 @@
 import { MAX_DOCUMENTS } from '../constants/files.js'
-import { DARPAN_ID_PATTERN } from '../constants/organizations.js'
+import { DARPAN_ID_PATTERN, SOCIAL_NETWORK_IDS } from '../constants/organizations.js'
 import File from '../models/File.js'
 import Membership from '../models/Membership.js'
 import Organization from '../models/Organization.js'
@@ -24,7 +24,11 @@ function organizationView(org) {
     slug: org.slug,
     legalType: org.legalType,
     description: org.description,
+    mission: org.mission ?? '',
+    impact: (org.impact ?? []).map(({ value, label }) => ({ value, label })),
+    statesServed: org.statesServed ?? [],
     website: org.website ?? '',
+    social: Object.fromEntries(SOCIAL_NETWORK_IDS.map((network) => [network, org.social?.[network] ?? ''])),
     email: org.email,
     phone: org.phone,
     city: org.city,

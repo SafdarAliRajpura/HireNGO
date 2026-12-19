@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 import { appAreas } from '../../data/appAreas.js'
 import AreaNotFound from '../../pages/app/AreaNotFound.jsx'
@@ -7,10 +8,13 @@ import TalentHome from '../../pages/app/TalentHome.jsx'
 import AppLayout from './AppLayout.jsx'
 import RequireAccount from './RequireAccount.jsx'
 
+// The profile editor is large and opened less often, so it loads on its own.
+const NgoProfile = lazy(() => import('../../pages/app/NgoProfile.jsx'))
+
 // The pages that are built, by area and navigation item. The rest are placeholders (AreaPage).
 const BUILT = {
   talent: { home: TalentHome },
-  ngo: { overview: NgoHome },
+  ngo: { overview: NgoHome, profile: NgoProfile },
 }
 
 /**

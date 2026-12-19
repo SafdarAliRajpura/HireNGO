@@ -342,7 +342,9 @@ This is step 1 of 3. It creates the organization and makes the person its Owner.
 - **Logo:** PNG, JPG or WebP, up to 1 MB.
 - **Contact email and phone:** for HireNGO staff only; never shown publicly.
 
-  As built: the website, the founding year and the logo are optional. A website typed without `https://` gets it. The logo is sent when the person continues, and the step can be opened again from the organization card on `/org`, which stands in for the `/org/profile` editor until that is built.
+  As built: the website, the founding year and the logo are optional. A website typed without `https://` gets it. The logo is sent when the person continues.
+
+  As built, `/org/profile`: the profile editor has a card for each part (basics, logo, mission and story, causes and reach, impact, website and social pages, staff contact). Each opens on its own, saves only its own fields through `PATCH /orgs/:orgId`, and sits beside a preview of the public profile that follows what is typed. It adds four fields to 7.3: a one-line mission, up to four impact figures, the states served and the social pages. Recruiters can read it but not change it. The organization card on `/org` links to it.
 
 ### B3. Verification
 
@@ -772,6 +774,10 @@ The rules are kept as data in the server's constants, so they can be tuned from 
 | name, slug | string | Slug unique |
 | legalType | `trust`, `society` or `section8` | |
 | description | string | Up to 1,000 characters |
+| mission | string | Optional; one line of up to 160 characters |
+| impact | [{ value, label }] | Up to 4, such as { value: "1,200", label: "children taught" } |
+| statesServed | [state] | States and union territories it works in; empty means only where it is based |
+| social | { facebook, instagram, linkedin, x, youtube } | Each a page on that network's own site, or null |
 | logo | File | |
 | website | string | |
 | email, phone | string | For HireNGO staff; never public |

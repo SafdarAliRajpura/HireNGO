@@ -6,16 +6,23 @@ import {
   DOCUMENT_KINDS,
   EMAIL_MAX_LENGTH,
   FOUNDED_YEAR_MIN,
+  IMPACT_LABEL_MAX_LENGTH,
+  IMPACT_MAX,
+  IMPACT_VALUE_MAX_LENGTH,
   LEGAL_TYPES,
   ORG_CAUSES_MAX,
   ORG_CAUSES_MIN,
   ORG_DESCRIPTION_MAX_LENGTH,
+  ORG_MISSION_MAX_LENGTH,
   ORG_NAME_MAX_LENGTH,
   ORG_NAME_MIN_LENGTH,
   PHONE_DIGITS_MAX,
   PHONE_DIGITS_MIN,
   PHONE_PATTERN,
   REGISTRATION_NUMBER_MAX_LENGTH,
+  SOCIAL_LINK_MAX_LENGTH,
+  SOCIAL_NETWORKS,
+  SOCIAL_NETWORK_IDS,
   WEBSITE_MAX_LENGTH,
 } from '../constants/organizations.js'
 import { CITY_MAX_LENGTH, INDIAN_STATES } from '../constants/places.js'
@@ -44,6 +51,58 @@ function toWebsite(value, ctx) {
   ctx.addIssue({ code: 'custom', message: websiteMessage })
   return z.NEVER
 }
+
+/**
+ * "instagram.com/sevashiksha" becomes "https://instagram.com/sevashiksha". The address must be a
+ * page on the network's own site (www. or m. in front is fine), not just the site itself.
+ */
+function toSocialLink(network) {
+  const { label, domains, example } = SOCIAL_NETWORKS[network]
+  const message = `Enter your ${label} page’s address, such as ${example}.`
+  return (value, ctx) => {
+    const trimmed = value.trim()
+    if (trimmed === '') return null
+    const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`
+    try {
+      const url = new URL(withScheme)
+      const host = url.hostname.replace(/^(www|m)\./, '')
+      const onNetwork = domains.some((domain) => host === domain || host.endsWith(`.${domain}`))
+      if (['http:', 'https:'].includes(url.protocol) && onNetwork && url.pathname !== '/' && url.href.length <= SOCIAL_LINK_MAX_LENGTH) {
+        return url.href
+      }
+    } catch {
+      // Reported below.
+    }
+    ctx.addIssue({ code: 'custom', message })
+    return z.NEVER
+  }
+}
+
+const impactValueMessage = 'Enter the figure, such as 1,200 or 40+.'
+
+/** One impact figure: a short number such as "1,200" or "₹2 crore", and what it counts. */
+const impactItem = z.strictObject(
+  {
+    value: text('The figure')
+      .transform(tidy)
+      .pipe(
+        z
+          .string()
+          .min(1, impactValueMessage)
+          .max(IMPACT_VALUE_MAX_LENGTH, `Keep the figure to ${IMPACT_VALUE_MAX_LENGTH} characters, such as 1,200 or 40+.`)
+          .regex(/\d/, impactValueMessage),
+      ),
+    label: text('What it counts')
+      .transform(tidy)
+      .pipe(
+        z
+          .string()
+          .min(2, 'Say what the figure counts, such as children taught.')
+          .max(IMPACT_LABEL_MAX_LENGTH, `Keep this to ${IMPACT_LABEL_MAX_LENGTH} characters.`),
+      ),
+  },
+  { error: 'Each impact figure needs a figure and what it counts.' },
+)
 
 const phoneMessage = `Enter a phone number with ${PHONE_DIGITS_MIN} to ${PHONE_DIGITS_MAX} digits, such as +91 98765 43210.`
 
@@ -103,13 +162,44 @@ const fields = {
         .min(ORG_CAUSES_MIN, 'Pick at least one cause.')
         .max(ORG_CAUSES_MAX, `Pick up to ${ORG_CAUSES_MAX} causes.`),
     ),
+  mission: text('Mission')
+    .transform(tidy)
+    .pipe(z.string().max(ORG_MISSION_MAX_LENGTH, `Keep the mission to ${ORG_MISSION_MAX_LENGTH} characters.`))
+    .transform((value) => value || null)
+    .nullable(),
+  impact: z
+    .array(impactItem, { error: 'Impact must be a list.' })
+    .max(IMPACT_MAX, `Add up to ${IMPACT_MAX} impact figures.`),
+  statesServed: z
+    .array(z.enum(INDIAN_STATES, { error: 'Pick states and union territories of India from the list.' }), {
+      error: 'States served must be a list.',
+    })
+    // Without repeats, in the list's order.
+    .transform((list) => INDIAN_STATES.filter((state) => list.includes(state))),
+  // Every network is sent; an empty one is saved as null.
+  social: z.strictObject(
+    Object.fromEntries(
+      SOCIAL_NETWORK_IDS.map((network) => [
+        network,
+        text(SOCIAL_NETWORKS[network].label).transform(toSocialLink(network)).nullable().default(null),
+      ]),
+    ),
+    { error: 'Social links must be an object.' },
+  ),
 }
 
-/** POST /api/v1/orgs: a new organization. Website and the founding year may be left out. */
+/**
+ * POST /api/v1/orgs: a new organization. The website, the founding year and the richer profile
+ * (mission, impact, states served, social pages) may be left out; onboarding does not ask for them.
+ */
 export const organizationBody = z.strictObject({
   ...fields,
   website: fields.website.default(null),
   foundedYear: fields.foundedYear.default(null),
+  mission: fields.mission.default(null),
+  impact: fields.impact.default([]),
+  statesServed: fields.statesServed.default([]),
+  social: fields.social.default(() => Object.fromEntries(SOCIAL_NETWORK_IDS.map((network) => [network, null]))),
 })
 
 /** PATCH /api/v1/orgs/:orgId: any of the profile fields, at least one. */

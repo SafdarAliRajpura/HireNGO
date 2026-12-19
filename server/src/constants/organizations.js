@@ -20,6 +20,23 @@ export const EMAIL_MAX_LENGTH = 254
 export const FOUNDED_YEAR_MIN = 1800
 export const REGISTRATION_NUMBER_MAX_LENGTH = 60
 
+// The richer public profile, edited at /org/profile: a one-line mission, up to four impact
+// figures ("1,200" "children taught"), the states the NGO works in, and its social pages.
+export const ORG_MISSION_MAX_LENGTH = 160
+export const IMPACT_MAX = 4
+export const IMPACT_VALUE_MAX_LENGTH = 12
+export const IMPACT_LABEL_MAX_LENGTH = 40
+export const SOCIAL_LINK_MAX_LENGTH = 200
+// Each social page must be on its network's site; www. and m. are allowed in front.
+export const SOCIAL_NETWORKS = {
+  facebook: { label: 'Facebook', domains: ['facebook.com', 'fb.com'], example: 'https://facebook.com/yourngo' },
+  instagram: { label: 'Instagram', domains: ['instagram.com'], example: 'https://instagram.com/yourngo' },
+  linkedin: { label: 'LinkedIn', domains: ['linkedin.com'], example: 'https://linkedin.com/company/yourngo' },
+  x: { label: 'X', domains: ['x.com', 'twitter.com'], example: 'https://x.com/yourngo' },
+  youtube: { label: 'YouTube', domains: ['youtube.com', 'youtu.be'], example: 'https://youtube.com/@yourngo' },
+}
+export const SOCIAL_NETWORK_IDS = Object.keys(SOCIAL_NETWORKS)
+
 // NGO Darpan ID: two letters, a year and seven digits, such as MH/2019/0123456.
 export const DARPAN_ID_PATTERN = /^[A-Z]{2}\/\d{4}\/\d{7}$/
 export const DARPAN_ID_EXAMPLE = 'MH/2019/0123456'

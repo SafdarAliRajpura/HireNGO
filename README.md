@@ -156,6 +156,7 @@ HireNGO/
 │       │   ├── ngoOnboarding/      NGO onboarding: the three steps, the logo and document uploads, the review status
 │       │   ├── onboarding/         talent onboarding: the progress thread, the four steps and their buttons
 │       │   ├── org/                NGO home: the organization card with its logo and verification status
+│       │   ├── orgProfile/         NGO profile editor: a card for each part, impact figures, states, social links and the live preview
 │       │   ├── talent/             talent home: the profile card with its loom and next step, "Roles for you"
 │       │   ├── thread/             reusable thread motifs
 │       │   ├── transitions/        thread curtain and the links that trigger it
@@ -163,9 +164,9 @@ HireNGO/
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading, pop-over panels
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent home's next step and wording, the NGO's organization and its checks, error tracking, with their tests
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent home's next step and wording, the NGO's organization and its checks, the NGO profile editor's sections and preview, error tracking, with their tests
 │       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, Welcome, TalentOnboarding, NgoOnboarding, NotFound
-│       │   ├── app/                the talent and NGO homes, a placeholder for each page still to build, and the areas' 404
+│       │   ├── app/                the talent and NGO homes, the NGO profile editor, a placeholder for each page still to build, and the areas' 404
 │       │   └── dev/                the form kit page (development only)
 │       ├── session/                SessionProvider, useSession and useSignOut: who is signed in
 │       ├── theme/                  ThemeProvider, useTheme
@@ -474,7 +475,7 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/forgot-password` | Ask for a password reset link |
 | `/reset-password` | Choose a new password, from the link in the reset email |
 | `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings. The home has the profile card (completeness and the next thing to add) and "Roles for you"; the other pages are placeholders |
-| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it); the other pages are placeholders |
+| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it). The organization profile (`/org/profile`) edits the public profile one card at a time beside a live preview of how job seekers will see it; recruiters can read it but not change it. The other pages are placeholders |
 | `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log |
 | `/dev/forms` | The form kit in every state. Development only; production builds leave it out |
 | any other path | A "loose thread" 404 page |
@@ -500,7 +501,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `GET` | `/api/v1/me/organization` | The NGO account's organization and the person's role in it (`owner`, `admin` or `recruiter`), or `{ "organization": null, "role": null }` before onboarding has made one. Talent and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
 | `POST` | `/api/v1/orgs` | Makes the organization, with the person as its owner and verification `unsubmitted`. `409 ALREADY_IN_ORGANIZATION` when they already belong to one |
 | `GET` | `/api/v1/orgs/:orgId` | The organization, for its members. Anyone else gets `404` |
-| `PATCH` | `/api/v1/orgs/:orgId` | Changes the fields sent (owners and admins) |
+| `PATCH` | `/api/v1/orgs/:orgId` | Changes the profile fields sent (owners and admins), as the profile editor's cards do |
 | `PUT`, `DELETE` | `/api/v1/orgs/:orgId/logo` | Replaces or removes the logo: a PNG, JPG or WebP of up to 1 MB |
 | `PUT` | `/api/v1/orgs/:orgId/verification` | Saves the Darpan ID and registration number as a draft |
 | `POST` | `/api/v1/orgs/:orgId/verification/documents?kind=` | Adds a document: `kind` is `registration`, `12a`, `12ab`, `80g`, `csr1`, `fcra` or `other`; a PDF, JPG or PNG of up to 10 MB, at most eight |
@@ -587,7 +588,7 @@ Completeness follows the spec's points: name 10, a cause 10, three or more skill
 
 #### Organizations and files
 
-`POST /api/v1/orgs` takes the organization step's fields and needs a confirmed NGO account; `PATCH` takes any of them. The other routes are for the organization's members, and only owners and admins may change anything: a recruiter gets `403 FORBIDDEN`, and a suspended organization `403 ORGANIZATION_NOT_ACTIVE`.
+`POST /api/v1/orgs` takes the organization step's fields and needs a confirmed NGO account; the richer profile (mission, impact, states served, social pages) may be added then or later. `PATCH` takes any of the fields. The other routes are for the organization's members, and only owners and admins may change anything: a recruiter gets `403 FORBIDDEN`, and a suspended organization `403 ORGANIZATION_NOT_ACTIVE`.
 
 | Field | Values |
 | :-- | :-- |
@@ -599,6 +600,10 @@ Completeness follows the spec's points: name 10, a cause 10, three or more skill
 | `city`, `state` | The city (up to 80 characters) and a state or union territory of India |
 | `foundedYear` | Optional, from 1800 to this year |
 | `email`, `phone` | Contact details for HireNGO staff, never shown on the public profile. The phone has 10 to 13 digits |
+| `mission` | Optional. One line of up to 160 characters, such as "Every child in rural Maharashtra reads by age eight." |
+| `impact` | Up to four figures, each `{ "value": "1,200", "label": "children taught" }`. The value has a digit and up to 12 characters; the label 2 to 40 |
+| `statesServed` | The states and union territories it works in, stored without repeats in the list's order. Empty means only where it is based |
+| `social` | `{ facebook, instagram, linkedin, x, youtube }`. Each is a page on that network's own site (`instagram.com/seva` is stored as `https://instagram.com/seva`), or empty. Networks left out are cleared |
 
 `PUT /verification` takes `darpanId` (two letters, the year and seven digits, such as `MH/2019/0123456`; spaces are dropped and letters made capitals) and `registrationNumber` (up to 60 characters), either of which may be empty while it is a draft. Once submitted, the details and documents cannot change (`409 VERIFICATION_LOCKED`) until the review ends; after a rejection they can, and `reason` says what the reviewer asked for. Other organizations with the same Darpan ID or registration number are noted for the reviewer, and the NGO is not told.
 
@@ -774,7 +779,8 @@ The road from here to a full application is written up in two documents:
 
 Later in the plan:
 
-- [ ] NGO profile pages
+- [x] The NGO profile editor at `/org/profile`: mission, impact figures, causes and states, website and social pages, the logo and the staff contact, each saved on its own beside a live preview
+- [ ] Public NGO profile pages and the NGO directory
 - [ ] Opportunity posting for NGOs ("Post a Job" leads to NGO sign-up, or to the NGO area once signed in)
 - [ ] Applying on the site instead of by email
 - [ ] Newsletter endpoint

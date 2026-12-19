@@ -5,13 +5,19 @@ import {
   DOCUMENT_KINDS,
   EMAIL_MAX_LENGTH,
   FOUNDED_YEAR_MIN,
+  IMPACT_LABEL_MAX_LENGTH,
+  IMPACT_MAX,
+  IMPACT_VALUE_MAX_LENGTH,
   LEGAL_TYPES,
   ORGANIZATION_STATUSES,
   ORG_CAUSES_MAX,
   ORG_CAUSES_MIN,
   ORG_DESCRIPTION_MAX_LENGTH,
+  ORG_MISSION_MAX_LENGTH,
   ORG_NAME_MAX_LENGTH,
   REGISTRATION_NUMBER_MAX_LENGTH,
+  SOCIAL_LINK_MAX_LENGTH,
+  SOCIAL_NETWORK_IDS,
   VERIFICATION_STATUSES,
   WEBSITE_MAX_LENGTH,
 } from '../constants/organizations.js'
@@ -25,6 +31,23 @@ const documentSchema = new mongoose.Schema(
     kind: { type: String, enum: DOCUMENT_KINDS, required: true },
     file: { type: ObjectId, ref: 'File', required: true },
   },
+  { _id: false },
+)
+
+// One impact figure on the public profile, such as { value: '1,200', label: 'children taught' }.
+const impactSchema = new mongoose.Schema(
+  {
+    value: { type: String, required: true, trim: true, maxlength: IMPACT_VALUE_MAX_LENGTH },
+    label: { type: String, required: true, trim: true, maxlength: IMPACT_LABEL_MAX_LENGTH },
+  },
+  { _id: false },
+)
+
+// The organization's page on each social network, or null.
+const socialSchema = new mongoose.Schema(
+  Object.fromEntries(
+    SOCIAL_NETWORK_IDS.map((network) => [network, { type: String, trim: true, maxlength: SOCIAL_LINK_MAX_LENGTH, default: null }]),
+  ),
   { _id: false },
 )
 
@@ -58,6 +81,15 @@ const organizationSchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ },
     legalType: { type: String, enum: LEGAL_TYPES, required: true },
     description: { type: String, required: true, trim: true, maxlength: ORG_DESCRIPTION_MAX_LENGTH },
+    // The richer public profile, set at /org/profile.
+    mission: { type: String, trim: true, maxlength: ORG_MISSION_MAX_LENGTH, default: null },
+    impact: {
+      type: [impactSchema],
+      default: [],
+      validate: { validator: (list) => list.length <= IMPACT_MAX, message: `At most ${IMPACT_MAX} impact figures.` },
+    },
+    statesServed: { type: [{ type: String, enum: INDIAN_STATES }], default: [] },
+    social: { type: socialSchema, default: () => ({}) },
     logo: { type: ObjectId, ref: 'File', default: null },
     website: { type: String, trim: true, maxlength: WEBSITE_MAX_LENGTH, default: null },
     // For HireNGO staff only; never public.

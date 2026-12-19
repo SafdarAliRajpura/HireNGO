@@ -79,6 +79,10 @@ describe('making the organization (N-01)', () => {
       state: 'Maharashtra',
       foundedYear: 2011,
       causes: ['education', 'child-welfare'],
+      mission: '',
+      impact: [],
+      statesServed: [],
+      social: { facebook: '', instagram: '', linkedin: '', x: '', youtube: '' },
       logo: null,
       status: 'active',
       verification: { status: 'unsubmitted', darpanId: '', registrationNumber: '', documents: [], submittedAt: null, reason: null },
@@ -194,6 +198,95 @@ describe('reading and changing it', () => {
     const res = await client.patch(`/api/v1/orgs/${org.id}`, { city: 'Mumbai' })
     expect(res.status).toBe(403)
     expect(res.body.code).toBe('ORGANIZATION_NOT_ACTIVE')
+  })
+})
+
+describe('the richer profile', () => {
+  const PROFILE = {
+    mission: '  Every child in rural  Maharashtra reads by age eight. ',
+    impact: [
+      { value: '1,200', label: 'children taught' },
+      { value: ' 40+ ', label: ' villages  reached ' },
+    ],
+    statesServed: ['Maharashtra', 'Karnataka', 'Maharashtra'],
+    social: {
+      facebook: 'facebook.com/sevashiksha',
+      instagram: 'https://www.instagram.com/sevashiksha/',
+      linkedin: 'https://in.linkedin.com/company/seva-shiksha',
+      x: 'twitter.com/sevashiksha',
+      youtube: '',
+    },
+  }
+
+  it('saves the mission, impact figures, states served and social pages', async () => {
+    const { client, org } = await withOrganization({ ...BODY, name: 'Richer Profile Trust' })
+    const res = await client.patch(`/api/v1/orgs/${org.id}`, PROFILE)
+    expect(res.status).toBe(200)
+    expect(res.body.organization).toMatchObject({
+      mission: 'Every child in rural Maharashtra reads by age eight.',
+      impact: [
+        { value: '1,200', label: 'children taught' },
+        { value: '40+', label: 'villages reached' },
+      ],
+      // Without repeats, in the list's order.
+      statesServed: ['Karnataka', 'Maharashtra'],
+      social: {
+        facebook: 'https://facebook.com/sevashiksha',
+        instagram: 'https://www.instagram.com/sevashiksha/',
+        linkedin: 'https://in.linkedin.com/company/seva-shiksha',
+        x: 'https://twitter.com/sevashiksha',
+        youtube: '',
+      },
+      name: 'Richer Profile Trust',
+    })
+
+    const cleared = await client.patch(`/api/v1/orgs/${org.id}`, { mission: '', impact: [], statesServed: [], social: {} })
+    expect(cleared.body.organization).toMatchObject({
+      mission: '',
+      impact: [],
+      statesServed: [],
+      social: { facebook: '', instagram: '', linkedin: '', x: '', youtube: '' },
+    })
+  })
+
+  it('may be sent when the organization is made', async () => {
+    const { org } = await withOrganization({ ...BODY, name: 'Ready From Day One', mission: 'Clean rivers.', statesServed: ['Goa'] })
+    expect(org).toMatchObject({ mission: 'Clean rivers.', statesServed: ['Goa'], impact: [] })
+  })
+
+  it('names each figure and link that needs fixing', async () => {
+    const { client, org } = await withOrganization({ ...BODY, name: 'Needs Fixing' })
+    const res = await client.patch(`/api/v1/orgs/${org.id}`, {
+      mission: 'x'.repeat(161),
+      impact: [
+        { value: 'many', label: 'children taught' },
+        { value: '1,234,567,890,123', label: 'a' },
+      ],
+      statesServed: ['Atlantis'],
+      social: { facebook: 'https://example.org/sevashiksha', instagram: 'instagram.com', youtube: 'ftp://youtube.com/x' },
+    })
+    expect(res.status).toBe(400)
+    expect(res.body.fields).toEqual({
+      mission: 'Keep the mission to 160 characters.',
+      'impact.0.value': 'Enter the figure, such as 1,200 or 40+.',
+      'impact.1.value': 'Keep the figure to 12 characters, such as 1,200 or 40+.',
+      'impact.1.label': 'Say what the figure counts, such as children taught.',
+      'statesServed.0': 'Pick states and union territories of India from the list.',
+      'social.facebook': 'Enter your Facebook page’s address, such as https://facebook.com/yourngo.',
+      'social.instagram': 'Enter your Instagram page’s address, such as https://instagram.com/yourngo.',
+      'social.youtube': 'Enter your YouTube page’s address, such as https://youtube.com/@yourngo.',
+    })
+  })
+
+  it('takes at most four figures, and only the known networks', async () => {
+    const { client, org } = await withOrganization({ ...BODY, name: 'Within Limits' })
+    const figure = { value: '10', label: 'schools' }
+    const tooMany = await client.patch(`/api/v1/orgs/${org.id}`, { impact: Array(5).fill(figure) })
+    expect(tooMany.body.fields).toEqual({ impact: 'Add up to 4 impact figures.' })
+    const unknown = await client.patch(`/api/v1/orgs/${org.id}`, { social: { tiktok: 'https://tiktok.com/@seva' } })
+    expect(unknown.body.fields).toEqual({ 'social.tiktok': 'Unknown field "tiktok".' })
+    const notFake = await client.patch(`/api/v1/orgs/${org.id}`, { social: { facebook: 'https://facebook.com.evil.example/seva' } })
+    expect(notFake.body.fields).toHaveProperty('social.facebook')
   })
 })
 
