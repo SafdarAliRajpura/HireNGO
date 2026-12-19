@@ -97,6 +97,26 @@ describe('in a bucket', () => {
     expect(request.headers.get('authorization')).toMatch(/^AWS4-HMAC-SHA256 Credential=test-key-id\/\d{8}\/eu-central-003\/s3\//)
   })
 
+  it('forgives an endpoint pasted without https:// and spaces around the settings', async () => {
+    const pasted = {
+      ...S3,
+      STORAGE_ENDPOINT: ' s3.eu-central-003.backblazeb2.com/ ',
+      STORAGE_REGION: 'eu-central-003 ',
+      STORAGE_BUCKET: ' hirengo-files',
+      STORAGE_ACCESS_KEY_ID: 'test-key-id\n',
+      STORAGE_SECRET_ACCESS_KEY: ' test-secret ',
+    }
+    expect(storageMode(pasted)).toBe('s3')
+    expect(storageOrigin(pasted)).toBe('https://s3.eu-central-003.backblazeb2.com')
+    expect(storageMode({ ...S3, STORAGE_BUCKET: '  ' })).toBe('off')
+
+    const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 200 }))
+    await putObject('logo/org1/abc', PNG, { contentType: 'image/png', disposition: 'inline' }, pasted)
+    const request = fetch.mock.calls[0][0]
+    expect(request.url).toBe('https://s3.eu-central-003.backblazeb2.com/hirengo-files/logo/org1/abc')
+    expect(request.headers.get('authorization')).toMatch(/^AWS4-HMAC-SHA256 Credential=test-key-id\/\d{8}\/eu-central-003\/s3\//)
+  })
+
   it('reports a refusal without the keys', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response('<Error><Code>AccessDenied</Code></Error>', { status: 403 }),

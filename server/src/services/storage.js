@@ -13,10 +13,29 @@ const SETTINGS = ['STORAGE_ENDPOINT', 'STORAGE_REGION', 'STORAGE_BUCKET', 'STORA
 const TIMEOUT_MS = 20_000
 export const LOCAL_LINK_PATH = '/api/v1/files/local'
 
+function setting(env, name) {
+  return String(env[name] ?? '').trim()
+}
+
+/**
+ * The bucket settings, forgiving of how they were pasted: spaces around a value are dropped, and
+ * an endpoint copied without https:// (as Backblaze shows it) gets it.
+ */
+function bucketSettings(env) {
+  const endpoint = setting(env, 'STORAGE_ENDPOINT').replace(/\/+$/, '')
+  return {
+    endpoint: /^https?:\/\//i.test(endpoint) ? endpoint : `https://${endpoint}`,
+    region: setting(env, 'STORAGE_REGION'),
+    bucket: setting(env, 'STORAGE_BUCKET'),
+    accessKeyId: setting(env, 'STORAGE_ACCESS_KEY_ID'),
+    secretAccessKey: setting(env, 'STORAGE_SECRET_ACCESS_KEY'),
+  }
+}
+
 /** Where files go: 'memory' (tests, development without settings), 's3', or 'off'. */
 export function storageMode(env = process.env) {
   if (env.NODE_ENV === 'test') return 'memory'
-  if (SETTINGS.every((name) => env[name])) return 's3'
+  if (SETTINGS.every((name) => setting(env, name))) return 's3'
   return env.NODE_ENV === 'production' ? 'off' : 'memory'
 }
 
@@ -24,7 +43,7 @@ export function storageMode(env = process.env) {
 export function storageOrigin(env = process.env) {
   if (storageMode(env) !== 's3') return null
   try {
-    return new URL(env.STORAGE_ENDPOINT).origin
+    return new URL(bucketSettings(env).endpoint).origin
   } catch {
     return null
   }
@@ -69,18 +88,13 @@ export function memoryObjects() {
 let s3 = null
 
 function s3Client(env) {
-  const signature = SETTINGS.map((name) => env[name]).join('\n')
+  const { endpoint, region, bucket, accessKeyId, secretAccessKey } = bucketSettings(env)
+  const signature = [endpoint, region, bucket, accessKeyId, secretAccessKey].join('\n')
   if (s3?.signature !== signature) {
     s3 = {
       signature,
-      client: new AwsClient({
-        accessKeyId: env.STORAGE_ACCESS_KEY_ID,
-        secretAccessKey: env.STORAGE_SECRET_ACCESS_KEY,
-        service: 's3',
-        region: env.STORAGE_REGION,
-        retries: 2,
-      }),
-      base: `${env.STORAGE_ENDPOINT.replace(/\/+$/, '')}/${encodeURIComponent(env.STORAGE_BUCKET)}`,
+      client: new AwsClient({ accessKeyId, secretAccessKey, service: 's3', region, retries: 2 }),
+      base: `${endpoint}/${encodeURIComponent(bucket)}`,
     }
   }
   return s3

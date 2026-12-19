@@ -34,8 +34,9 @@ export function contentSecurityPolicy({ indexHtml, clientDsn, storage, appUrl } 
     scriptSrcAttr: ["'none'"],
     // Animations set inline style attributes, and index.html has the loading screen's first frame.
     styleSrc: ["'self'", "'unsafe-inline'"],
-    // Profile photos from Google sign-in, and logos from the file bucket.
-    imgSrc: ["'self'", 'data:', 'https://*.googleusercontent.com', ...(storage ? [storage] : [])],
+    // Profile photos from Google sign-in, logos from the file bucket, and the preview of a logo
+    // picked on this device (a blob: link) before it is uploaded.
+    imgSrc: ["'self'", 'data:', 'blob:', 'https://*.googleusercontent.com', ...(storage ? [storage] : [])],
     fontSrc: ["'self'", 'data:'],
     connectSrc: sentry ? ["'self'", sentry] : ["'self'"],
     objectSrc: ["'none'"],
