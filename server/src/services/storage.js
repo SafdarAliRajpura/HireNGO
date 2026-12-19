@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { AwsClient } from 'aws4fetch'
 import { FILE_LINK_SECONDS } from '../constants/files.js'
 
@@ -113,7 +113,11 @@ async function s3Request(env, key, init, action) {
     throw new StorageError(`Could not reach file storage to ${action}: ${error.message}`)
   }
   if (!response.ok) {
-    const detail = (await response.text().catch(() => '')).match(/<Code>([^<]+)<\/Code>/)?.[1] ?? response.statusText
+    // The service's error code and message, such as "InvalidRequest: ...". They never hold the keys.
+    const text = await response.text().catch(() => '')
+    const code = text.match(/<Code>([^<]+)<\/Code>/)?.[1] ?? response.statusText
+    const message = text.match(/<Message>([^<]+)<\/Message>/)?.[1]
+    const detail = message ? `${code}: ${message.slice(0, 300)}` : code
     throw new StorageError(`File storage refused to ${action} (${response.status}): ${detail}`)
   }
   return response
@@ -132,12 +136,14 @@ export async function putObject(key, body, { contentType, disposition }, env = p
     memory.set(key, { body: Buffer.from(body), contentType, disposition })
     return
   }
-  await s3Request(
-    env,
-    key,
-    { method: 'PUT', body, headers: { 'content-type': contentType, 'content-disposition': disposition } },
-    'store a file',
-  )
+  // The body's SHA-256 is signed too (rather than UNSIGNED-PAYLOAD), which every S3-compatible
+  // service accepts.
+  const headers = {
+    'content-type': contentType,
+    'content-disposition': disposition,
+    'x-amz-content-sha256': createHash('sha256').update(body).digest('hex'),
+  }
+  await s3Request(env, key, { method: 'PUT', body, headers }, 'store a file')
 }
 
 /** Deletes the object under key. Missing objects are not an error. */

@@ -1,4 +1,5 @@
 // File storage (services/storage.js) and the checks on uploaded files (utils/fileType.js).
+import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   LOCAL_LINK_PATH,
@@ -94,7 +95,9 @@ describe('in a bucket', () => {
     expect(request.url).toBe('https://s3.eu-central-003.backblazeb2.com/hirengo-files/verification/org1/abc')
     expect(request.headers.get('content-type')).toBe('application/pdf')
     expect(request.headers.get('content-disposition')).toBe('attachment')
+    expect(request.headers.get('x-amz-content-sha256')).toBe(createHash('sha256').update(PDF).digest('hex'))
     expect(request.headers.get('authorization')).toMatch(/^AWS4-HMAC-SHA256 Credential=test-key-id\/\d{8}\/eu-central-003\/s3\//)
+    expect(request.headers.get('authorization')).toMatch(/SignedHeaders=[^,]*content-disposition[^,]*x-amz-content-sha256/)
   })
 
   it('forgives an endpoint pasted without https:// and spaces around the settings', async () => {
@@ -125,6 +128,14 @@ describe('in a bucket', () => {
     await expect(failure).rejects.toThrow(StorageError)
     await expect(failure).rejects.toThrow('File storage refused to store a file (403): AccessDenied')
     await expect(failure).rejects.not.toThrow(/test-secret/)
+  })
+
+  it("keeps the service's message with its code", async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response('<Error><Code>InvalidRequest</Code><Message>bad header</Message></Error>', { status: 400 }),
+    )
+    const failure = putObject('logo/x/1', PNG, { contentType: 'image/png', disposition: 'inline' }, S3)
+    await expect(failure).rejects.toThrow('File storage refused to store a file (400): InvalidRequest: bad header')
   })
 
   it('gives a presigned link that works for five minutes', async () => {
@@ -167,5 +178,16 @@ describe('uploaded files', () => {
   it('names the file in Content-Disposition, with a plain-text fallback', () => {
     expect(contentDisposition('प्रमाण पत्र.pdf')).toMatch(/^attachment; filename="[_ ]+\.pdf"; filename\*=UTF-8''%E0/)
     expect(contentDisposition('logo.png', { inline: true })).toMatch(/^inline; filename="logo.png"/)
+  })
+
+  it("encodes ' ( ) * in the extended name, as RFC 5987 asks", () => {
+    expect(contentDisposition('images (4).jpeg', { inline: true })).toBe(
+      `inline; filename="images (4).jpeg"; filename*=UTF-8''images%20%284%29.jpeg`,
+    )
+    for (const name of ["it's (final)*.pdf", 'प्रमाण पत्र (1).pdf', 'a!b~c-d_e.f.pdf']) {
+      const value = contentDisposition(name).split("filename*=UTF-8''")[1]
+      expect(value).toMatch(/^(?:[A-Za-z0-9!#$&+\-.^_`|~]|%[0-9A-F]{2})+$/)
+      expect(decodeURIComponent(value)).toBe(name)
+    }
   })
 })

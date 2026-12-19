@@ -48,8 +48,17 @@ export function cleanFileName(raw, type, maxLength) {
   return `${base.slice(0, maxLength - extension.length - 1)}.${extension}`
 }
 
+/**
+ * The name as an RFC 5987 extended value. encodeURIComponent leaves ' ( ) * as they are, but the
+ * grammar does not allow them, and storage that checks it (Backblaze B2) refuses a name such as
+ * "images (4).jpeg" with 400 InvalidRequest.
+ */
+function extendedValue(name) {
+  return encodeURIComponent(name).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)
+}
+
 /** A Content-Disposition header that downloads (or, inline, shows) the file under its name. */
 export function contentDisposition(name, { inline = false } = {}) {
   const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_')
-  return `${inline ? 'inline' : 'attachment'}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`
+  return `${inline ? 'inline' : 'attachment'}; filename="${ascii}"; filename*=UTF-8''${extendedValue(name)}`
 }
