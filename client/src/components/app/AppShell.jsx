@@ -8,14 +8,24 @@ import TalentHome from '../../pages/app/TalentHome.jsx'
 import AppLayout from './AppLayout.jsx'
 import RequireAccount from './RequireAccount.jsx'
 
-// The profile editors are large and opened less often, so each loads on its own.
+// The profile editors, the verification pages and the admin pages are large and opened less
+// often, so each loads on its own.
 const NgoProfile = lazy(() => import('../../pages/app/NgoProfile.jsx'))
+const NgoVerification = lazy(() => import('../../pages/app/NgoVerification.jsx'))
 const TalentProfile = lazy(() => import('../../pages/app/TalentProfile.jsx'))
+const AdminVerifications = lazy(() => import('../../pages/app/AdminVerifications.jsx'))
+const AdminVerification = lazy(() => import('../../pages/app/AdminVerification.jsx'))
 
 // The pages that are built, by area and navigation item. The rest are placeholders (AreaPage).
 const BUILT = {
   talent: { home: TalentHome, profile: TalentProfile },
-  ngo: { overview: NgoHome, profile: NgoProfile },
+  ngo: { overview: NgoHome, profile: NgoProfile, verification: NgoVerification },
+  staff: { verifications: AdminVerifications },
+}
+
+// A page for one record under a navigation item, at its path plus /:id.
+const DETAILS = {
+  staff: { verifications: AdminVerification },
 }
 
 /**
@@ -40,6 +50,14 @@ export default function AppShell({ areaId }) {
               <Route key={item.id} path={item.path} element={element} />
             )
           })}
+          {pages
+            .filter((item) => DETAILS[area.id]?.[item.id])
+            .map((item) => {
+              const Detail = DETAILS[area.id][item.id]
+              return (
+                <Route key={`${item.id}-detail`} path={`${item.path}/:id`} element={<Detail area={area} item={item} />} />
+              )
+            })}
           <Route path="*" element={<AreaNotFound area={area} />} />
         </Routes>
       </AppLayout>

@@ -22,6 +22,7 @@ import {
   WEBSITE_MAX_LENGTH,
 } from '../constants/organizations.js'
 import { MAX_DOCUMENTS } from '../constants/files.js'
+import { DECISION_REASON_IDS } from '../constants/verification.js'
 import { CITY_MAX_LENGTH, INDIAN_STATES } from '../constants/places.js'
 
 const { ObjectId } = mongoose.Schema.Types
@@ -64,7 +65,8 @@ const verificationSchema = new mongoose.Schema(
     submittedAt: { type: Date, default: null },
     reviewedAt: { type: Date, default: null },
     reviewedBy: { type: ObjectId, default: null },
-    // Why it was rejected, shown to the NGO.
+    // Why it was rejected or revoked, shown to the NGO: one of the reasons, and the moderator's note.
+    reasonCode: { type: String, enum: [...DECISION_REASON_IDS, null], default: null },
     reason: { type: String, default: null },
     // Other organizations with the same Darpan ID or registration number. For moderators only.
     possibleDuplicates: { type: [{ type: ObjectId, ref: 'Organization' }], default: [] },

@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import adminRoutes from './admin.routes.js'
 import filesRoutes from './files.routes.js'
 import jobsRoutes from './jobs.routes.js'
 import meRoutes from './me.routes.js'
@@ -12,5 +13,6 @@ router.use(jobsRoutes)
 router.use(meRoutes)
 router.use(organizationsRoutes)
 router.use(filesRoutes)
+router.use(adminRoutes)
 
 export default router

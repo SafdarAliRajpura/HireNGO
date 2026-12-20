@@ -1,4 +1,5 @@
 import { BadgeCheck, CircleAlert, Clock } from 'lucide-react'
+import { decisionReasons } from '../../data/verificationDecisions.js'
 
 // How each review state looks: an icon and a tint that match its meaning.
 const LOOKS = {
@@ -8,7 +9,7 @@ const LOOKS = {
 }
 
 /**
- * Where the review stands: pending, verified or rejected (with what the reviewer said).
+ * Where the review stands: pending, verified or rejected (with the reviewer's reason and note).
  * Renders nothing before the details are first submitted.
  */
 export default function VerificationStatus({ copy, verification }) {
@@ -23,12 +24,15 @@ export default function VerificationStatus({ copy, verification }) {
       <div className="min-w-0">
         <h2 className="font-sans text-base font-semibold tracking-normal text-fg">{text.title}</h2>
         <p className="mt-1 text-sm text-fg-muted">{text.body}</p>
-        {verification.status === 'rejected' && verification.reason && (
+        {verification.status === 'rejected' && (verification.reasonCode || verification.reason) && (
           <div className="mt-3">
             <p className="text-sm font-semibold text-fg">{text.reason}</p>
-            <blockquote className="mt-1 border-l-2 border-madder/60 pl-3 text-sm whitespace-pre-line text-fg">
-              {verification.reason}
-            </blockquote>
+            {verification.reasonCode && <p className="mt-1 text-sm text-fg">{decisionReasons[verification.reasonCode]}</p>}
+            {verification.reason && (
+              <blockquote className="mt-2 border-l-2 border-madder/60 pl-3 text-sm whitespace-pre-line text-fg">
+                {verification.reason}
+              </blockquote>
+            )}
           </div>
         )}
       </div>

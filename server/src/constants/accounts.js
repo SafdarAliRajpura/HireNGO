@@ -5,6 +5,8 @@ export const ACCOUNT_TYPES = ['talent', 'ngo', 'staff']
 export const SIGN_UP_ACCOUNT_TYPES = ['talent', 'ngo']
 
 export const STAFF_ROLES = ['super', 'moderator', 'support']
+// Staff who may decide verifications, roles in review and reports. Support staff only read.
+export const DECIDING_STAFF_ROLES = ['super', 'moderator']
 
 export const USER_STATUSES = ['active', 'suspended', 'deleted']
 

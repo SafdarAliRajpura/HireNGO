@@ -9,6 +9,8 @@ import { sendFile, sendJson } from './api.js'
 
 export const MY_ORGANIZATION_API = '/me/organization'
 export const ORGS_API = '/orgs'
+// Where an NGO sends and follows its verification, after onboarding.
+export const ORG_VERIFICATION_PATH = '/org/verification'
 
 export const ORG_NAME_MIN_LENGTH = 2
 export const ORG_NAME_MAX_LENGTH = 120

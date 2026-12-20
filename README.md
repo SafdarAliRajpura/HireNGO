@@ -476,8 +476,10 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/forgot-password` | Ask for a password reset link |
 | `/reset-password` | Choose a new password, from the link in the reset email |
 | `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings. The home has the profile card (completeness and the next thing to add, which opens the part of the profile that sets it) and "Roles for you". The profile (`/app/profile`) is edited one card at a time beside a preview of what NGOs see when someone applies: name and headline, about, experience, education, skills and languages, what they are looking for, time and place, the CV and links. `?edit=cv` (or another card) opens that card straight away. The other pages are placeholders |
-| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it). The organization profile (`/org/profile`) edits the public profile one card at a time beside a live preview of how job seekers will see it; recruiters can read it but not change it. The other pages are placeholders |
-| `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log |
+| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it). The organization profile (`/org/profile`) edits the public profile one card at a time beside a live preview of how job seekers will see it; recruiters can read it but not change it. Verification (`/org/verification`) shows where the review stands, with the reviewer's reason and note after a send-back, and lets owners and admins fix the details and send them again; once verified it lists the badges. The other pages are placeholders |
+| `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log. Accounts that are not staff are sent to their own home |
+| `/admin/verifications` | The review queue in three tabs: waiting (oldest first, flagged once it has waited over two working days), verified and not approved. Each NGO shows its place, document count and anything the automatic checks noticed |
+| `/admin/verifications/:id` | One NGO's review: registration details and documents, automatic checks, the organization, earlier decisions, and the decision itself. Moderators approve (choosing badges the NGO sent certificates for) or send back with a reason and a note; a verified NGO can have its verification revoked the same way. Support staff can read but not decide |
 | `/dev/forms` | The form kit in every state. Development only; production builds leave it out |
 | any other path | A "loose thread" 404 page |
 
@@ -510,8 +512,13 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `POST` | `/api/v1/orgs/:orgId/verification/documents?kind=` | Adds a document: `kind` is `registration`, `12a`, `12ab`, `80g`, `csr1`, `fcra` or `other`; a PDF, JPG or PNG of up to 10 MB, at most eight |
 | `DELETE` | `/api/v1/orgs/:orgId/verification/documents/:fileId` | Removes a document |
 | `POST` | `/api/v1/orgs/:orgId/verification/submit` | Sends the details for review (status `pending`). Needs the Darpan ID, the registration number and the registration certificate |
-| `GET` | `/api/v1/files/:fileId/link` | `{ "url", "expiresAt" }`: a link to the file that lasts five minutes, for members of its organization or, for a CV, its owner |
+| `GET` | `/api/v1/files/:fileId/link` | `{ "url", "expiresAt" }`: a link to the file that lasts five minutes, for members of its organization, for HireNGO staff when it is a logo or verification document, or, for a CV, its owner |
 | `GET` | `/api/v1/files/:fileId/open` | Redirects to that link, so a plain `<a>` or `<img>` can open the file |
+| `GET` | `/api/v1/admin/verifications?status=&page=` | Staff only. The review queue: `status` is `pending` (the default, oldest first), `verified` or `rejected` (latest decision first), 20 a page, with the size of each queue in `counts` |
+| `GET` | `/api/v1/admin/verifications/:orgId` | Staff only. One NGO's review: the organization, its owner, the verification, the automatic checks, earlier decisions from the audit log, and `canDecide` |
+| `POST` | `/api/v1/admin/verifications/:orgId/approve` | Moderators. `{ "badges": ["12a", "80g"] }`: verifies a waiting NGO with the badges chosen. Each badge needs its certificate among the documents |
+| `POST` | `/api/v1/admin/verifications/:orgId/reject` | Moderators. `{ "reason", "note" }`: sends a waiting NGO back. `reason` is `unreadable`, `mismatch`, `not_registered` or `other`; the note (up to 1,000 characters) tells the NGO what to fix |
+| `POST` | `/api/v1/admin/verifications/:orgId/revoke` | Moderators. `{ "reason", "note" }`: withdraws a verified NGO's verification and its badges |
 | Any | `/api/v1/auth/*` | Sign-up, email confirmation, sign-in and out, password reset, two-factor and Google, served by Better Auth |
 
 ```json
@@ -622,7 +629,9 @@ Completeness follows the spec's points: name 10, a cause 10, three or more skill
 | `statesServed` | The states and union territories it works in, stored without repeats in the list's order. Empty means only where it is based |
 | `social` | `{ facebook, instagram, linkedin, x, youtube }`. Each is a page on that network's own site (`instagram.com/seva` is stored as `https://instagram.com/seva`), or empty. Networks left out are cleared |
 
-`PUT /verification` takes `darpanId` (two letters, the year and seven digits, such as `MH/2019/0123456`; spaces are dropped and letters made capitals) and `registrationNumber` (up to 60 characters), either of which may be empty while it is a draft. Once submitted, the details and documents cannot change (`409 VERIFICATION_LOCKED`) until the review ends; after a rejection they can, and `reason` says what the reviewer asked for. Other organizations with the same Darpan ID or registration number are noted for the reviewer, and the NGO is not told.
+`PUT /verification` takes `darpanId` (two letters, the year and seven digits, such as `MH/2019/0123456`; spaces are dropped and letters made capitals) and `registrationNumber` (up to 60 characters), either of which may be empty while it is a draft. Once submitted, the details and documents cannot change (`409 VERIFICATION_LOCKED`) until the review ends; after a rejection they can: `reasonCode` is the reviewer's reason (`unreadable`, `mismatch`, `not_registered` or `other`) and `reason` their note. Other organizations with the same Darpan ID or registration number are noted for the reviewer, and the NGO is not told.
+
+The `/api/v1/admin` routes answer `404` to anyone who is not staff, so they do not show that they exist; support staff may read the queue and reviews, and a decision from them gets `403 FORBIDDEN`. A decision on an NGO whose verification changed meanwhile (another moderator decided, or it is no longer waiting) gets `409 VERIFICATION_CHANGED`. Each decision is saved together with its entry in the audit log (who, their role, before and after, the reason and note, and the IP address), which cannot be edited or deleted and is kept for two years. The NGO's owner and admins are then emailed the outcome with a link to `/org/verification`.
 
 Files are sent as the raw request body, with their name in an `X-File-Name` header (URL-encoded). The server checks the size and the real type from the file's first bytes, never its name, and answers `413 FILE_TOO_LARGE` or `415 UNSUPPORTED_FILE_TYPE`. Every response with an organization carries the whole of it:
 
@@ -641,7 +650,8 @@ Files are sent as the raw request body, with their name in an `X-File-Name` head
       "registrationNumber": "E-2241/Pune",
       "documents": [{ "kind": "registration", "file": { "id": "6b24b2...", "name": "certificate.pdf", "contentType": "application/pdf", "size": 182000 } }],
       "submittedAt": "2026-12-18T09:43:00.000Z",
-      "reason": null
+      "reason": null,
+      "reasonCode": null
     },
     "...": "..."
   },
@@ -793,7 +803,8 @@ The road from here to a full application is written up in two documents:
 - [x] Talent home: "Roles for you" (open roles in the person's causes and type, with "See all" opening the listing with the same filters) and the profile card (completeness as a loom and the next thing to add)
 - [x] Several causes at once in the jobs listing's filters
 - [x] The talent profile editor at `/app/profile`: headline, about, experience, education, skills, languages, links and a PDF CV, each saved on its own beside a preview of what NGOs see, with the completeness meter opening the next part to add
-- [ ] Team invites, and the staff review of verifications
+- [x] The staff review of NGO verifications at `/admin/verifications`: a queue oldest first with automatic checks (Darpan ID format, the same ID or number elsewhere, the contact email's domain), approve with badges or send back with a reason and a note, revoke, emails to the NGO's owner and admins, and every decision in an audit log that cannot be changed
+- [ ] Team invites
 
 Later in the plan:
 

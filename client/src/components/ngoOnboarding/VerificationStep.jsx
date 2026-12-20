@@ -9,11 +9,23 @@ import VerificationStatus from './VerificationStatus.jsx'
 /**
  * Step 2: the NGO Darpan ID, the registration number and the documents, which upload as soon
  * as they are chosen. After a rejection the review's reason sits on top of the form. While a
- * review is pending, or once verified, the details are shown and cannot change.
+ * review is pending, or once verified, the details are shown and cannot change; readOnly shows
+ * them that way too (for a recruiter, who may not change them).
  * busy: 'upload' or 'remove' while a document is being sent or removed.
  */
-export default function VerificationStep({ copy, ids, verification, details, onChange, errors, busy, onUpload, onRemove }) {
-  const editable = EDITABLE_VERIFICATION.includes(verification.status)
+export default function VerificationStep({
+  copy,
+  ids,
+  verification,
+  details,
+  onChange,
+  errors,
+  busy,
+  onUpload,
+  onRemove,
+  readOnly = false,
+}) {
+  const editable = !readOnly && EDITABLE_VERIFICATION.includes(verification.status)
   const documents = verification.documents
   const { documents: documentsCopy } = copy
 

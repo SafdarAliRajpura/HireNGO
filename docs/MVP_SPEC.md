@@ -360,7 +360,7 @@ This is step 2 of 3; the NGO can also come back to it later at `/org/verificatio
 
 Submitting sets the status to `pending`, and a banner on `/org` shows it.
 
-  As built: documents upload as soon as they are chosen, each with the certificate it is. "Save for later" keeps the Darpan ID and registration number as a draft, and the step checks the Darpan ID's format before saving. Until `/org/verification` is built, the organization card on `/org` shows the status and links back to this step with `?step=verification`. Files are stored as [decision 0004](decisions/0004-file-storage.md) describes.
+  As built: documents upload as soon as they are chosen, each with the certificate it is. "Save for later" keeps the Darpan ID and registration number as a draft, and the step checks the Darpan ID's format before saving. The organization card on `/org` shows the status and links to `/org/verification`, which shows where the review stands (with the reviewer's reason and note after a send-back), lets owners and admins fix the details and send them again, and lists the badges once verified. Files are stored as [decision 0004](decisions/0004-file-storage.md) describes.
 
 ### B4. First role
 
@@ -514,6 +514,8 @@ It shows:
 
 The target is a decision within two working days.
 
+  As built: `/admin/verifications` has three tabs (waiting, verified, not approved) with the size of each; a waiting NGO is flagged once it has waited over two working days, and the queue shows which automatic checks noticed something. The review page opens documents through the five-minute file links, which staff may now use for verification documents and logos. A badge can be given only when its certificate is among the documents (12A takes a 12A or 12AB certificate). Rejecting needs both a reason and a note, and the NGO sees both. A moderator can also revoke a verified NGO with a reason and a note, which clears its badges and sends it back to fix its details. Every decision is saved in one transaction with an audit entry (who, their role, before and after, the reason and note, the IP address) that cannot be edited or deleted and is kept for two years, and then the NGO's Owner and Admins are emailed. A decision on an NGO that another moderator has just decided is refused. Support staff can read the queue and reviews, but the decision panel tells them only moderators can decide.
+
 ### C4. Roles in review
 
 - The rules each role matched are highlighted in its text.
@@ -576,6 +578,8 @@ Add, rename or hide causes, skills and cities. Items are hidden, never deleted, 
   - they can only do so through a report on one of its messages;
   - every view is logged.
 - **A-10** Admin screens are desktop-first and work at 768 px.
+
+  As built so far: A-03, A-04, A-05 and A-08 hold for verification decisions, and A-02 holds for the API. Other accounts that open an `/admin` page are sent to their own home rather than shown the 404 page. Two-factor sign-in for staff (A-01) is not enforced yet. The parts of A-03 and A-05 about `/ngos`, publishing and pausing roles wait for those features in Phase 2.
 
 ---
 

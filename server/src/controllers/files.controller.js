@@ -1,13 +1,20 @@
 import mongoose from 'mongoose'
+import { STAFF_ROLES } from '../constants/accounts.js'
 import File from '../models/File.js'
 import Membership from '../models/Membership.js'
 import { fileLink } from '../services/files.js'
 import { readLocalLink, storageMode } from '../services/storage.js'
 import httpError from '../utils/httpError.js'
 
+// The organization files HireNGO staff open to review a verification.
+const STAFF_PURPOSES = ['verification', 'logo']
+
+const isStaff = (user) => user.accountType === 'staff' && STAFF_ROLES.includes(user.staffRole)
+
 /**
  * The file in :fileId, when the caller may see it: a member of its organization or, for a
- * personal file, its owner. Anyone else gets 404, as if it did not exist.
+ * personal file, its owner. Staff may also see an organization's logo and verification
+ * documents. Anyone else gets 404, as if it did not exist.
  */
 async function visibleFile(req) {
   const notFound = httpError(404, 'No such file.')
@@ -16,7 +23,8 @@ async function visibleFile(req) {
   const file = await File.findById(req.params.fileId).lean()
   if (!file) throw notFound
   const allowed = file.organization
-    ? await Membership.exists({ organization: file.organization, user: req.user.id })
+    ? (isStaff(req.user) && STAFF_PURPOSES.includes(file.purpose)) ||
+      (await Membership.exists({ organization: file.organization, user: req.user.id }))
     : String(file.owner) === req.user.id
   if (!allowed) throw notFound
   return file

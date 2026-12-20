@@ -6,14 +6,28 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DEV_APP_URL as appUrl } from '../config/appUrl.js'
 import * as emails from '../auth/emails.js'
+import * as verification from './verification.js'
 
 const user = { name: 'Asha Rao', email: 'talent@hirengo.example', accountType: 'talent' }
 const api = `${appUrl}/api/v1/auth`
+const owner = { name: 'Meera Iyer', email: 'ngo-owner@hirengo.example', accountType: 'ngo' }
+const org = { name: 'Seva Shiksha Trust', badges: ['12a', '80g'] }
+const sentBack = {
+  ...org,
+  badges: [],
+  verification: {
+    reasonCode: 'mismatch',
+    reason: 'The registration number on the certificate is E-2241/Pune.\nPlease correct it and send the details again.',
+  },
+}
 
 const samples = {
   'verify-email': emails.verifyEmail({ user, url: `${api}/verify-email?token=sample&callbackURL=%2Fverify-email`, appUrl }),
   'existing-account': emails.existingAccount({ user, appUrl }),
   'reset-password': emails.resetPassword({ user, url: `${api}/reset-password/sample?callbackURL=%2Freset-password`, appUrl }),
+  'verification-approved': verification.verificationApproved({ user: owner, org, appUrl }),
+  'verification-rejected': verification.verificationRejected({ user: owner, org: sentBack, appUrl }),
+  'verification-revoked': verification.verificationRevoked({ user: owner, org: sentBack, appUrl }),
 }
 
 const folder = join(tmpdir(), 'hirengo-email-previews')

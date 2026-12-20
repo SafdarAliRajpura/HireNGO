@@ -1,16 +1,22 @@
 import { orgProfile } from '../data/orgProfile.js'
 import { indianStates } from '../data/places.js'
-import { NGO_ONBOARDING_PATH } from './account.js'
 import { sendJson } from './api.js'
-import { ORGS_API, orgDraftFrom, removeLogo, requestFailure, uploadLogo, validateOrganization } from './ngoOrganization.js'
+import {
+  ORGS_API,
+  ORG_VERIFICATION_PATH,
+  orgDraftFrom,
+  removeLogo,
+  requestFailure,
+  uploadLogo,
+  validateOrganization,
+} from './ngoOrganization.js'
 
 // The NGO profile editor at /org/profile: its sections, the draft each one edits, the checks
 // they run before saving, and the preview built from the saved profile and the open drafts.
 // The server has the final say; these limits match server/src/constants/organizations.js.
 
 export const ORG_PROFILE_PATH = '/org/profile'
-// Verification is still sent from onboarding's second step.
-export const VERIFICATION_STEP_PATH = `${NGO_ONBOARDING_PATH}?step=verification`
+export const VERIFICATION_STEP_PATH = ORG_VERIFICATION_PATH
 
 export const ORG_MISSION_MAX_LENGTH = 160
 export const IMPACT_MAX = 4

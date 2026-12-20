@@ -45,6 +45,8 @@ function organizationView(org) {
         .filter((document) => document.file?._id)
         .map((document) => ({ kind: document.kind, file: fileView(document.file) })),
       submittedAt: verification.submittedAt ?? null,
+      reviewedAt: verification.reviewedAt ?? null,
+      reasonCode: verification.reasonCode ?? null,
       reason: verification.reason ?? null,
     },
     badges: org.badges ?? [],
@@ -242,6 +244,7 @@ export async function submitVerification(req, res) {
 
   verification.status = 'pending'
   verification.submittedAt = new Date()
+  verification.reasonCode = null
   verification.reason = null
   verification.possibleDuplicates = duplicates.map((duplicate) => duplicate._id)
   await org.save()
