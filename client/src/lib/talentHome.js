@@ -2,7 +2,7 @@
 import { categories } from '../data/categories.js'
 import { talentHome } from '../data/talentHome.js'
 import { TALENT_ONBOARDING_PATH } from './account.js'
-import { itemHref } from './appAreas.js'
+import { ITEM_SECTIONS, sectionPath } from './talentProfileEditor.js'
 
 export const RECOMMENDATIONS_API = '/me/recommendations'
 
@@ -26,12 +26,9 @@ export function nextStep(profile) {
   return missing ? { kind: 'item', item: missing.item } : { kind: 'done' }
 }
 
-/** Where an item's action leads: its onboarding step, or its page in the talent area. */
+/** Where an item's action leads: the profile editor with the section that sets it open, else the area's home. */
 export function itemPath(area, item) {
-  const copy = profileCopy.items[item]
-  if (copy?.step) return onboardingStepPath(copy.step)
-  const page = area.nav.find((navItem) => navItem.id === copy?.page)
-  return page ? itemHref(area, page) : area.base
+  return ITEM_SECTIONS[item] ? sectionPath(ITEM_SECTIONS[item]) : area.base
 }
 
 /** The short names of the checklist's items, split into done and still missing. */

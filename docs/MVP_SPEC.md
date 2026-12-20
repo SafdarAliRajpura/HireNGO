@@ -217,7 +217,7 @@ When they finish they reach `/app`, which shows:
 - **"Roles for you":** open roles in their causes and intents, newest first, up to six.
 - **A profile card:** their completeness score and the next thing to add.
 
-  As built: with no causes picked, "Roles for you" shows the newest open roles in every cause and asks for causes. A type filter applies only when the person wants paid roles or volunteering, not both. The next thing to add follows the checklist from `GET /me/profile` (name, causes, skills, city, headline, experience, CV), and items that onboarding sets link straight to their step.
+  As built: with no causes picked, "Roles for you" shows the newest open roles in every cause and asks for causes. A type filter applies only when the person wants paid roles or volunteering, not both. The next thing to add follows the checklist from `GET /me/profile` (name, causes, skills, city, headline, experience, CV), and each item opens the card of the profile editor that sets it (`/app/profile?edit=cv`, say).
 
 ### A3. Profile
 
@@ -240,6 +240,8 @@ When they finish they reach `/app`, which shows:
 - **Visibility:**
   - **Private (default):** only NGOs they apply to see the profile.
   - **Public:** gives them a page at `/talent/:handle`. This is a Could item.
+
+  As built: the editor has a card for each part (name and headline, about, experience, education, skills and languages, what they are looking for, time and place, CV, links). Each opens on its own and saves only its own fields through `PATCH /me/profile`, beside a preview of what NGOs will see when someone applies. The meter sits on top and its button opens the card for the next item. The name is the account's name, so changing it here changes it everywhere. Roles are saved newest first and courses latest first. The CV is sent on its own (`PUT /me/profile/cv`) and replaces the one before; until applications exist there is nothing to keep it for, so the old file is deleted. `handle` and `visibility` wait for the public page, so every profile is private for now.
 
 ### A4. Find
 

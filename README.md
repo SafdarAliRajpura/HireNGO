@@ -158,13 +158,14 @@ HireNGO/
 │       │   ├── org/                NGO home: the organization card with its logo and verification status
 │       │   ├── orgProfile/         NGO profile editor: a card for each part, impact figures, states, social links and the live preview
 │       │   ├── talent/             talent home: the profile card with its loom and next step, "Roles for you"
+│       │   ├── talentProfile/      talent profile editor: a card for each part, roles and courses as lists, languages, links, the CV and the preview NGOs see
 │       │   ├── thread/             reusable thread motifs
 │       │   ├── transitions/        thread curtain and the links that trigger it
 │       │   └── ui/                 buttons, newsletter form, counters, social links
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading, pop-over panels
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent home's next step and wording, the NGO's organization and its checks, the NGO profile editor's sections and preview, error tracking, with their tests
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent profile editor's sections and preview, the talent home's next step and wording, the NGO's organization and its checks, the NGO profile editor's sections and preview, error tracking, with their tests
 │       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, Welcome, TalentOnboarding, NgoOnboarding, NotFound
 │       │   ├── app/                the talent and NGO homes, the NGO profile editor, a placeholder for each page still to build, and the areas' 404
 │       │   └── dev/                the form kit page (development only)
@@ -474,7 +475,7 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/onboarding/ngo` | Three steps for a new NGO. **Organization:** name, legal form, causes, description, website, logo, place and the contact details only staff see; Continue makes the organization with the person as its owner. **Verification:** NGO Darpan ID, registration number and documents (which upload as soon as they are chosen), then "Submit for review", or "Save for later". Once submitted the details are locked until the review ends; after a rejection the reviewer's reason shows above the form. **First role:** a look at posting roles, which opens in Phase 2, then `/org`. `?step=verification` opens that step first |
 | `/forgot-password` | Ask for a password reset link |
 | `/reset-password` | Choose a new password, from the link in the reset email |
-| `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings. The home has the profile card (completeness and the next thing to add) and "Roles for you"; the other pages are placeholders |
+| `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings. The home has the profile card (completeness and the next thing to add, which opens the part of the profile that sets it) and "Roles for you". The profile (`/app/profile`) is edited one card at a time beside a preview of what NGOs see when someone applies: name and headline, about, experience, education, skills and languages, what they are looking for, time and place, the CV and links. `?edit=cv` (or another card) opens that card straight away. The other pages are placeholders |
 | `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it). The organization profile (`/org/profile`) edits the public profile one card at a time beside a live preview of how job seekers will see it; recruiters can read it but not change it. The other pages are placeholders |
 | `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log |
 | `/dev/forms` | The form kit in every state. Development only; production builds leave it out |
@@ -494,7 +495,9 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `GET` | `/api/v1/me` | The signed-in account, or `401 UNAUTHENTICATED` |
 | `GET` | `/api/v1/session` | The signed-in account like `/me`, or `{ "user": null }` for a visitor. The navbar asks it on every page, so visitors get an answer rather than an error. Never cached |
 | `GET` | `/api/v1/me/profile` | The signed-in job seeker's or volunteer's profile, with its completeness score and checklist (empty before the first save). NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
-| `PUT` | `/api/v1/me/profile` | Saves the whole profile and returns it. `onboarded: true` records that onboarding is finished |
+| `PUT` | `/api/v1/me/profile` | Saves onboarding's fields as a whole and returns the profile. `onboarded: true` records that onboarding is finished |
+| `PATCH` | `/api/v1/me/profile` | Changes the fields sent, as the profile editor's cards do, including the account's `name` |
+| `PUT`, `DELETE` | `/api/v1/me/profile/cv` | Replaces or removes the CV: a PDF of up to 5 MB |
 | `GET` | `/api/v1/me/recommendations` | Up to six open roles for the job seeker's or volunteer's causes and type, newest first, for "Roles for you". NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
 | `GET` | `/api/v1/sign-in-options` | `{ "google": true }` when "Continue with Google" is set up, so the pages show the button only then |
 | `POST` | `/api/v1/me/account-type` | For an account made with Google: sets `accountType` (`talent` or `ngo`) once, with `ageConfirmed: true` and `acceptedTerms: true`, storing the consents as sign-up does. `409 ACCOUNT_TYPE_SET` once it has one |
@@ -507,7 +510,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `POST` | `/api/v1/orgs/:orgId/verification/documents?kind=` | Adds a document: `kind` is `registration`, `12a`, `12ab`, `80g`, `csr1`, `fcra` or `other`; a PDF, JPG or PNG of up to 10 MB, at most eight |
 | `DELETE` | `/api/v1/orgs/:orgId/verification/documents/:fileId` | Removes a document |
 | `POST` | `/api/v1/orgs/:orgId/verification/submit` | Sends the details for review (status `pending`). Needs the Darpan ID, the registration number and the registration certificate |
-| `GET` | `/api/v1/files/:fileId/link` | `{ "url", "expiresAt" }`: a link to the file that lasts five minutes, for members of its organization |
+| `GET` | `/api/v1/files/:fileId/link` | `{ "url", "expiresAt" }`: a link to the file that lasts five minutes, for members of its organization or, for a CV, its owner |
 | `GET` | `/api/v1/files/:fileId/open` | Redirects to that link, so a plain `<a>` or `<img>` can open the file |
 | Any | `/api/v1/auth/*` | Sign-up, email confirmation, sign-in and out, password reset, two-factor and Google, served by Better Auth |
 
@@ -543,7 +546,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 
 An unknown parameter or value returns `400 VALIDATION_FAILED`, with a message for each field; an unknown cause lists the allowed ones. `GET /api/v1/jobs/:slug` returns `{ "job": { ... }, "related": [ ... ] }`, or `404 NOT_FOUND` when there is no such role.
 
-`PUT /api/v1/me/profile` takes the whole profile. A field left out is saved empty, and unknown fields are refused.
+`PUT /api/v1/me/profile` takes onboarding's fields as a whole: one left out is saved empty, the editor's other fields stay as they are, and unknown fields are refused.
 
 | Field | Values |
 | :-- | :-- |
@@ -573,6 +576,20 @@ An unknown parameter or value returns `400 VALIDATION_FAILED`, with a message fo
   }
 }
 ```
+
+`PATCH /api/v1/me/profile` changes only the fields sent: any of the ones above (but `onboarded`) and these. Lists replace the saved list. Empty text, or `null`, clears a field.
+
+| Field | Values |
+| :-- | :-- |
+| `name` | The account's name, 1 to 80 characters |
+| `headline` | Up to 120 characters |
+| `about` | Up to 2,000 characters; line breaks are kept |
+| `languages` | Up to 10 of `{ "name", "level": "basic", "fluent" or "native" }`, each language once |
+| `experience` | Up to 20 of `{ "title", "organization", "start": "2021-04", "end": "2023-03" or null, "current", "summary" }`, from 1950 and not in the future; `end` is needed unless `current` is true. Saved newest first |
+| `education` | Up to 10 of `{ "institution", "qualification", "year" }`; `year` (when the course ended or will end, up to seven years ahead) may be null. Saved latest first |
+| `links` | Up to 5 of `{ "label", "url" }`; `https://` is added to an address without it |
+
+The CV is sent on its own to `PUT /api/v1/me/profile/cv` as the raw request body, with its name in `X-File-Name`, like the NGO logo. It must be a PDF of up to 5 MB, and it replaces the one before. The profile then has `cv: { "id", "name", "contentType", "size", "uploadedAt" }`, and `GET /api/v1/files/:id/open` downloads it. Every profile is private for now: only its owner sees it, and NGOs will see it when someone applies.
 
 Completeness follows the spec's points: name 10, a cause 10, three or more skills 20, city 10, headline 15, experience or education 15 and a CV 20. `checklist` lists them in that order, the order the talent home suggests them, each with `done`; the first one not done is the next thing to add. Onboarding can reach 50; the profile editor adds the rest.
 
@@ -775,7 +792,8 @@ The road from here to a full application is written up in two documents:
 - [x] File storage on Backblaze B2, with private files and five-minute links ([decision 0004](docs/decisions/0004-file-storage.md))
 - [x] Talent home: "Roles for you" (open roles in the person's causes and type, with "See all" opening the listing with the same filters) and the profile card (completeness as a loom and the next thing to add)
 - [x] Several causes at once in the jobs listing's filters
-- [ ] Talent profile and CV, team invites, and the staff review of verifications
+- [x] The talent profile editor at `/app/profile`: headline, about, experience, education, skills, languages, links and a PDF CV, each saved on its own beside a preview of what NGOs see, with the completeness meter opening the next part to add
+- [ ] Team invites, and the staff review of verifications
 
 Later in the plan:
 

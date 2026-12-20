@@ -14,5 +14,9 @@ export const DOCUMENT_MAX_BYTES = 10 * MB
 export const DOCUMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg']
 export const MAX_DOCUMENTS = 8
 
+// One current CV per person (docs/MVP_SPEC.md, A3).
+export const CV_MAX_BYTES = 5 * MB
+export const CV_TYPES = ['application/pdf']
+
 // How long a link to a file works.
 export const FILE_LINK_SECONDS = 300

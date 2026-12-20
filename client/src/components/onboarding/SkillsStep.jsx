@@ -13,9 +13,10 @@ const LEGEND = 'text-sm font-semibold text-fg'
  * suggestions for the chosen causes as chips. Adding, removing and any problem are announced.
  * text is the typed skill, kept by the parent so Continue can add what is still in the field.
  * error: the problem with the typed skill. onError(message) reports one from Add or a chip
- * (null clears it); those stay beside the field and out of the error summary.
+ * (null clears it); those stay beside the field and out of the error summary. headingAs: the
+ * level of the "Your skills" heading (h2 on its own page, h3 inside a section).
  */
-export default function SkillsStep({ copy, id, skills, causes, onChange, text, onTextChange, error, onError }) {
+export default function SkillsStep({ copy, id, headingAs: Heading = 'h2', skills, causes, onChange, text, onTextChange, error, onError }) {
   const suggestionsId = useId()
   const inputRef = useRef(null)
   const listRef = useRef(null)
@@ -76,9 +77,9 @@ export default function SkillsStep({ copy, id, skills, causes, onChange, text, o
     <div className="space-y-8">
       <section aria-labelledby={`${id}-chosen`}>
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id={`${id}-chosen`} className={`font-sans tracking-normal ${LEGEND}`}>
+          <Heading id={`${id}-chosen`} className={`font-sans tracking-normal ${LEGEND}`}>
             {copy.chosen}
-          </h2>
+          </Heading>
           <p className="text-sm text-fg-muted">
             {skills.length} {onboarding.of} {MAX_SKILLS}
           </p>

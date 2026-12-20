@@ -5,7 +5,8 @@ import { talentHome } from '../../data/talentHome.js'
 import useAccountApi from '../../hooks/useAccountApi.js'
 import { jobsQuery } from '../../lib/jobFilters.js'
 import { fadeUp, stagger } from '../../lib/motion.js'
-import { RECOMMENDATIONS_API, onboardingStepPath, rolesIntro } from '../../lib/talentHome.js'
+import { RECOMMENDATIONS_API, rolesIntro } from '../../lib/talentHome.js'
+import { sectionPath } from '../../lib/talentProfileEditor.js'
 import JobCard from '../jobs/JobCard.jsx'
 import JobCardSkeleton from '../jobs/JobCardSkeleton.jsx'
 import JobsMessage from '../jobs/JobsMessage.jsx'
@@ -80,7 +81,7 @@ export default function RolesForYou() {
           {noCauses && (
             <p className="mt-1 text-fg-muted">
               {copy.pickCauses}{' '}
-              <ThreadLink to={onboardingStepPath('causes')} className={LINK}>
+              <ThreadLink to={sectionPath('looking')} className={LINK}>
                 {copy.pickCausesAction}
               </ThreadLink>
             </p>

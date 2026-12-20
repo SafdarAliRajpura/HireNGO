@@ -34,7 +34,6 @@ export default function ProfileNextStep({ area, profile }) {
       {!setUp && <p className={EYEBROW}>{copy.next}</p>}
       <p className={`text-lg font-semibold text-fg ${setUp ? '' : 'mt-2'}`}>{setUp ? item.title : item.label}</p>
       <p className="mt-1 text-sm text-fg-muted">{item.hint}</p>
-      {item.page && <p className="mt-1 text-sm text-fg-muted">{copy.soon}</p>}
       <ButtonLink to={to} variant={setUp ? 'primary' : 'secondary'} className="mt-5 text-sm">
         {item.action}
         <ArrowRight className="size-4" />

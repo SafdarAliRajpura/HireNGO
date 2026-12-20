@@ -29,14 +29,14 @@ describe('nextStep', () => {
 })
 
 describe('itemPath', () => {
-  it('opens the onboarding step that sets the item', () => {
-    expect(itemPath(talent, 'causes')).toBe('/onboarding/talent?step=causes')
-    expect(itemPath(talent, 'city')).toBe('/onboarding/talent?step=availability')
-  })
-
-  it('opens the profile page for items the editor will set', () => {
-    expect(itemPath(talent, 'headline')).toBe('/app/profile')
-    expect(itemPath(talent, 'cv')).toBe('/app/profile')
+  it('opens the profile editor at the section that sets the item', () => {
+    expect(itemPath(talent, 'name')).toBe('/app/profile?edit=basics')
+    expect(itemPath(talent, 'headline')).toBe('/app/profile?edit=basics')
+    expect(itemPath(talent, 'causes')).toBe('/app/profile?edit=looking')
+    expect(itemPath(talent, 'skills')).toBe('/app/profile?edit=skills')
+    expect(itemPath(talent, 'city')).toBe('/app/profile?edit=availability')
+    expect(itemPath(talent, 'background')).toBe('/app/profile?edit=experience')
+    expect(itemPath(talent, 'cv')).toBe('/app/profile?edit=cv')
   })
 
   it('falls back to the area home for an unknown item', () => {

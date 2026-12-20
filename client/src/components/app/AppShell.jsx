@@ -8,12 +8,13 @@ import TalentHome from '../../pages/app/TalentHome.jsx'
 import AppLayout from './AppLayout.jsx'
 import RequireAccount from './RequireAccount.jsx'
 
-// The profile editor is large and opened less often, so it loads on its own.
+// The profile editors are large and opened less often, so each loads on its own.
 const NgoProfile = lazy(() => import('../../pages/app/NgoProfile.jsx'))
+const TalentProfile = lazy(() => import('../../pages/app/TalentProfile.jsx'))
 
 // The pages that are built, by area and navigation item. The rest are placeholders (AreaPage).
 const BUILT = {
-  talent: { home: TalentHome },
+  talent: { home: TalentHome, profile: TalentProfile },
   ngo: { overview: NgoHome, profile: NgoProfile },
 }
 

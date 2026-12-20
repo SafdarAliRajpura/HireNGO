@@ -14,9 +14,10 @@ const actions = orgProfile.actions
  * Opening moves focus to the first field (or button), and closing moves it back to Edit. Each failed save
  * (failedAttempts goes up) focuses the error summary, which links to each field: errors is
  * keyed as the server keys fields, idFor gives each field's id, and message is a problem with no
- * field of its own.
+ * field of its own. id goes on the card, so a link or a button can bring it into view.
  */
 export default function ProfileSection({
+  id,
   title,
   canEdit,
   editing,
@@ -59,9 +60,10 @@ export default function ProfileSection({
 
   return (
     <motion.section
+      id={id}
       variants={fadeUp}
       aria-labelledby={headingId}
-      className={`rounded-3xl border bg-surface p-6 shadow-soft transition-colors duration-200 motion-reduce:transition-none sm:p-8 ${editing ? 'border-accent' : 'border-border'}`}
+      className={`scroll-mt-24 rounded-3xl border bg-surface p-6 shadow-soft transition-colors duration-200 motion-reduce:transition-none sm:p-8 ${editing ? 'border-accent' : 'border-border'}`}
     >
       <div ref={headerRef} className="flex items-center justify-between gap-4">
         <h2 id={headingId} className="text-xl leading-snug">

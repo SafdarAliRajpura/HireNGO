@@ -20,59 +20,50 @@ export const talentHome = {
       title: 'Your profile is complete',
       hint: 'NGOs see the whole picture. Keep it fresh as your work grows.',
     },
-    // The editor for these is still to come; until then the action opens the profile page.
-    soon: 'The profile editor is on its way.',
     // Each item of the meter, in the order the server suggests them. short: its name in the
-    // read-out summary. step: the onboarding step that sets it. page: the workroom page that will.
+    // read-out summary. action: the button that opens the part of the profile editor that sets it.
     items: {
       name: {
         short: 'name',
         label: 'Your name',
         hint: 'NGOs see it on every application.',
-        action: 'Open your profile',
-        page: 'profile',
+        action: 'Add your name',
       },
       causes: {
         short: 'causes',
         label: 'Your causes',
         hint: 'Pick the causes you care about, and roles for you will follow them.',
         action: 'Pick your causes',
-        step: 'causes',
       },
       skills: {
         short: 'skills',
         label: 'Three or more skills',
         hint: 'Skills help NGOs see what you can bring.',
         action: 'Add your skills',
-        step: 'skills',
       },
       city: {
         short: 'city',
         label: 'Your city',
         hint: 'So NGOs know where you are, and you see roles you can reach.',
         action: 'Add your city',
-        step: 'availability',
       },
       headline: {
         short: 'headline',
         label: 'A headline',
         hint: 'One line on who you are, like “Teacher and youth mentor”.',
-        action: 'Open your profile',
-        page: 'profile',
+        action: 'Write a headline',
       },
       background: {
         short: 'experience',
         label: 'Your experience',
         hint: 'Where you have worked, studied or volunteered.',
-        action: 'Open your profile',
-        page: 'profile',
+        action: 'Add your experience',
       },
       cv: {
         short: 'CV',
         label: 'Your CV',
         hint: 'A PDF that NGOs can read when you apply.',
-        action: 'Open your profile',
-        page: 'profile',
+        action: 'Upload your CV',
       },
     },
     loading: 'Loading your profile',
