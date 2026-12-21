@@ -9,7 +9,7 @@ import ResendButton from './ResendButton.jsx'
  * back to the form to fix the address. It looks the same whether or not the address already
  * had an account (spec T-03).
  */
-export default function CheckEmail({ email, headingRef, onStartAgain }) {
+export default function CheckEmail({ email, next, headingRef, onStartAgain }) {
   return (
     <AccountPage
       eyebrow={checkEmail.eyebrow}
@@ -40,7 +40,7 @@ export default function CheckEmail({ email, headingRef, onStartAgain }) {
         <p className="text-fg-muted">{checkEmail.spam}</p>
       </div>
       <div className="mt-6">
-        <ResendButton email={email} />
+        <ResendButton email={email} next={next} />
       </div>
     </AccountPage>
   )

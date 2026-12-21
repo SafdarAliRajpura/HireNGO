@@ -12,7 +12,8 @@ import useSession from '../session/useSession.js'
 
 /**
  * /welcome: where Google sign-in returns. Someone who signed up with Google has no account type
- * yet, so this page asks for it, with the 18+ and Terms boxes, then opens their onboarding.
+ * yet, so this page asks for it, with the 18+ and Terms boxes, then opens their onboarding (or
+ * `?next=`, such as a team invite, when that is a page on this site).
  * /welcome?as=ngo starts with the NGO card chosen. An account that already has a type goes on
  * at once: to `?next=` when that is a page on this site, otherwise to its home.
  * Signed out: off to log in, with a link back here.
@@ -31,7 +32,8 @@ export default function Welcome() {
 
   const { user } = session
   if (user.accountType) {
-    const to = justChosen ? afterConfirmPath(user.accountType) : (safeNextPath(params.get('next')) ?? homeFor(user.accountType))
+    const next = safeNextPath(params.get('next'))
+    const to = next ?? (justChosen ? afterConfirmPath(user.accountType) : homeFor(user.accountType))
     return <Navigate to={to} replace />
   }
 

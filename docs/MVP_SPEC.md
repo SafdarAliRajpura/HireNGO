@@ -376,6 +376,8 @@ This is step 3 of 3 and can be skipped. It opens the posting wizard; the role sa
 
 A person belongs to one organization only.
 
+As built, `/org/team` and `/invite/:token`: the team page lists the members with their roles. Owners and Admins invite, send an invite again, withdraw it, change roles and remove members; the Owner hands over ownership from a member's row and becomes an Admin. Anyone but the Owner can leave. Sending again gives a new link and seven more days, and the old link stops working. The email names who invited, the organization and what the role can do. The invite page works signed out: "Create an NGO account" fills in the address, and the confirmation link (or "Log in") returns to the invite, where "Join the team" adds the person. A team holds up to 25 members and 20 invites waiting, and an organization sends up to 30 invite emails an hour. Closing an organization and notices when someone joins or leaves are not built yet.
+
 ### B6. Post a role
 
 The wizard has five steps. It saves the draft every few seconds and on every step change. Drafts may be incomplete; the full checks run on publish.
@@ -462,6 +464,8 @@ The pipeline lives at `/org/opportunities/:id/applicants`.
 - **N-10** Given a Recruiter on `/org/team`, when the page loads:
   - they can see the members;
   - they cannot invite, change roles or remove anyone, and the API returns 403 if they try.
+
+  As built: N-09 and N-10 hold. An invite already used says so. A Recruiter sees the members and a "Leave the team" button.
 - **N-11** Given the pipeline, when a member moves an applicant with "Move to…" by keyboard, then:
   - the stage changes;
   - the history records who moved it and when;
@@ -831,6 +835,8 @@ The rules are kept as data in the server's constants, so they can be tuned from 
 - `tokenHash` (unique)
 - `{ organization, email }`
 
+As built: it also stores `sentAt` (the last send, for resending), `acceptedBy` and `revokedBy`.
+
 ### 7.6 opportunities (replaces `jobs`)
 
 Today's Job fields and validation stay. These are the changes:
@@ -1148,6 +1154,7 @@ Ownership is always checked as well: talent see only their own records, and memb
 | POST | `/orgs/:orgId/close` | Owner | Closes the organization |
 | GET | `/orgs/:orgId/invites` | OrgAdmin | Pending invites |
 | POST | `/orgs/:orgId/invites` | OrgAdmin | `{ email, role }` |
+| POST | `/orgs/:orgId/invites/:inviteId/resend` | OrgAdmin | Sends it again with a new link and seven more days (added when built) |
 | DELETE | `/orgs/:orgId/invites/:inviteId` | OrgAdmin | Revokes an invite |
 | GET | `/invites/:token` | Public | Organization name, role, and whether the invite is still valid |
 | POST | `/invites/:token/accept` | User | Joins; the email must match the invite |

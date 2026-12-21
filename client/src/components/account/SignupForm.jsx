@@ -19,9 +19,9 @@ const FIELDS = ['accountType', 'name', 'email', 'password', 'ageConfirmed', 'acc
  * The sign-up form: account type, name, email, password, the 18+ box and the Terms box.
  * initialValues: { accountType, name, email, ageConfirmed, acceptedTerms } to start from; the
  * password always starts empty. onSignedUp(values) runs once the server has accepted the
- * details, with everything but the password.
+ * details, with everything but the password. next: where the confirmation link leads on to.
  */
-export default function SignupForm({ initialValues, onSignedUp }) {
+export default function SignupForm({ initialValues, next, onSignedUp }) {
   const baseId = useId()
   const ids = Object.fromEntries(FIELDS.map((field) => [field, `${baseId}-${field}`]))
   const summaryRef = useRef(null)
@@ -69,7 +69,7 @@ export default function SignupForm({ initialValues, onSignedUp }) {
 
     setSubmitting(true)
     try {
-      await signUp(values)
+      await signUp(values, { next })
       const { accountType, name, email, ageConfirmed, acceptedTerms } = values
       onSignedUp({ accountType, name: name.trim(), email: email.trim(), ageConfirmed, acceptedTerms })
     } catch (error) {

@@ -11,7 +11,7 @@ import TextField from '../components/forms/TextField.jsx'
 import { google } from '../data/account.js'
 import { login } from '../data/login.js'
 import usePageMeta from '../hooks/usePageMeta.js'
-import { FORGOT_PASSWORD_PATH, SIGNUP_PATH, VERIFY_EMAIL_PATH } from '../lib/account.js'
+import { FORGOT_PASSWORD_PATH, SIGNUP_PATH, confirmCallback } from '../lib/account.js'
 import { sendJson } from '../lib/api.js'
 import { homeFor } from '../lib/appAreas.js'
 import { loginFailure, validateLogin } from '../lib/loginForm.js'
@@ -88,7 +88,7 @@ export default function Login() {
       const result = await sendJson('/auth/sign-in/email', {
         email: values.email.trim(),
         password: values.password,
-        callbackURL: VERIFY_EMAIL_PATH,
+        callbackURL: confirmCallback(next),
       })
       if (result?.twoFactorRedirect) {
         setFailure({ message: login.errors.twoFactor })
@@ -116,7 +116,8 @@ export default function Login() {
       intro={login.intro}
       after={
         <p className="text-sm text-fg-muted">
-          {login.newHere} <TextLink to={SIGNUP_PATH}>{login.signup}</TextLink>
+          {login.newHere}{' '}
+          <TextLink to={next ? `${SIGNUP_PATH}?next=${encodeURIComponent(next)}` : SIGNUP_PATH}>{login.signup}</TextLink>
         </p>
       }
     >

@@ -12,6 +12,7 @@ import RequireAccount from './RequireAccount.jsx'
 // often, so each loads on its own.
 const NgoProfile = lazy(() => import('../../pages/app/NgoProfile.jsx'))
 const NgoVerification = lazy(() => import('../../pages/app/NgoVerification.jsx'))
+const NgoTeam = lazy(() => import('../../pages/app/NgoTeam.jsx'))
 const TalentProfile = lazy(() => import('../../pages/app/TalentProfile.jsx'))
 const AdminVerifications = lazy(() => import('../../pages/app/AdminVerifications.jsx'))
 const AdminVerification = lazy(() => import('../../pages/app/AdminVerification.jsx'))
@@ -19,7 +20,7 @@ const AdminVerification = lazy(() => import('../../pages/app/AdminVerification.j
 // The pages that are built, by area and navigation item. The rest are placeholders (AreaPage).
 const BUILT = {
   talent: { home: TalentHome, profile: TalentProfile },
-  ngo: { overview: NgoHome, profile: NgoProfile, verification: NgoVerification },
+  ngo: { overview: NgoHome, profile: NgoProfile, verification: NgoVerification, team: NgoTeam },
   staff: { verifications: AdminVerifications },
 }
 

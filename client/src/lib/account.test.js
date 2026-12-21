@@ -5,6 +5,7 @@ import {
   TALENT_ONBOARDING_PATH,
   accountTypeFrom,
   afterConfirmPath,
+  confirmCallback,
   emailProblem,
   googleSignInBody,
   newPasswordProblem,
@@ -142,6 +143,21 @@ describe('googleSignInBody', () => {
     expect(googleSignInBody({ next: '/org/team?tab=invites' }).callbackURL).toBe('/welcome?next=%2Forg%2Fteam%3Ftab%3Dinvites')
     expect(googleSignInBody({ next: 'https://evil.example/' }).callbackURL).toBe('/welcome')
     expect(googleSignInBody({ next: '//evil.example' }).callbackURL).toBe('/welcome')
+  })
+
+  it('brings a new account back to the return link once it has chosen its type', () => {
+    expect(googleSignInBody({ accountType: 'ngo', next: '/invite/abc' }).newUserCallbackURL).toBe(
+      '/welcome?as=ngo&next=%2Finvite%2Fabc',
+    )
+    expect(googleSignInBody({ next: 'https://evil.example/' }).newUserCallbackURL).toBe('/welcome')
+  })
+})
+
+describe('confirmCallback', () => {
+  it('returns to /verify-email, carrying a return link on this site only', () => {
+    expect(confirmCallback()).toBe('/verify-email')
+    expect(confirmCallback('/invite/abc')).toBe('/verify-email?next=%2Finvite%2Fabc')
+    expect(confirmCallback('https://evil.example/')).toBe('/verify-email')
   })
 })
 

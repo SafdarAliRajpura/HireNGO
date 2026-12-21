@@ -65,11 +65,12 @@ let accounts = 0
 
 /**
  * Signs up an account of the given type, confirms its email and returns { client, user }: the
- * client is signed in, and user is the account's record in the users collection.
+ * client is signed in, and user is the account's record in the users collection. The email is
+ * made up unless one is given.
  */
-export async function confirmedAccount(app, { accountType = 'talent', name = 'Asha Rao' } = {}) {
+export async function confirmedAccount(app, { accountType = 'talent', name = 'Asha Rao', email: address } = {}) {
   accounts += 1
-  const email = `account-${accounts}-${Date.now()}@test.example`
+  const email = address ?? `account-${accounts}-${Date.now()}@test.example`
   const client = browser(app)
   const res = await client.post(`${AUTH}/sign-up/email`, {
     name,

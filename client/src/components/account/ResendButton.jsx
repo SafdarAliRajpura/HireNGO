@@ -5,11 +5,12 @@ import { requestProblem, RESEND_WAIT_SECONDS, resendConfirmation } from '../../l
 import Button from '../forms/Button.jsx'
 
 /**
- * "Send the link again" for the confirmation email sent to `email`. It waits a minute after
+ * "Send the link again" for the confirmation email sent to `email` (leading on to `next`, as the
+ * first one did). It waits a minute after
  * each email (the server's limit), counting down beside the button; only "Sent" and problems
  * are announced, so screen readers do not hear every second.
  */
-export default function ResendButton({ email }) {
+export default function ResendButton({ email, next }) {
   const [wait, setWait] = useState(RESEND_WAIT_SECONDS)
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
@@ -26,7 +27,7 @@ export default function ResendButton({ email }) {
     setSent(false)
     setProblem(null)
     try {
-      await resendConfirmation(email)
+      await resendConfirmation(email, { next })
       setSent(true)
       setWait(RESEND_WAIT_SECONDS)
     } catch (error) {

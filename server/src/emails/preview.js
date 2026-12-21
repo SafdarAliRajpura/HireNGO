@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DEV_APP_URL as appUrl } from '../config/appUrl.js'
 import * as emails from '../auth/emails.js'
+import * as team from './team.js'
 import * as verification from './verification.js'
 
 const user = { name: 'Asha Rao', email: 'talent@hirengo.example', accountType: 'talent' }
@@ -28,6 +29,13 @@ const samples = {
   'verification-approved': verification.verificationApproved({ user: owner, org, appUrl }),
   'verification-rejected': verification.verificationRejected({ user: owner, org: sentBack, appUrl }),
   'verification-revoked': verification.verificationRevoked({ user: owner, org: sentBack, appUrl }),
+  'team-invite': team.teamInvite({
+    invite: { email: 'ravi@example.org', role: 'recruiter', expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
+    org,
+    inviter: owner,
+    url: `${appUrl}/invite/sample`,
+    appUrl,
+  }),
 }
 
 const folder = join(tmpdir(), 'hirengo-email-previews')

@@ -159,15 +159,16 @@ HireNGO/
 │       │   ├── orgProfile/         NGO profile editor: a card for each part, impact figures, states, social links and the live preview
 │       │   ├── talent/             talent home: the profile card with its loom and next step, "Roles for you"
 │       │   ├── talentProfile/      talent profile editor: a card for each part, roles and courses as lists, languages, links, the CV and the preview NGOs see
+│       │   ├── team/               NGO team: the members and their actions, the invite form, the invites waiting and an invite's details
 │       │   ├── thread/             reusable thread motifs
 │       │   ├── transitions/        thread curtain and the links that trigger it
 │       │   └── ui/                 buttons, newsletter form, counters, social links
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading, pop-over panels
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent profile editor's sections and preview, the talent home's next step and wording, the NGO's organization and its checks, the NGO profile editor's sections and preview, error tracking, with their tests
-│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, Welcome, TalentOnboarding, NgoOnboarding, NotFound
-│       │   ├── app/                the talent and NGO homes, the NGO profile editor, a placeholder for each page still to build, and the areas' 404
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent profile editor's sections and preview, the talent home's next step and wording, the NGO's organization and its checks, the NGO profile editor's sections and preview, the team's actions and an invite's steps, error tracking, with their tests
+│       ├── pages/                  Home, Jobs, JobDetail, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, Welcome, TalentOnboarding, NgoOnboarding, Invite, NotFound
+│       │   ├── app/                the talent and NGO homes, the NGO profile editor, the team page, a placeholder for each page still to build, and the areas' 404
 │       │   └── dev/                the form kit page (development only)
 │       ├── session/                SessionProvider, useSession and useSignOut: who is signed in
 │       ├── theme/                  ThemeProvider, useTheme
@@ -175,7 +176,7 @@ HireNGO/
 ├── server/                         Express API
 │   ├── .env.example                placeholder settings (copy to .env)
 │   ├── vitest.config.js            API tests against an in-memory MongoDB
-│   ├── tests/                      API, error-handling, sign-in, sign-up, email, profile, organization, file storage and origin-check tests, test database and TOTP helpers
+│   ├── tests/                      API, error-handling, sign-in, sign-up, email, profile, organization, team, file storage and origin-check tests, test database and TOTP helpers
 │   └── src/
 │       ├── instrument.js           loaded first: reads .env and turns on error tracking
 │       ├── server.js               entry point: connects to MongoDB, starts listening; in production also serves the React build
@@ -186,7 +187,7 @@ HireNGO/
 │       ├── controllers/            route handlers
 │       ├── emails/                 the woven layout every email uses (HTML and plain text) and the preview script
 │       ├── middleware/             request ids and logs, rate limit, origin check, validation, operator-key guard, sign-in and account-type checks, organization membership, file uploads, the React build, 404, errors
-│       ├── models/                 Mongoose models: Ngo, Job, TalentProfile, Organization, Membership, File
+│       ├── models/                 Mongoose models: Ngo, Job, TalentProfile, Organization, Membership, Invite, File
 │       ├── routes/                 /api router, /api/v1 router and route modules
 │       ├── rules/                  business rules with unit tests: the profile completeness score and its checklist
 │       ├── seed/                   sample NGOs and jobs, demo accounts, the loader and the seed script
@@ -469,15 +470,16 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/terms` | Terms of Service |
 | `/privacy` | Privacy Policy |
 | `/login` | Log in with email and password (or Google, when it is set up), with links to reset the password and to sign up. `?next=/app/...` returns to the page that asked for it. Google sends people back here with `?error=` when its sign-in did not finish, and the page says so |
-| `/signup` | Create an account as a job seeker or volunteer, or as an NGO (`?as=ngo` picks NGO), then "Check your email" with a button to send the link again. "Sign up with Google" comes first when it is set up |
-| `/welcome` | Where Google sign-in returns. A new Google account says whether it is looking for work or represents an NGO, ticks the 18+ and Terms boxes, and goes on to that onboarding; until then every signed-in page sends it here. An account that already has a type goes on to `?next=` or its home |
-| `/verify-email` | Where the confirmation link lands: the person is signed in and goes on to onboarding: `/onboarding/talent` for job seekers and volunteers, `/onboarding/ngo` for NGOs. An expired or broken link explains what happened and sends a new one |
+| `/signup` | Create an account as a job seeker or volunteer, or as an NGO (`?as=ngo` picks NGO), then "Check your email" with a button to send the link again. "Sign up with Google" comes first when it is set up. `?email=` fills in the address, and `?next=` (from an invite) is where the confirmation link and the log-in link return |
+| `/welcome` | Where Google sign-in returns. A new Google account says whether it is looking for work or represents an NGO, ticks the 18+ and Terms boxes, and goes on to that onboarding (or to `?next=`, when sign-in began from an invite); until then every signed-in page sends it here. An account that already has a type goes on to `?next=` or its home |
+| `/verify-email` | Where the confirmation link lands: the person is signed in and goes on to onboarding: `/onboarding/talent` for job seekers and volunteers, `/onboarding/ngo` for NGOs, or back to `?next=` when sign-up began from an invite. An expired or broken link explains what happened and sends a new one |
 | `/onboarding/talent` | Four short steps for a new job seeker or volunteer, with a marigold thread filling along the top: what they are looking for, causes, skills, and hours, work modes and place. Each step can be skipped; Continue saves, and Finish opens `/app`. `?step=causes` (or `intent`, `skills`, `availability`) opens that step first |
 | `/onboarding/ngo` | Three steps for a new NGO. **Organization:** name, legal form, causes, description, website, logo, place and the contact details only staff see; Continue makes the organization with the person as its owner. **Verification:** NGO Darpan ID, registration number and documents (which upload as soon as they are chosen), then "Submit for review", or "Save for later". Once submitted the details are locked until the review ends; after a rejection the reviewer's reason shows above the form. **First role:** a look at posting roles, which opens in Phase 2, then `/org`. `?step=verification` opens that step first |
 | `/forgot-password` | Ask for a password reset link |
 | `/reset-password` | Choose a new password, from the link in the reset email |
+| `/invite/:token` | A team invite: the organization, the role, who sent it and until when it works. Signed out, it offers to create an NGO account with the invited address or to log in, and both come back here; signed in with that address, "Join the team" adds the person and opens `/org`. A different address, another account type, or an invite that has expired, been withdrawn or been used says so |
 | `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings. The home has the profile card (completeness and the next thing to add, which opens the part of the profile that sets it) and "Roles for you". The profile (`/app/profile`) is edited one card at a time beside a preview of what NGOs see when someone applies: name and headline, about, experience, education, skills and languages, what they are looking for, time and place, the CV and links. `?edit=cv` (or another card) opens that card straight away. The other pages are placeholders |
-| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it). The organization profile (`/org/profile`) edits the public profile one card at a time beside a live preview of how job seekers will see it; recruiters can read it but not change it. Verification (`/org/verification`) shows where the review stands, with the reviewer's reason and note after a send-back, and lets owners and admins fix the details and send them again; once verified it lists the badges. The other pages are placeholders |
+| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it). The organization profile (`/org/profile`) edits the public profile one card at a time beside a live preview of how job seekers will see it; recruiters can read it but not change it. Verification (`/org/verification`) shows where the review stands, with the reviewer's reason and note after a send-back, and lets owners and admins fix the details and send them again; once verified it lists the badges. Team (`/org/team`) lists the members with their roles: owners and admins invite people by email as Admin or Recruiter, send an invite again or withdraw it, change roles and remove members, and the owner hands over ownership. Anyone but the owner can leave; recruiters only see the list. The other pages are placeholders |
 | `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log. Accounts that are not staff are sent to their own home |
 | `/admin/verifications` | The review queue in three tabs: waiting (oldest first, flagged once it has waited over two working days), verified and not approved. Each NGO shows its place, document count and anything the automatic checks noticed |
 | `/admin/verifications/:id` | One NGO's review: registration details and documents, automatic checks, the organization, earlier decisions, and the decision itself. Moderators approve (choosing badges the NGO sent certificates for) or send back with a reason and a note; a verified NGO can have its verification revoked the same way. Support staff can read but not decide |
@@ -513,6 +515,16 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `POST` | `/api/v1/orgs/:orgId/verification/documents?kind=` | Adds a document: `kind` is `registration`, `12a`, `12ab`, `80g`, `csr1`, `fcra` or `other`; a PDF, JPG or PNG of up to 10 MB, at most eight |
 | `DELETE` | `/api/v1/orgs/:orgId/verification/documents/:fileId` | Removes a document |
 | `POST` | `/api/v1/orgs/:orgId/verification/submit` | Sends the details for review (status `pending`). Needs the Darpan ID, the registration number and the registration certificate |
+| `GET` | `/api/v1/orgs/:orgId/members` | The team, for its members: `{ members, role }`, each member with `userId`, `name`, `email`, `role`, `joinedAt` and `you`. Anyone else gets `404` |
+| `PATCH` | `/api/v1/orgs/:orgId/members/:userId` | Owners and admins. `{ "role": "admin" }` or `"recruiter"`. The owner's role changes only by handing over ownership |
+| `DELETE` | `/api/v1/orgs/:orgId/members/:userId` | Owners and admins remove a member; any member but the owner removes themself to leave |
+| `POST` | `/api/v1/orgs/:orgId/transfer` | The owner. `{ "userId" }`: that member becomes the owner, and the old owner an admin |
+| `GET` | `/api/v1/orgs/:orgId/invites` | Owners and admins. The invites not yet accepted or withdrawn, newest first, each `pending` or `expired` |
+| `POST` | `/api/v1/orgs/:orgId/invites` | Owners and admins. `{ "email", "role" }`: emails an invite as `admin` or `recruiter` that works for seven days |
+| `POST` | `/api/v1/orgs/:orgId/invites/:inviteId/resend` | Owners and admins. Sends the invite again with a new link and seven more days; the old link stops working |
+| `DELETE` | `/api/v1/orgs/:orgId/invites/:inviteId` | Owners and admins. Withdraws the invite |
+| `GET` | `/api/v1/invites/:token` | Public. The invite's organization (name, place, causes), role, address, sender, end date and `status`: `pending`, `accepted` or `expired` |
+| `POST` | `/api/v1/invites/:token/accept` | Signed in with a confirmed email address, which must be the invited one. Joins the organization with the invited role |
 | `GET` | `/api/v1/files/:fileId/link` | `{ "url", "expiresAt" }`: a link to the file that lasts five minutes, for members of its organization, for HireNGO staff when it is a logo or verification document, or, for a CV, its owner |
 | `GET` | `/api/v1/files/:fileId/open` | Redirects to that link, so a plain `<a>` or `<img>` can open the file |
 | `GET` | `/api/v1/admin/verifications?status=&page=` | Staff only. The review queue: `status` is `pending` (the default, oldest first), `verified` or `rejected` (latest decision first), 20 a page, with the size of each queue in `counts` |
@@ -633,6 +645,8 @@ Completeness follows the spec's points: name 10, a cause 10, three or more skill
 `PUT /verification` takes `darpanId` (two letters, the year and seven digits, such as `MH/2019/0123456`; spaces are dropped and letters made capitals) and `registrationNumber` (up to 60 characters), either of which may be empty while it is a draft. Once submitted, the details and documents cannot change (`409 VERIFICATION_LOCKED`) until the review ends; after a rejection they can: `reasonCode` is the reviewer's reason (`unreadable`, `mismatch`, `not_registered` or `other`) and `reason` their note. Other organizations with the same Darpan ID or registration number are noted for the reviewer, and the NGO is not told.
 
 The `/api/v1/admin` routes answer `404` to anyone who is not staff, so they do not show that they exist; support staff may read the queue and reviews, and a decision from them gets `403 FORBIDDEN`. A decision on an NGO whose verification changed meanwhile (another moderator decided, or it is no longer waiting) gets `409 VERIFICATION_CHANGED`. Each decision is saved together with its entry in the audit log (who, their role, before and after, the reason and note, and the IP address), which cannot be edited or deleted and is kept for two years. The NGO's owner and admins are then emailed the outcome with a link to `/org/verification`.
+
+Changes to a team need an owner or admin; recruiters get `403 FORBIDDEN`. A team holds up to 25 members and 20 invites waiting (`409 TEAM_FULL`, `409 TOO_MANY_INVITES`), and an organization sends up to 30 invite emails an hour (`429 INVITE_LIMIT`). Inviting a member gets `409 ALREADY_MEMBER` and an address with an invite waiting `409 INVITE_PENDING`; an expired invite to the address is replaced. An invite can be sent again once a minute has passed (`429 RESEND_TOO_SOON`). Only a hash of each invite's token is stored. Accepting needs the invited address (`403 INVITE_EMAIL_MISMATCH`) and an NGO account (`403 WRONG_ACCOUNT_TYPE`) that belongs to no organization yet (`409 ALREADY_IN_ORGANIZATION`); an expired or withdrawn invite gets `410 INVITE_EXPIRED`, and a used one `409 INVITE_USED`. When the email cannot be sent, the invite is not saved (`502 EMAIL_NOT_SENT`). Each change to a team is saved with its entry in the audit log.
 
 Files are sent as the raw request body, with their name in an `X-File-Name` header (URL-encoded). The server checks the size and the real type from the file's first bytes, never its name, and answers `413 FILE_TOO_LARGE` or `415 UNSUPPORTED_FILE_TYPE`. Every response with an organization carries the whole of it:
 
@@ -805,7 +819,7 @@ The road from here to a full application is written up in two documents:
 - [x] Several causes at once in the jobs listing's filters
 - [x] The talent profile editor at `/app/profile`: headline, about, experience, education, skills, languages, links and a PDF CV, each saved on its own beside a preview of what NGOs see, with the completeness meter opening the next part to add
 - [x] The staff review of NGO verifications at `/admin/verifications`: a queue oldest first with automatic checks (Darpan ID format, the same ID or number elsewhere, the contact email's domain), approve with badges or send back with a reason and a note, revoke, emails to the NGO's owner and admins, and every decision in an audit log that cannot be changed
-- [ ] Team invites
+- [x] Team invites at `/org/team`: owners and admins invite by email as Admin or Recruiter with a link that works for seven days, send it again or withdraw it, change roles and remove members, and the owner hands over ownership. The invite page leads through sign-up or log-in and back to join; recruiters can only look
 
 Later in the plan:
 

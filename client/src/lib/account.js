@@ -31,6 +31,15 @@ export function afterConfirmPath(accountType) {
   return ONBOARDING[accountType] ?? homeFor(accountType)
 }
 
+/**
+ * Where a confirmation link returns to: /verify-email, with ?next= when the person should go on
+ * to a particular page afterwards (a team invite, say) rather than to onboarding.
+ */
+export function confirmCallback(next) {
+  const path = safeNextPath(next)
+  return path ? `${VERIFY_EMAIL_PATH}?next=${encodeURIComponent(path)}` : VERIFY_EMAIL_PATH
+}
+
 /** The account type named in a link such as /signup?as=ngo, or '' when it names none. */
 export function accountTypeFrom(value) {
   return ACCOUNT_TYPES.includes(value) ? value : ''
@@ -95,8 +104,11 @@ export function signUpFailure(error) {
   return { fields: {}, message: requestProblem(error) }
 }
 
-/** Creates an account; the server emails a confirmation link that opens /verify-email. */
-export function signUp({ accountType, name, email, password, ageConfirmed, acceptedTerms }) {
+/**
+ * Creates an account; the server emails a confirmation link that opens /verify-email, which goes
+ * on to `next` when that is a page on this site.
+ */
+export function signUp({ accountType, name, email, password, ageConfirmed, acceptedTerms }, { next = null } = {}) {
   return sendJson('/auth/sign-up/email', {
     accountType,
     name: name.trim(),
@@ -104,13 +116,16 @@ export function signUp({ accountType, name, email, password, ageConfirmed, accep
     password,
     ageConfirmed,
     acceptedTerms,
-    callbackURL: VERIFY_EMAIL_PATH,
+    callbackURL: confirmCallback(next),
   })
 }
 
-/** Asks for a new confirmation link. The answer is the same whether or not the address has an account. */
-export function resendConfirmation(email) {
-  return sendJson('/auth/send-verification-email', { email: email.trim(), callbackURL: VERIFY_EMAIL_PATH })
+/**
+ * Asks for a new confirmation link, which goes on to `next` like the first. The answer is the
+ * same whether or not the address has an account.
+ */
+export function resendConfirmation(email, { next = null } = {}) {
+  return sendJson('/auth/send-verification-email', { email: email.trim(), callbackURL: confirmCallback(next) })
 }
 
 /** Asks for a password reset link. The answer is the same whether or not the address has an account. */
@@ -133,13 +148,14 @@ function query(values) {
 /**
  * The body that starts Google sign-in. A new account comes back to /welcome to choose its type
  * (?as=ngo picks NGO first); an existing one also comes back to /welcome, which sends it on to
- * `next` or its home. If Google sign-in fails, Better Auth sends the person to /login?error=.
+ * `next` or its home, and so does a new one once it has chosen. If Google sign-in fails, Better
+ * Auth sends the person to /login?error=.
  */
 export function googleSignInBody({ accountType = '', next = null } = {}) {
   return {
     provider: 'google',
     callbackURL: `${WELCOME_PATH}${query({ next: safeNextPath(next) })}`,
-    newUserCallbackURL: `${WELCOME_PATH}${query({ as: accountTypeFrom(accountType) })}`,
+    newUserCallbackURL: `${WELCOME_PATH}${query({ as: accountTypeFrom(accountType), next: safeNextPath(next) })}`,
     errorCallbackURL: LOGIN_PATH,
   }
 }
