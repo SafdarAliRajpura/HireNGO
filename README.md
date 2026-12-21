@@ -412,6 +412,7 @@ Someone who signs up with Google has no account type yet, so they land on `/welc
 ### How the demo behaves
 
 - **Deploys:** every push to `master` deploys once the GitHub checks pass.
+- **Connections:** the API keeps each connection from Render's proxy open for two minutes (Node's default is five seconds), so the proxy never sends a request down one the API is closing, which visitors would see as a 502. When a deploy stops the old instance, requests still running get up to ten seconds to finish.
 - **Free plan:** the service sleeps after 15 minutes without visits, so the first visit after a quiet spell takes up to a minute. Free services share 750 hours a month.
 - **Security headers:** a strict Content-Security-Policy (scripts only from the site, the inline theme script allowed by its hash), HSTS, and Secure, httpOnly, SameSite=Lax session cookies over HTTPS.
 - **Email:** sign-up confirmations and password resets go out through Brevo's free plan, up to 300 a day. Until HireNGO has a domain they come from Brevo on behalf of the sender address, so they may land in spam. The demo accounts are already confirmed.

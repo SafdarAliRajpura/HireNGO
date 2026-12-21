@@ -4,6 +4,7 @@ import mongoose from 'mongoose'
 import { createApp } from './app.js'
 import { createAuth } from './auth/auth.js'
 import { connectDB } from './config/db.js'
+import { closeHttpServer, tuneHttpServer } from './config/httpServer.js'
 import { closeMonitoring, reportError } from './config/monitoring.js'
 import { readClientBuild } from './middleware/serveClient.js'
 import { emailDelivery } from './services/mailer.js'
@@ -79,11 +80,12 @@ async function start() {
     }
     console.log(`Server listening on http://localhost:${PORT}`)
   })
+  tuneHttpServer(server)
 
   async function shutdown(signal) {
     console.log(`${signal} received, shutting down...`)
-    server.close()
     try {
+      await closeHttpServer(server)
       await mongoose.connection.close()
       await closeMonitoring()
     } finally {
