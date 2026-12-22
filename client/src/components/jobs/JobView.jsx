@@ -58,8 +58,8 @@ export default function JobView({ job, related, backLink }) {
             {job.title}
           </motion.h1>
           <motion.p variants={fadeUp} className="mt-4 flex flex-wrap items-center gap-x-2 text-lg text-fg-muted">
-            {copy.at} <span className="font-semibold text-fg">{job.ngo.name}</span>
-            {job.ngo.verified && (
+            {copy.at} <span className="font-semibold text-fg">{job.organization.name}</span>
+            {job.organization.verified && (
               <>
                 <BadgeCheck className="size-5 text-leaf" />
                 <span className="sr-only">({pages.jobCard.verified})</span>
@@ -94,7 +94,7 @@ export default function JobView({ job, related, backLink }) {
           </div>
 
           <div className="lg:col-start-2 lg:row-start-2 lg:self-start">
-            <NgoPanel ngo={job.ngo} headingId={ngoId} />
+            <NgoPanel ngo={job.organization} headingId={ngoId} />
           </div>
         </div>
       </article>

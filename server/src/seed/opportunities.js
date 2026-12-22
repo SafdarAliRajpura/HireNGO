@@ -1,9 +1,9 @@
-// Fictional openings for development, three per cause. "ngo" is a key from ngos.js.
-// postedDaysAgo and closesInDays are counted from the day the seed runs, so the roles stay current.
-export const jobs = [
+// Fictional openings for development, three per cause. "organization" is a key from organizations.js.
+// publishedDaysAgo and closesInDays are counted from the day the seed runs, so the roles stay current.
+export const opportunities = [
   // ---------- Education ----------
   {
-    ngo: 'vidya-deep',
+    organization: 'vidya-deep',
     title: 'Mathematics Teaching Fellow',
     category: 'education',
     type: 'job',
@@ -31,11 +31,11 @@ export const jobs = [
     skills: ['Teaching', 'Lesson planning', 'Marathi', 'Patience'],
     benefits: ['Weekly training and coaching', 'Health insurance', 'Travel allowance between schools'],
     openings: 4,
-    postedDaysAgo: 2,
+    publishedDaysAgo: 2,
     closesInDays: 34,
   },
   {
-    ngo: 'saaksharta-sangam',
+    organization: 'saaksharta-sangam',
     title: 'Weekend Adult Literacy Volunteer',
     category: 'education',
     type: 'volunteer',
@@ -63,11 +63,11 @@ export const jobs = [
     skills: ['Hindi', 'Teaching', 'Empathy'],
     benefits: ['Training before your first class', 'Volunteer certificate', 'A community of fellow volunteers'],
     openings: 10,
-    postedDaysAgo: 5,
+    publishedDaysAgo: 5,
     closesInDays: 45,
   },
   {
-    ngo: 'ujjwal-path',
+    organization: 'ujjwal-path',
     title: 'Online Spoken English Tutor',
     category: 'education',
     type: 'volunteer',
@@ -93,13 +93,13 @@ export const jobs = [
     skills: ['English', 'Mentoring', 'Communication', 'Video calls'],
     benefits: ['Tutor training', 'Volunteer certificate', 'Flexible evening slots'],
     openings: 12,
-    postedDaysAgo: 1,
+    publishedDaysAgo: 1,
     closesInDays: 21,
   },
 
   // ---------- Healthcare ----------
   {
-    ngo: 'sehat-saathi',
+    organization: 'sehat-saathi',
     title: 'Community Health Coordinator',
     category: 'healthcare',
     type: 'job',
@@ -127,11 +127,11 @@ export const jobs = [
     skills: ['Public health', 'Team leadership', 'Hindi', 'Data entry'],
     benefits: ['Health insurance for your family', 'Field travel covered', '24 days of paid leave'],
     openings: 2,
-    postedDaysAgo: 3,
+    publishedDaysAgo: 3,
     closesInDays: 28,
   },
   {
-    ngo: 'sehat-saathi',
+    organization: 'sehat-saathi',
     title: 'Mobile Clinic Pharmacist',
     category: 'healthcare',
     type: 'job',
@@ -159,11 +159,11 @@ export const jobs = [
     skills: ['Pharmacy', 'Stock management', 'Patient counselling'],
     benefits: ['Health insurance', 'Meals on clinic days', 'Paid leave'],
     openings: 1,
-    postedDaysAgo: 9,
+    publishedDaysAgo: 9,
     closesInDays: 6,
   },
   {
-    ngo: 'sehat-saathi',
+    organization: 'sehat-saathi',
     title: 'Mental Health Helpline Volunteer',
     category: 'healthcare',
     type: 'volunteer',
@@ -190,13 +190,13 @@ export const jobs = [
     skills: ['Active listening', 'Empathy', 'Hindi'],
     benefits: ['20 hours of training', 'Clinical supervision', 'Volunteer certificate'],
     openings: 8,
-    postedDaysAgo: 12,
+    publishedDaysAgo: 12,
     closesInDays: 40,
   },
 
   // ---------- Environment ----------
   {
-    ngo: 'hariyali-roots',
+    organization: 'hariyali-roots',
     title: 'Urban Forest Field Officer',
     category: 'environment',
     type: 'job',
@@ -224,11 +224,11 @@ export const jobs = [
     skills: ['Native plants', 'Site planning', 'Kannada', 'Volunteer management'],
     benefits: ['Health insurance', 'Field kit and travel covered', 'Learning budget'],
     openings: 2,
-    postedDaysAgo: 4,
+    publishedDaysAgo: 4,
     closesInDays: 30,
   },
   {
-    ngo: 'swachh-kinara',
+    organization: 'swachh-kinara',
     title: 'Beach Clean-up Crew Lead',
     category: 'environment',
     type: 'volunteer',
@@ -256,11 +256,11 @@ export const jobs = [
     skills: ['Leadership', 'Tamil', 'Event coordination'],
     benefits: ['Crew lead training', 'Swachh Kinara crew kit', 'Volunteer certificate'],
     openings: 6,
-    postedDaysAgo: 0,
+    publishedDaysAgo: 0,
     closesInDays: 25,
   },
   {
-    ngo: 'hariyali-roots',
+    organization: 'hariyali-roots',
     title: 'Climate Communications Associate',
     category: 'environment',
     type: 'job',
@@ -288,13 +288,13 @@ export const jobs = [
     skills: ['Writing', 'Social media', 'Video editing', 'Photography'],
     benefits: ['Flexible days', 'Learning budget', 'Paid leave'],
     openings: 1,
-    postedDaysAgo: 7,
+    publishedDaysAgo: 7,
     closesInDays: 18,
   },
 
   // ---------- Women Empowerment ----------
   {
-    ngo: 'nari-udaan',
+    organization: 'nari-udaan',
     title: 'Livelihoods Programme Manager',
     category: 'women-empowerment',
     type: 'job',
@@ -322,11 +322,11 @@ export const jobs = [
     skills: ['Programme management', 'Livelihoods', 'Partnerships', 'Budgeting'],
     benefits: ['Health insurance for your family', 'Performance bonus', '24 days of paid leave'],
     openings: 1,
-    postedDaysAgo: 6,
+    publishedDaysAgo: 6,
     closesInDays: 35,
   },
   {
-    ngo: 'nari-udaan',
+    organization: 'nari-udaan',
     title: 'Digital Skills Trainer for Women',
     category: 'women-empowerment',
     type: 'job',
@@ -354,11 +354,11 @@ export const jobs = [
     skills: ['Digital literacy', 'Training', 'Hindi', 'UPI'],
     benefits: ['Phone and data allowance', 'Travel covered', 'Paid leave'],
     openings: 3,
-    postedDaysAgo: 10,
+    publishedDaysAgo: 10,
     closesInDays: 15,
   },
   {
-    ngo: 'nari-udaan',
+    organization: 'nari-udaan',
     title: 'Pro Bono Legal Aid Volunteer',
     category: 'women-empowerment',
     type: 'volunteer',
@@ -385,13 +385,13 @@ export const jobs = [
     skills: ['Family law', 'Labour law', 'Hindi', 'Plain-language advice'],
     benefits: ['Flexible hours', 'Pro bono hours certificate', 'Peer case discussions'],
     openings: 5,
-    postedDaysAgo: 14,
+    publishedDaysAgo: 14,
     closesInDays: 50,
   },
 
   // ---------- Child Welfare ----------
   {
-    ngo: 'bal-ankur',
+    organization: 'bal-ankur',
     title: 'Child Protection Officer',
     category: 'child-welfare',
     type: 'job',
@@ -419,11 +419,11 @@ export const jobs = [
     skills: ['Child protection', 'Case work', 'Bengali', 'Counselling'],
     benefits: ['Health insurance', 'Regular supervision', 'Paid leave'],
     openings: 1,
-    postedDaysAgo: 3,
+    publishedDaysAgo: 3,
     closesInDays: 22,
   },
   {
-    ngo: 'bal-ankur',
+    organization: 'bal-ankur',
     title: 'After-school Art Mentor',
     category: 'child-welfare',
     type: 'volunteer',
@@ -450,11 +450,11 @@ export const jobs = [
     skills: ['Art', 'Working with children', 'Bengali'],
     benefits: ['Art supplies provided', 'Child safety training', 'Volunteer certificate'],
     openings: 4,
-    postedDaysAgo: 8,
+    publishedDaysAgo: 8,
     closesInDays: 60,
   },
   {
-    ngo: 'ujjwal-path',
+    organization: 'ujjwal-path',
     title: 'Mentor for Young Care Leavers',
     category: 'child-welfare',
     type: 'volunteer',
@@ -480,13 +480,13 @@ export const jobs = [
     skills: ['Mentoring', 'Career guidance', 'Listening'],
     benefits: ['Mentor training', 'Monthly mentor circles', 'Volunteer certificate'],
     openings: 15,
-    postedDaysAgo: 18,
+    publishedDaysAgo: 18,
     closesInDays: 42,
   },
 
   // ---------- Disaster Relief ----------
   {
-    ngo: 'rahat',
+    organization: 'rahat',
     title: 'Emergency Response Coordinator',
     category: 'disaster-relief',
     type: 'job',
@@ -514,11 +514,11 @@ export const jobs = [
     skills: ['Emergency response', 'Logistics', 'Odia', 'Training'],
     benefits: ['Health and accident insurance', 'Hardship allowance during deployments', 'Paid leave'],
     openings: 1,
-    postedDaysAgo: 2,
+    publishedDaysAgo: 2,
     closesInDays: 4,
   },
   {
-    ngo: 'rahat',
+    organization: 'rahat',
     title: 'Relief Logistics Volunteer',
     category: 'disaster-relief',
     type: 'volunteer',
@@ -545,11 +545,11 @@ export const jobs = [
     skills: ['Logistics', 'Teamwork', 'Physical work'],
     benefits: ['Meals during shifts', 'Accident insurance', 'Volunteer certificate'],
     openings: 25,
-    postedDaysAgo: 11,
+    publishedDaysAgo: 11,
     closesInDays: 55,
   },
   {
-    ngo: 'rahat',
+    organization: 'rahat',
     title: 'GIS and Mapping Analyst',
     category: 'disaster-relief',
     type: 'job',
@@ -576,13 +576,13 @@ export const jobs = [
     skills: ['QGIS', 'Remote sensing', 'OpenStreetMap', 'Data visualisation'],
     benefits: ['Work from anywhere in India', 'Laptop provided', 'Paid leave'],
     openings: 1,
-    postedDaysAgo: 5,
+    publishedDaysAgo: 5,
     closesInDays: 20,
   },
 
   // ---------- Animal Welfare ----------
   {
-    ngo: 'pashu-mitra',
+    organization: 'pashu-mitra',
     title: 'Veterinary Assistant',
     category: 'animal-welfare',
     type: 'job',
@@ -610,11 +610,11 @@ export const jobs = [
     skills: ['Animal handling', 'Wound care', 'Record keeping'],
     benefits: ['Health insurance', 'Rabies vaccination', 'Meals on shift'],
     openings: 2,
-    postedDaysAgo: 1,
+    publishedDaysAgo: 1,
     closesInDays: 16,
   },
   {
-    ngo: 'pashu-mitra',
+    organization: 'pashu-mitra',
     title: 'Shelter Care Volunteer',
     category: 'animal-welfare',
     type: 'volunteer',
@@ -641,11 +641,11 @@ export const jobs = [
     skills: ['Animal care', 'Reliability'],
     benefits: ['Orientation session', 'Rabies vaccination support', 'Volunteer certificate'],
     openings: 20,
-    postedDaysAgo: 15,
+    publishedDaysAgo: 15,
     closesInDays: 58,
   },
   {
-    ngo: 'pashu-mitra',
+    organization: 'pashu-mitra',
     title: 'Adoption Drive Social Media Volunteer',
     category: 'animal-welfare',
     type: 'volunteer',
@@ -671,13 +671,13 @@ export const jobs = [
     skills: ['Copywriting', 'Social media', 'Canva'],
     benefits: ['Work from home', 'Portfolio pieces', 'Volunteer certificate'],
     openings: 3,
-    postedDaysAgo: 6,
+    publishedDaysAgo: 6,
     closesInDays: 30,
   },
 
   // ---------- Rural Development ----------
   {
-    ngo: 'gaon-sparsh',
+    organization: 'gaon-sparsh',
     title: 'Watershed Project Engineer',
     category: 'rural-development',
     type: 'job',
@@ -705,11 +705,11 @@ export const jobs = [
     skills: ['Civil engineering', 'Watershed design', 'AutoCAD', 'Marathi'],
     benefits: ['Health insurance', 'Two-wheeler allowance', 'Paid leave'],
     openings: 1,
-    postedDaysAgo: 4,
+    publishedDaysAgo: 4,
     closesInDays: 26,
   },
   {
-    ngo: 'neev',
+    organization: 'neev',
     title: 'Farmer Producer Organisation Associate',
     category: 'rural-development',
     type: 'job',
@@ -737,11 +737,11 @@ export const jobs = [
     skills: ['Agribusiness', 'Accounts', 'Negotiation', 'Excel'],
     benefits: ['Health insurance', 'Travel covered', 'Paid leave'],
     openings: 2,
-    postedDaysAgo: 13,
+    publishedDaysAgo: 13,
     closesInDays: 9,
   },
   {
-    ngo: 'gaon-sparsh',
+    organization: 'gaon-sparsh',
     title: 'Rural Fellowship Intern',
     category: 'rural-development',
     type: 'job',
@@ -768,7 +768,7 @@ export const jobs = [
     skills: ['Curiosity', 'Community work', 'Report writing'],
     benefits: ['Monthly stipend', 'Stay and meals with a host family', 'Fellowship certificate'],
     openings: 6,
-    postedDaysAgo: 20,
+    publishedDaysAgo: 20,
     closesInDays: 12,
   },
 ]

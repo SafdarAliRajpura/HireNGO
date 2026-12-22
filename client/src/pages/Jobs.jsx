@@ -29,7 +29,7 @@ const NO_FILTERS = { category: [], city: '', type: '', mode: '' }
 /**
  * Jobs and volunteering: search, filter and browse open roles. The search sits above the results
  * and the filters in a sidebar beside them (above them on phones, behind a "Filters" button).
- * The filters live in the URL, the results come from GET /api/v1/jobs, and each card opens the
+ * The filters live in the URL, the results come from GET /api/v1/opportunities, and each card opens the
  * role's own page.
  */
 export default function Jobs() {

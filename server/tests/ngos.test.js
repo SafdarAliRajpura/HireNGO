@@ -1,22 +1,22 @@
 // The public NGO directory and profiles, against the sample data in an in-memory database.
+import mongoose from 'mongoose'
 import request from 'supertest'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { SAMPLE_CREATOR_ID } from '../src/constants/organizations.js'
 import File from '../src/models/File.js'
-import Job from '../src/models/Job.js'
 import Membership from '../src/models/Membership.js'
-import Ngo from '../src/models/Ngo.js'
+import Opportunity from '../src/models/Opportunity.js'
 import Organization from '../src/models/Organization.js'
-import { jobs as sampleJobs } from '../src/seed/jobs.js'
-import { ngos as sampleNgos } from '../src/seed/ngos.js'
+import { opportunities as sampleRoles } from '../src/seed/opportunities.js'
+import { organizations as sampleNgos } from '../src/seed/organizations.js'
 import { loadSampleData } from '../src/seed/sampleData.js'
 import { confirmedAccount, createAuthApp } from './helpers/authApp.js'
 import { useTestDatabase } from './helpers/database.js'
 import { PNG } from './helpers/files.js'
+import { DAY_MS, addRole } from './helpers/roles.js'
 
 useTestDatabase()
 
-const DAY_MS = 24 * 60 * 60 * 1000
 const BODY = {
   name: 'Seva Shiksha Trust',
   legalType: 'trust',
@@ -33,7 +33,7 @@ let app
 const list = (query = '') => request(app).get(`/api/v1/ngos${query}`)
 const profile = (slug) => request(app).get(`/api/v1/ngos/${slug}`)
 const slugsOf = (res) => res.body.items.map((item) => item.slug)
-const rolesFor = (key) => sampleJobs.filter((job) => job.ngo === key).length
+const rolesFor = (key) => sampleRoles.filter((role) => role.organization === key).length
 
 beforeAll(async () => {
   app = createAuthApp()
@@ -109,12 +109,8 @@ describe('GET /api/v1/ngos', () => {
 describe('GET /api/v1/ngos/:slug', () => {
   it('shows the public profile and its open roles, newest first, without the staff contact', async () => {
     // A closed role and one past its deadline stay out.
-    const ngo = await Ngo.findOne({ slug: 'sehat-saathi' })
-    const base = { ngo: ngo._id, category: 'healthcare', type: 'volunteer', commitment: 'flexible', mode: 'remote', summary: 'Hidden.' }
-    await Job.create([
-      { ...base, title: 'Closed Helper', slug: 'closed-helper', status: 'closed', deadline: new Date(Date.now() + DAY_MS) },
-      { ...base, title: 'Expired Helper', slug: 'expired-helper', deadline: new Date(Date.now() - DAY_MS) },
-    ])
+    await addRole('sehat-saathi', { title: 'Closed Helper', status: 'closed', listed: false })
+    await addRole('sehat-saathi', { title: 'Expired Helper', deadline: new Date(Date.now() - DAY_MS) })
 
     const res = await profile('sehat-saathi')
     expect(res.status).toBe(200)
@@ -136,9 +132,9 @@ describe('GET /api/v1/ngos/:slug', () => {
 
     const { roles } = res.body
     expect(roles).toHaveLength(rolesFor('sehat-saathi'))
-    expect(roles.every((role) => role.ngo.slug === 'sehat-saathi')).toBe(true)
-    const posted = roles.map((role) => new Date(role.postedAt).getTime())
-    expect(posted).toEqual([...posted].sort((a, b) => b - a))
+    expect(roles.every((role) => role.organization.slug === 'sehat-saathi')).toBe(true)
+    const published = roles.map((role) => new Date(role.publishedAt).getTime())
+    expect(published).toEqual([...published].sort((a, b) => b - a))
   })
 
   it('answers 404 NGO_NOT_FOUND for an address with no profile', async () => {
@@ -165,7 +161,7 @@ describe('who has a public profile', () => {
     expect(await listed()).toEqual([org.slug])
     const res = await profile(org.slug)
     expect(res.status).toBe(200)
-    // Its roles arrive with posting in Phase 2.
+    // It has posted nothing yet.
     expect(res.body).toMatchObject({ ngo: { name: 'Aarohan Learning Trust', openRoles: 0 }, roles: [] })
 
     await setStatus(org, 'suspended')
@@ -202,28 +198,37 @@ describe('who has a public profile', () => {
 
 describe('a role page and its NGO', () => {
   it('says whether the NGO has a public profile', async () => {
-    const ngo = await Ngo.findOne({ slug: 'rahat' })
-    const job = await Job.findOne({ ngo: ngo._id, status: 'open' })
-    const ngoOfRole = async () => (await request(app).get(`/api/v1/jobs/${job.slug}`)).body.job.ngo
+    const role = await addRole('rahat', { title: 'Relief Volunteer' })
+    const ngoOfRole = async () => (await request(app).get(`/api/v1/opportunities/${role.slug}`)).body.opportunity.organization
 
     expect(await ngoOfRole()).toMatchObject({ slug: 'rahat', profile: true })
-    await Organization.updateOne({ slug: 'rahat' }, { status: 'suspended' })
+    // A closed role of an NGO that has closed too still shows, without the profile link.
+    await Opportunity.updateOne({ _id: role._id }, { status: 'closed', listed: false })
+    await Organization.updateOne({ slug: 'rahat' }, { status: 'closed' })
     expect((await ngoOfRole()).profile).toBe(false)
     await Organization.updateOne({ slug: 'rahat' }, { status: 'active' })
   })
 })
 
 describe('the sample organizations', () => {
-  it('are replaced by the seed, which leaves real organizations alone', async () => {
-    const { org } = await withOrganization('Seed Survivors')
+  it('are replaced by the seed, which leaves real organizations and their roles alone', async () => {
+    const { org, user } = await withOrganization('Seed Survivors')
+    const realRole = await addRole(org.slug, { title: 'Real Role', createdBy: user._id })
     // A real organization that has taken a sample NGO's slug keeps it, and gets none of its roles.
     await Organization.deleteOne({ slug: 'neev', createdBy: SAMPLE_CREATOR_ID })
     const taker = await Organization.create({ ...BODY, name: 'Neev', slug: 'neev', createdBy: org.id })
+    // Where roles and NGOs lived before they moved to organizations.
+    await mongoose.connection.db.collection('jobs').insertOne({ title: 'Old' })
+    await mongoose.connection.db.collection('ngos').insertOne({ name: 'Old' })
 
     const counts = await loadSampleData()
-    expect(counts.organizations).toBe(sampleNgos.length - 1)
+    expect(counts).toEqual({ organizations: sampleNgos.length - 1, opportunities: sampleRoles.length - rolesFor('neev') })
     expect(await Organization.countDocuments({ createdBy: SAMPLE_CREATOR_ID })).toBe(sampleNgos.length - 1)
     expect(await Organization.exists({ _id: org.id })).toBeTruthy()
+    expect(await Opportunity.exists({ _id: realRole._id })).toBeTruthy()
+    const collections = (await mongoose.connection.db.listCollections().toArray()).map((collection) => collection.name)
+    expect(collections).not.toContain('jobs')
+    expect(collections).not.toContain('ngos')
 
     await Organization.updateOne({ _id: taker._id }, { 'verification.status': 'verified' })
     const res = await profile('neev')

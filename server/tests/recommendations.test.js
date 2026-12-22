@@ -1,17 +1,15 @@
 // GET /api/v1/me/recommendations: "Roles for you" on the talent home (docs/MVP_SPEC.md, A2 and T-04).
 import request from 'supertest'
 import { beforeAll, describe, expect, it } from 'vitest'
-import Job from '../src/models/Job.js'
-import Ngo from '../src/models/Ngo.js'
-import { jobs as sampleJobs } from '../src/seed/jobs.js'
+import { opportunities as sampleRoles } from '../src/seed/opportunities.js'
 import { loadSampleData } from '../src/seed/sampleData.js'
 import { AUTH, browser, createAuthApp, lastEmailTo, linkIn } from './helpers/authApp.js'
 import { useTestDatabase } from './helpers/database.js'
+import { DAY_MS, addRole } from './helpers/roles.js'
 
 useTestDatabase()
 
 const PATH = '/api/v1/me/recommendations'
-const DAY_MS = 24 * 60 * 60 * 1000
 
 let app
 
@@ -20,19 +18,8 @@ beforeAll(async () => {
   await loadSampleData()
 
   // Two volunteer roles in Education that must never be suggested: one closed, one past its deadline.
-  const ngo = await Ngo.findOne({ slug: 'vidya-deep' })
-  const base = {
-    ngo: ngo._id,
-    category: 'education',
-    type: 'volunteer',
-    commitment: 'flexible',
-    mode: 'remote',
-    summary: 'A role that should never be suggested.',
-  }
-  await Job.create([
-    { ...base, title: 'Closed Reading Buddy', slug: 'closed-reading-buddy', status: 'closed', deadline: new Date(Date.now() + 30 * DAY_MS) },
-    { ...base, title: 'Expired Reading Buddy', slug: 'expired-reading-buddy', deadline: new Date(Date.now() - DAY_MS) },
-  ])
+  await addRole('vidya-deep', { title: 'Closed Reading Buddy', status: 'closed', listed: false, deadline: new Date(Date.now() + 30 * DAY_MS) })
+  await addRole('vidya-deep', { title: 'Expired Reading Buddy', deadline: new Date(Date.now() - DAY_MS) })
 })
 
 let count = 0
@@ -54,7 +41,7 @@ async function signedIn(accountType = 'talent') {
   return client
 }
 
-const newestFirst = (items) => items.map((job) => new Date(job.postedAt).getTime())
+const newestFirst = (items) => items.map((job) => new Date(job.publishedAt).getTime())
 
 describe('GET /api/v1/me/recommendations', () => {
   it('T-04: lists open volunteer roles in the person’s causes, newest first', async () => {
@@ -63,7 +50,7 @@ describe('GET /api/v1/me/recommendations', () => {
 
     const res = await client.get(PATH)
 
-    const expected = sampleJobs.filter(
+    const expected = sampleRoles.filter(
       (job) => ['education', 'healthcare'].includes(job.category) && job.type === 'volunteer',
     )
     expect(res.status).toBe(200)
@@ -74,7 +61,7 @@ describe('GET /api/v1/me/recommendations', () => {
     expect(newestFirst(res.body.items)).toEqual([...newestFirst(res.body.items)].sort((a, b) => b - a))
     for (const job of res.body.items) {
       expect(job).not.toHaveProperty('description')
-      expect(job.ngo).toMatchObject({ name: expect.any(String), slug: expect.any(String) })
+      expect(job.organization).toMatchObject({ name: expect.any(String), slug: expect.any(String) })
     }
   })
 
@@ -84,7 +71,7 @@ describe('GET /api/v1/me/recommendations', () => {
     const res = await client.get(PATH)
 
     expect(res.body.items).toHaveLength(6)
-    expect(res.body.total).toBe(sampleJobs.length)
+    expect(res.body.total).toBe(sampleRoles.length)
     expect(res.body.filters).toEqual({ causes: [], type: null })
   })
 
@@ -95,7 +82,7 @@ describe('GET /api/v1/me/recommendations', () => {
     const res = await client.get(PATH)
 
     expect(res.body.filters).toEqual({ causes: ['rural-development'], type: null })
-    expect(res.body.total).toBe(sampleJobs.filter((job) => job.category === 'rural-development').length)
+    expect(res.body.total).toBe(sampleRoles.filter((job) => job.category === 'rural-development').length)
   })
 
   it('gives an empty list when nothing open matches', async () => {

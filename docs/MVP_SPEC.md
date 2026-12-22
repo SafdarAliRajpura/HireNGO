@@ -804,7 +804,7 @@ The rules are kept as data in the server's constants, so they can be tuned from 
 | closure | { by, at } | Added when built: who closed it and when |
 | verification | { status, darpanId, registrationNumber, documents: [{ kind, file }], submittedAt, reviewedAt, reviewedBy, reason, possibleDuplicates: [Organization] } | Document kinds: `registration`, `12a`, `12ab`, `80g`, `csr1`, `fcra`, `other` |
 | badges | [`12a`, `80g`, `csr1`, `fcra`] | Set by the moderator on approval |
-| openRoleCount | number | Kept up to date for the directory. As built: counted when the directory is asked, until roles move over in 7.16 |
+| openRoleCount | number | Kept up to date for the directory. As built: counted when the directory is asked, since a role also leaves the listing when its deadline passes |
 | createdBy | User | |
 
 **Indexes:**
@@ -881,6 +881,8 @@ Today's Job fields and validation stay. These are the changes:
 **Atlas Search index:**
 - **Searched fields:** title, summary, skills, category, type, mode, commitment, city, state and organizationName.
 - **Facets:** category, type, mode and state.
+
+As built so far (Phase 2, step 1): the model is `Opportunity` in the `opportunities` collection, with today's fields and checks, `organization`, `organizationName`, `publishedAt`, the five statuses, `closedReason`, `closedAt`, `pausedAt`, `listed`, `requiresCv`, `createdBy` and `updatedBy`, and the indexes above. `questions` and `review` arrive with the posting wizard and the scam checks, and `counts` with applications. Until applying on HireNGO arrives (A5), each role also has `applyEmail`, a public address "Apply now" opens an email to, since the organization's own email is for staff only. `listed` changes when a moderator approves or revokes the organization (open roles are listed or unlisted in the same transaction) and when its owner closes it; a rename copies the new name to `organizationName`. Search still matches word starts across those fields; the Atlas Search index waits until there are many more roles.
 
 ### 7.7 applications
 
@@ -1071,6 +1073,8 @@ Only seed data exists, so nothing live needs migrating.
 4. Keep the public pages `/jobs` and `/jobs/:slug`. `/api/jobs` and `/api/jobs/:slug` stay as aliases of the new endpoints until the client has moved over, then go.
 5. Grow the status lists in `server/src/constants/jobOptions.js` and their copies in `client/src/data/jobOptions.js`.
 
+As built: NGOs already sign up as organizations, so instead of a rename the `Ngo` model went and the seed loads the sample NGOs as verified organizations that own the sample roles. The seed replaces only the sample organizations and roles, leaves real ones alone and drops the old `ngos` and `jobs` collections. The client moved to the new endpoints at the same time, so `/api/v1/jobs` went with it rather than staying as an alias. The client has no status list yet; it gains one with the NGO's roles page.
+
 ---
 
 ## 8. API
@@ -1171,7 +1175,7 @@ As built: `PATCH /me` changes the name only. The theme stays with each device, a
 | GET | `/invites/:token` | Public | Organization name, role, and whether the invite is still valid |
 | POST | `/invites/:token/accept` | User | Joins; the email must match the invite |
 
-As built, `POST /orgs/:orgId/close`: the Owner confirms from `/org/team` by typing the organization's name as shown (any case; `400` when it does not match). In one transaction the status becomes `closed` with `closure`, every membership ends so each person can start or join another organization, and the invites waiting are withdrawn; the audit entry lists the members and their roles. The NGO leaves the directory and the verification queue, and a staff decision on it gets `409 ORGANIZATION_CLOSED`. The team is not emailed yet. Its roles close once roles move over in Phase 2 ([7.16](#716-moving-from-todays-models)), and erasure after 30 days comes with account deletion ([6.5](#65-data-export-and-account-deletion)) in Phase 4.
+As built, `POST /orgs/:orgId/close`: the Owner confirms from `/org/team` by typing the organization's name as shown (any case; `400` when it does not match). In one transaction the status becomes `closed` with `closure`, every membership ends so each person can start or join another organization, and the invites waiting are withdrawn; the audit entry lists the members and their roles. The NGO leaves the directory and the verification queue, and a staff decision on it gets `409 ORGANIZATION_CLOSED`. The team is not emailed yet. Its open, paused and in-review roles close with the reason `ngo` and leave the listing; drafts stay drafts, since they were never public. Erasure after 30 days comes with account deletion ([6.5](#65-data-export-and-account-deletion)) in Phase 4.
 
 As built, `/ngos` and `/ngos/:slug`: the directory lists organizations whose verification is `verified` and whose status is `active`, by name, 12 to a page. `state` matches where an NGO is based or any state in `statesServed`, `category` can repeat, and `q` searches the name, mission, description, city and state. Cards and profiles carry only public fields, never the email, phone, verification details or documents, and the logo comes through its own public route because file links need a member. Until the move in 7.16, roles still belong to the old `Ngo` model, so the seed also loads the 12 sample NGOs as verified organizations with the same slugs, and only those find their open roles, by slug. An NGO that signs up shows no open roles until posting arrives in Phase 2. The role page's NGO panel links to the profile when there is one (`job.ngo.profile`), and the profile editor links to it once the NGO is verified.
 
@@ -1194,7 +1198,7 @@ As built, `/ngos` and `/ngos/:slug`: the directory lists organizations whose ver
 | PUT | `/me/saved/:opportunityId` | Talent | Saves a role; safe to repeat |
 | DELETE | `/me/saved/:opportunityId` | Talent | Unsaves it |
 
-As built so far: the listing is still `GET /jobs` and `GET /jobs/:slug`. It takes `q`, `category`, `city`, `type`, `mode`, `sort`, `page` and `limit`, and `GET /jobs/cities` lists the cities with open roles in place of facet counts.
+As built so far: the listing is `GET /opportunities` and `GET /opportunities/:slug`. It takes `q`, `category`, `city`, `type`, `mode`, `sort`, `page` and `limit`, and `GET /opportunities/cities` lists the cities with open roles in place of facet counts. A role's page shows while it is listed and, once published, after it closes (with no 90-day limit yet); drafts, roles in review and roles of a suspended organization answer 404.
 
 ### 8.6 Applications
 

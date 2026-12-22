@@ -17,13 +17,13 @@ const FOCUS_RING =
 export default function JobDetail() {
   const { slug } = useParams()
   const { state } = useLocation()
-  const { status, data, error, retry } = useApi(`/jobs/${encodeURIComponent(slug)}`)
+  const { status, data, error, retry } = useApi(`/opportunities/${encodeURIComponent(slug)}`)
   // While another role loads (say, from "More in"), the last one's data is stale, not current.
-  const current = data?.job?.slug === slug && status !== 'error' ? data : null
+  const current = data?.opportunity?.slug === slug && status !== 'error' ? data : null
   const notFound = status === 'error' && error?.status === 404
 
   let meta = {}
-  if (current) meta = { title: current.job.title, description: current.job.summary }
+  if (current) meta = { title: current.opportunity.title, description: current.opportunity.summary }
   else if (notFound) meta = copy.notFound.meta
   usePageMeta(meta)
 
@@ -65,5 +65,5 @@ export default function JobDetail() {
 
   if (!current) return <PageLoader />
 
-  return <JobView key={current.job.slug} job={current.job} related={current.related} backLink={backLink} />
+  return <JobView key={current.opportunity.slug} job={current.opportunity} related={current.related} backLink={backLink} />
 }

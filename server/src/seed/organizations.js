@@ -1,8 +1,7 @@
 // Fictional NGOs for development. They match the partner names in client/src/data/partners.js.
-// The key becomes the NGO's slug, and jobs.js refers to NGOs by it. Each is also loaded as a
-// verified organization with the same slug, for the NGO directory: legalType, mission, impact,
-// statesServed and badges are for that, and the Ngo model leaves them out.
-export const ngos = [
+// Each is loaded as a verified organization whose slug is its key, and opportunities.js refers to
+// them by it. The email is the staff contact, and the sample roles take it as where applications go.
+export const organizations = [
   {
     key: 'vidya-deep',
     name: 'Vidya Deep Collective',
@@ -13,7 +12,6 @@ export const ngos = [
     email: 'careers@vidyadeep.example',
     foundedYear: 2012,
     causes: ['education'],
-    verified: true,
     legalType: 'trust',
     mission: 'Every child in Pune’s government schools reads and counts at grade level.',
     impact: [
@@ -34,7 +32,6 @@ export const ngos = [
     email: 'volunteer@saakshartasangam.example',
     foundedYear: 2009,
     causes: ['education'],
-    verified: true,
     legalType: 'society',
     mission: 'No woman in Jaipur’s bastis unable to read a bus sign or a bank slip.',
     impact: [{ value: '5,200', label: 'adult learners' }, { value: '62', label: 'evening centres' }],
@@ -51,7 +48,6 @@ export const ngos = [
     email: 'mentors@ujjwalpath.example',
     foundedYear: 2015,
     causes: ['education', 'child-welfare'],
-    verified: true,
     legalType: 'section8',
     mission: 'First-generation learners and care leavers reach college and a first job.',
     impact: [{ value: '1,150', label: 'young people mentored' }, { value: '74%', label: 'go on to college' }],
@@ -68,7 +64,6 @@ export const ngos = [
     email: 'jobs@sehatsaathi.example',
     foundedYear: 2011,
     causes: ['healthcare'],
-    verified: true,
     legalType: 'trust',
     mission: 'Good primary care within walking distance of every village around Lucknow.',
     impact: [
@@ -89,7 +84,6 @@ export const ngos = [
     email: 'people@hariyaliroots.example',
     foundedYear: 2016,
     causes: ['environment'],
-    verified: true,
     legalType: 'section8',
     mission: 'A native forest within a short walk of every school in Bengaluru.',
     impact: [{ value: '52,000', label: 'native trees planted' }, { value: '31', label: 'urban forests' }],
@@ -106,7 +100,6 @@ export const ngos = [
     email: 'crew@swachhkinara.example',
     foundedYear: 2018,
     causes: ['environment'],
-    verified: true,
     legalType: 'society',
     mission: 'Plastic-free beaches and estuaries along the Chennai coast.',
     impact: [{ value: '180 t', label: 'plastic removed' }, { value: '9,500', label: 'volunteers so far' }],
@@ -123,7 +116,6 @@ export const ngos = [
     email: 'hr@nariudaan.example',
     foundedYear: 2010,
     causes: ['women-empowerment'],
-    verified: true,
     legalType: 'society',
     mission: 'Every woman we work with earns, saves and decides for herself.',
     impact: [{ value: '7,800', label: 'women trained' }, { value: '420', label: 'self-help groups' }],
@@ -140,7 +132,6 @@ export const ngos = [
     email: 'join@balankur.example',
     foundedYear: 2008,
     causes: ['child-welfare'],
-    verified: true,
     legalType: 'trust',
     mission: 'A safe home and a school place for every child on Kolkata’s streets.',
     impact: [
@@ -160,7 +151,6 @@ export const ngos = [
     email: 'respond@rahat.example',
     foundedYear: 2013,
     causes: ['disaster-relief'],
-    verified: true,
     legalType: 'trust',
     mission: 'Help on the ground within 48 hours of any disaster in eastern India.',
     impact: [
@@ -181,7 +171,6 @@ export const ngos = [
     email: 'care@pashumitra.example',
     foundedYear: 2014,
     causes: ['animal-welfare'],
-    verified: true,
     legalType: 'society',
     mission: 'No injured animal on Hyderabad’s streets left without care.',
     impact: [
@@ -201,7 +190,6 @@ export const ngos = [
     email: 'team@gaonsparsh.example',
     foundedYear: 2007,
     causes: ['rural-development'],
-    verified: true,
     legalType: 'trust',
     mission: 'Water and soil that let small farmers in Nashik stay on their land.',
     impact: [
@@ -222,7 +210,6 @@ export const ngos = [
     email: 'careers@neevlivelihoods.example',
     foundedYear: 2017,
     causes: ['rural-development', 'women-empowerment'],
-    verified: true,
     legalType: 'section8',
     mission: 'A fair price for what Jharkhand’s small farmers and women’s groups make.',
     impact: [{ value: '14', label: 'farmer producer companies' }, { value: '9,200', label: 'members' }],

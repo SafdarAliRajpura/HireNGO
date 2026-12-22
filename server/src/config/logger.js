@@ -3,7 +3,7 @@ import pino from 'pino'
 const env = process.env.NODE_ENV
 const level = process.env.LOG_LEVEL || (env === 'test' ? 'silent' : 'info')
 
-/** "GET /api/v1/jobs 200 in 42ms" for request lines; other lines keep their message. */
+/** "GET /api/v1/opportunities 200 in 42ms" for request lines; other lines keep their message. */
 function devLine(log, messageKey) {
   if (!log.req) return log[messageKey]
   return `${log.req.method} ${log.req.url} ${log.res?.statusCode ?? ''} in ${log.responseTime ?? '?'}ms`

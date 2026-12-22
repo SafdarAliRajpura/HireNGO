@@ -55,8 +55,8 @@ export default function JobCard({ job, from = '' }) {
         </ThreadLink>
       </h3>
       <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-fg-muted">
-        {job.ngo?.name}
-        {job.ngo?.verified && (
+        {job.organization?.name}
+        {job.organization?.verified && (
           <>
             <BadgeCheck className="size-4 shrink-0 text-leaf" />
             <span className="sr-only">({card.verified})</span>
@@ -88,7 +88,7 @@ export default function JobCard({ job, from = '' }) {
       <div className="mt-auto pt-6">
         <StitchLine className="text-border" />
         <p className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-fg-muted">
-          <span>{formatPosted(job.postedAt)}</span>
+          <span>{formatPosted(job.publishedAt)}</span>
           <span
             className={`inline-flex items-center gap-1.5 ${deadline.soon ? 'font-semibold text-madder' : ''}`}
           >

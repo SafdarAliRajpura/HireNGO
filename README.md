@@ -189,11 +189,11 @@ HireNGO/
 │       ├── controllers/            route handlers
 │       ├── emails/                 the woven layout every email uses (HTML and plain text) and the preview script
 │       ├── middleware/             request ids and logs, rate limit, origin check, validation, operator-key guard, sign-in and account-type checks, organization membership, file uploads, the React build, 404, errors
-│       ├── models/                 Mongoose models: Ngo, Job, TalentProfile, Organization, Membership, Invite, File, SignInFailure
+│       ├── models/                 Mongoose models: Opportunity, TalentProfile, Organization, Membership, Invite, File, SignInFailure
 │       ├── routes/                 /api router, /api/v1 router and route modules
 │       ├── rules/                  business rules with unit tests: the profile completeness score and its checklist
-│       ├── seed/                   sample NGOs and jobs, demo accounts, the loader and the seed script
-│       ├── services/               email sending (an outbox in tests, the log in development, Brevo when it is set up) the open-roles query the listing and "Roles for you" share, the public NGO profiles (who is listed, their open roles and logo links), the wrong-password count that locks sign-in for an email address, and file storage (memory, or an S3-compatible bucket) with its records
+│       ├── seed/                   sample NGOs and their roles, demo accounts, the loader and the seed script
+│       ├── services/               email sending (an outbox in tests, the log in development, Brevo when it is set up) the open-roles query the listing and "Roles for you" share, keeping each role's listing and NGO name in step with its organization, the public NGO profiles (who is listed, their open roles and logo links), the wrong-password count that locks sign-in for an email address, and file storage (memory, or an S3-compatible bucket) with its records
 │       ├── utils/                  HTTP errors, validation errors, slugs, file types and names, device names from browsers
 │       └── validation/             Zod schemas for requests
 └── docs/                           product plan, MVP spec, decision records and images for this README
@@ -338,7 +338,7 @@ You need a Render account (sign in with GitHub), your Atlas cluster, a [Brevo](h
    Remove-Item Env:MONGODB_URI, Env:DEMO_PASSWORD
    ```
 
-   Single quotes keep a `$` in a password as typed. The check must print `True` before you seed. Values set in the terminal win over `server/.env`, so the seed touches the demo database only. It should end with `Seeded 12 NGOs and 24 jobs, and 12 NGOs in the directory.` and `Created 3 demo accounts: ...`; "bad auth" means the username or password in the connection string is wrong.
+   Single quotes keep a `$` in a password as typed. The check must print `True` before you seed. Values set in the terminal win over `server/.env`, so the seed touches the demo database only. It should end with `Seeded 12 NGOs with 24 roles.` and `Created 3 demo accounts: ...`; "bad auth" means the username or password in the connection string is wrong.
 
    In bash: `MONGODB_URI='<demo connection string>' DEMO_PASSWORD='<demo password>' npm run seed`.
 
@@ -441,7 +441,7 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | :-- | :-- | :-- |
 | root | `npm run dev:client` | Start the client dev server (`npm --prefix client run dev`) |
 | root | `npm run dev:server` | Start the API with auto-restart (`npm --prefix server run dev`) |
-| root | `npm run seed` | Load the sample NGOs and jobs, and the demo accounts (`npm --prefix server run seed`) |
+| root | `npm run seed` | Load the sample NGOs and their roles, and the demo accounts (`npm --prefix server run seed`) |
 | root | `npm run email:preview` | Write every email, with sample details, to HTML files to open in a browser (`npm --prefix server run email:preview`) |
 | root | `npm test` | Run the server tests, then the client tests |
 | root | `npm run lint` | Lint the server, then the client |
@@ -453,7 +453,7 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `client/` | `npm test` | Run the unit tests once (`npm run test:watch` keeps them running) |
 | `server/` | `npm run dev` | Start the API and restart it on changes (nodemon) |
 | `server/` | `npm start` | Start the API with Node |
-| `server/` | `npm run seed` | Replace the `ngos` and `jobs` collections with the sample data, list the sample NGOs in the directory, and the demo accounts when `DEMO_PASSWORD` is set |
+| `server/` | `npm run seed` | Replace the sample NGOs (as verified organizations) and their roles, and the demo accounts when `DEMO_PASSWORD` is set. Real organizations and their roles are left alone, and the old `ngos` and `jobs` collections are dropped |
 | `server/` | `npm run email:preview` | Write every email to HTML and text files in the system's temp folder, and print where |
 | `server/` | `npm test` | Run the API tests against an in-memory MongoDB (`npm run test:watch` keeps them running) |
 | `server/` | `npm run lint` | Lint the code and tests with oxlint |
@@ -467,7 +467,7 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/` | Home: hero, partner ribbon, impact metrics, How it works |
 | `/#search`, `/#partners`, `/#how-it-works` | Sections of the home page, used by the navbar, footer and buttons |
 | `/jobs` | Jobs and volunteering: search, filter by cause, city, type and work mode, sort and page through open roles. The filters sit in a sidebar beside the results; on phones and tablets a "Filters" button, showing how many are on, opens them above the results. Filters live in the URL, e.g. `/jobs?q=teacher&city=Pune&type=volunteer`; several causes repeat `category`, e.g. `/jobs?category=education&category=healthcare` |
-| `/jobs/:slug` | One role: the full description, an "Apply now" panel (it opens an email to the NGO) with buttons to share the role (copy link, WhatsApp, LinkedIn, X, email, and the device's own share sheet where the browser has one), the NGO (with "See their profile" when it is in the NGO directory) and more roles in the same cause |
+| `/jobs/:slug` | One role: the full description, an "Apply now" panel (it opens an email to the role's apply address, until applying on HireNGO arrives) with buttons to share the role (copy link, WhatsApp, LinkedIn, X, email, and the device's own share sheet where the browser has one), the NGO (with "See their profile" when it is in the NGO directory) and more roles in the same cause |
 | `/ngos` | NGO directory: every verified NGO from A to Z, with search, filters for cause and state, and pages. Filters live in the URL, e.g. `/ngos?q=pune&category=education&state=Maharashtra`; the state filter also finds NGOs that work there |
 | `/ngos/:slug` | One NGO's public profile: logo, mission, about, impact figures, causes, the states it works in, what HireNGO checked (with its badges), website and social pages, and its open roles. An NGO that is not verified, or is suspended or closed, gets a "This NGO is not listed" page |
 | `/about` | About Us, "The Weave" |
@@ -500,9 +500,9 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | Method | Endpoint | Description |
 | :-- | :-- | :-- |
 | `GET` | `/api/health` | Service and database status |
-| `GET` | `/api/v1/jobs` | Open roles, newest first, with search, filters and pages |
-| `GET` | `/api/v1/jobs/cities` | `{ cities }`: the cities that have open roles, A to Z, for the listing's city filter |
-| `GET` | `/api/v1/jobs/:slug` | One role with its NGO, plus up to three open roles in the same cause |
+| `GET` | `/api/v1/opportunities` | Open roles, newest first, with search, filters and pages |
+| `GET` | `/api/v1/opportunities/cities` | `{ cities }`: the cities that have open roles, A to Z, for the listing's city filter |
+| `GET` | `/api/v1/opportunities/:slug` | One role with its NGO, plus up to three open roles in the same cause |
 | `GET` | `/api/v1/ngos` | Public. Verified, active NGOs by name, with search, filters and pages |
 | `GET` | `/api/v1/ngos/:slug` | Public. One NGO's profile and its open roles, newest first. `404 NGO_NOT_FOUND` unless it is verified and active |
 | `GET` | `/api/v1/ngos/:slug/logo` | Public. Redirects to a five-minute link to a listed NGO's logo, or `404` |
@@ -555,7 +555,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 }
 ```
 
-`GET /api/v1/jobs` takes these query parameters, all optional. It lists only open roles whose closing date has not passed.
+`GET /api/v1/opportunities` takes these query parameters, all optional. It lists only open roles of verified, active NGOs whose closing date has not passed. (Roles were jobs until Phase 2; `/api/v1/jobs` is gone, and the pages stay at `/jobs`.)
 
 | Parameter | Values | Default |
 | :-- | :-- | :-- |
@@ -570,7 +570,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 
 ```json
 {
-  "items": [{ "title": "Mathematics Teaching Fellow", "slug": "mathematics-teaching-fellow-vidya-deep", "ngo": { "name": "Vidya Deep Collective", "verified": true }, "...": "..." }],
+  "items": [{ "title": "Mathematics Teaching Fellow", "slug": "mathematics-teaching-fellow-vidya-deep", "organization": { "name": "Vidya Deep Collective", "verified": true }, "publishedAt": "2026-12-20T10:00:00.000Z", "...": "..." }],
   "total": 24,
   "page": 1,
   "pages": 2,
@@ -578,7 +578,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 }
 ```
 
-An unknown parameter or value returns `400 VALIDATION_FAILED`, with a message for each field; an unknown cause lists the allowed ones. `GET /api/v1/jobs/:slug` returns `{ "job": { ... }, "related": [ ... ] }`, or `404 NOT_FOUND` when there is no such role. The role's `ngo.profile` is `true` when its NGO has a public profile at `/ngos/:slug`.
+An unknown parameter or value returns `400 VALIDATION_FAILED`, with a message for each field; an unknown cause lists the allowed ones. `GET /api/v1/opportunities/:slug` returns `{ "opportunity": { ... }, "related": [ ... ] }`, or `404 NOT_FOUND` when there is no such role. It shows a role while it is listed and, once published, after it closes; drafts, roles in review and roles of a suspended NGO answer `404`. The role carries `applyEmail`, where "Apply now" sends people until applying on HireNGO arrives; the NGO's own contact details never leave the server. Its `organization.profile` is `true` when the NGO has a public profile at `/ngos/:slug`.
 
 `GET /api/v1/ngos` lists the NGOs whose verification is approved and that are neither suspended nor closed, by name. Its query parameters are all optional.
 
@@ -590,7 +590,7 @@ An unknown parameter or value returns `400 VALIDATION_FAILED`, with a message fo
 | `page` | 1 to 1000 | `1` |
 | `limit` | 1 to 48 | `12` |
 
-Each NGO has `slug`, `name`, `city`, `state`, `causes`, `mission`, `description`, `badges`, `logoUrl` and `openRoles`, in the same `{ items, total, page, pages, limit }` shape as the jobs listing. `GET /api/v1/ngos/:slug` returns `{ "ngo": { ... }, "roles": [ ... ] }`: the profile adds `legalType`, `foundedYear`, `impact`, `statesServed`, `website` and `social`, and never the contact details, verification details or documents. Until NGOs post roles on HireNGO, only the sample NGOs the seed lists have open roles.
+Each NGO has `slug`, `name`, `city`, `state`, `causes`, `mission`, `description`, `badges`, `logoUrl` and `openRoles`, in the same `{ items, total, page, pages, limit }` shape as the jobs listing. `GET /api/v1/ngos/:slug` returns `{ "ngo": { ... }, "roles": [ ... ] }`: the profile adds `legalType`, `foundedYear`, `impact`, `statesServed`, `website` and `social`, and never the contact details, verification details or documents.
 
 `PUT /api/v1/me/profile` takes onboarding's fields as a whole: one left out is saved empty, the editor's other fields stay as they are, and unknown fields are refused.
 
@@ -803,7 +803,7 @@ All copy, numbers and lists live in `client/src/data/`, so each of these is a da
 | **Stats** | `client/src/data/stats.js` | Sample figures, used by the hero, partner ribbon and impact metrics |
 | **Advisors** | `client/src/data/advisors.js` | A fictional advisory board |
 | **Legal text** | `client/src/data/legal/terms.js` and `privacy.js` | Placeholder text, to be replaced with text approved by a legal team |
-| **Sample NGOs and roles** | `server/src/seed/ngos.js` and `jobs.js` | Twelve fictional NGOs (the partner names) and 24 fictional roles. Their emails use `.example` addresses, so "Apply now" emails go nowhere real |
+| **Sample NGOs and roles** | `server/src/seed/organizations.js` and `opportunities.js` | Twelve fictional NGOs (the partner names) and 24 fictional roles. Their emails use `.example` addresses, so "Apply now" emails go nowhere real |
 | Story milestones | `client/src/data/milestones.js` | A sample timeline for the About page |
 | Contact details | `client/src/data/site.js` | `hello@hirengo.example` is a placeholder address |
 | Social links | `client/src/data/socials.js` | Every link points to `#` for now |
@@ -849,6 +849,7 @@ The road from here to a full application is written up in two documents:
 - [x] Account settings at `/app/settings`, `/org/settings` and `/admin/settings`: the name, changing the password (with an email to say it changed, also after a reset), the devices signed in with sign-out for each, and "Sign out everywhere". Changing the email address, email preferences, and downloading or deleting data come later
 - [x] The rest of the Week 1 brief: a city filter, the filters in a sidebar beside the results (behind a "Filters" button on phones), the sort beside the results, buttons to share each role, and "Apply now"
 - [x] The last of Phase 1: five wrong passwords lock sign-in for an email address for 15 minutes, staff sessions end 12 hours after sign-in, and the owner can close the organization from `/org/team`
+- [x] Phase 2, step 1: roles are now opportunities that belong to organizations, with draft, in review, open, paused and closed statuses. They are listed only while open and their NGO is verified and active, approving or revoking an NGO lists or unlists its roles, and closing an NGO closes them. The API moved to `/api/v1/opportunities`
 
 Later in the plan:
 

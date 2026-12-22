@@ -1,7 +1,7 @@
 import { JOB_TYPES } from '../constants/jobOptions.js'
 import { RECOMMENDED_ROLES } from '../constants/talentProfile.js'
 import TalentProfile from '../models/TalentProfile.js'
-import { categoryFilter, findJobCards, openFilter } from '../services/openJobs.js'
+import { categoryFilter, findRoleCards, openFilter } from '../services/openRoles.js'
 
 /**
  * GET /api/v1/me/recommendations (talent)
@@ -19,7 +19,7 @@ export async function getRecommendations(req, res) {
   const filter = openFilter()
   if (causes.length > 0) filter.category = categoryFilter(causes)
   if (type) filter.type = type
-  const { items, total } = await findJobCards(filter, { limit: RECOMMENDED_ROLES })
+  const { items, total } = await findRoleCards(filter, { limit: RECOMMENDED_ROLES })
 
   res.set('Cache-Control', 'no-store')
   res.json({ items, total, filters: { causes, type } })

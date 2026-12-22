@@ -54,7 +54,7 @@ export default function ShareRole({ job }) {
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const url = `${window.location.origin}/jobs/${job.slug}`
-  const text = copy.text(job.title, job.ngo.name)
+  const text = copy.text(job.title, job.organization.name)
   const links = [
     {
       id: 'whatsapp',

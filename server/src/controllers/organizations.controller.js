@@ -4,6 +4,7 @@ import File from '../models/File.js'
 import Membership from '../models/Membership.js'
 import Organization from '../models/Organization.js'
 import { FILE_FIELDS, fileView, removeFile, storeUpload } from '../services/files.js'
+import { syncOrganizationName } from '../services/roleListing.js'
 import httpError from '../utils/httpError.js'
 import slugify from '../utils/slugify.js'
 import { validationError } from '../utils/validation.js'
@@ -128,11 +129,17 @@ export async function getOrganization(req, res) {
   await send(res, req.organization._id, req.membership.role)
 }
 
-/** PATCH /api/v1/orgs/:orgId (owner or admin): changes the profile fields in the body. */
+/**
+ * PATCH /api/v1/orgs/:orgId (owner or admin): changes the profile fields in the body. A new name
+ * is copied onto the organization's roles, which search by it.
+ */
 export async function updateOrganization(req, res) {
-  req.organization.set(req.valid.body)
-  await req.organization.save()
-  await send(res, req.organization._id, req.membership.role)
+  const org = req.organization
+  org.set(req.valid.body)
+  const renamed = org.isModified('name')
+  await org.save()
+  if (renamed) await syncOrganizationName(org)
+  await send(res, org._id, req.membership.role)
 }
 
 /** PUT /api/v1/orgs/:orgId/logo (owner or admin): a PNG, JPG or WebP up to 1 MB replaces the logo. */

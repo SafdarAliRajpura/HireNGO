@@ -35,8 +35,8 @@ export const categories = optional(
 export const CITY_MAX_LENGTH = 60
 const cityMessage = `city must be a single city name of up to ${CITY_MAX_LENGTH} characters.`
 
-/** GET /api/v1/jobs. Unknown parameters are refused. */
-export const listJobsQuery = z.strictObject({
+/** GET /api/v1/opportunities. Unknown parameters are refused. */
+export const listOpportunitiesQuery = z.strictObject({
   q: optional(z.string({ error: 'q must be a single search term.' })),
   category: categories,
   city: optional(z.string({ error: cityMessage }).trim().max(CITY_MAX_LENGTH, cityMessage)),

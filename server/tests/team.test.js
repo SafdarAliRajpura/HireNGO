@@ -7,9 +7,11 @@ import { TEAM_ACTIONS, TEAM_MAX_MEMBERS, TEAM_MAX_PENDING_INVITES } from '../src
 import AuditLog from '../src/models/AuditLog.js'
 import Invite from '../src/models/Invite.js'
 import Membership from '../src/models/Membership.js'
+import Opportunity from '../src/models/Opportunity.js'
 import Organization from '../src/models/Organization.js'
 import { confirmedAccount, createAuthApp, lastEmailTo, linkIn } from './helpers/authApp.js'
 import { useTestDatabase } from './helpers/database.js'
+import { addRole } from './helpers/roles.js'
 
 useTestDatabase()
 
@@ -460,6 +462,32 @@ describe('closing the organization', () => {
     const again = await owner.client.post('/api/v1/orgs', { ...BODY, name: `${owner.org.name} Again` })
     expect(again.status).toBe(201)
     expect((await owner.client.post(closePath(owner), { name: owner.org.name })).status).toBe(404)
+  })
+
+  it('closes its roles too, except drafts, which were never public', async () => {
+    const owner = await team()
+    await Organization.updateOne({ _id: owner.org.id }, { $set: { 'verification.status': 'verified' } })
+    const { slug } = await Organization.findById(owner.org.id).lean()
+    const open = await addRole(slug, { title: `Open Role ${slug}` })
+    const paused = await addRole(slug, { title: `Paused Role ${slug}`, status: 'paused', listed: false, pausedAt: new Date() })
+    const draft = await addRole(slug, { title: `Draft Role ${slug}`, status: 'draft', listed: false, publishedAt: null })
+    const filled = await addRole(slug, { title: `Filled Role ${slug}`, status: 'closed', listed: false, closedReason: 'filled' })
+
+    expect((await owner.client.post(closePath(owner), { name: owner.org.name })).status).toBe(200)
+
+    const after = async (role) => Opportunity.findById(role._id).lean()
+    for (const role of [open, paused]) {
+      expect(await after(role)).toMatchObject({ status: 'closed', closedReason: 'ngo', listed: false, closedAt: expect.any(Date) })
+    }
+    expect(await after(draft)).toMatchObject({ status: 'draft' })
+    expect(await after(filled)).toMatchObject({ closedReason: 'filled' })
+    const entry = await AuditLog.findOne({ 'target.id': owner.org.id, action: TEAM_ACTIONS.close }).lean()
+    expect(entry.data.rolesClosed).toBe(2)
+
+    // The closed role's page still answers, without a link to the profile that is gone.
+    const page = await request(app).get(`/api/v1/opportunities/${open.slug}`)
+    expect(page.status).toBe(200)
+    expect(page.body.opportunity).toMatchObject({ status: 'closed', organization: { profile: false } })
   })
 
   it.each([

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { MAX_LIMIT, MAX_PAGE } from '../constants/paging.js'
 import { INDIAN_STATES } from '../constants/places.js'
-import { categories, optional, wholeNumber } from './jobs.schemas.js'
+import { categories, optional, wholeNumber } from './opportunities.schemas.js'
 
 /** GET /api/v1/ngos. Unknown parameters are refused. */
 export const listNgosQuery = z.strictObject({

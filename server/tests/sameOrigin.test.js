@@ -6,8 +6,8 @@ import { DEV_APP_URL } from '../src/config/appUrl.js'
 
 const app = createApp()
 
-// No route takes a POST at /api/v1/jobs yet, so a request that passes the check ends in 404.
-const PATH = '/api/v1/jobs'
+// No route takes a POST at /api/v1/opportunities yet, so a request that passes the check ends in 404.
+const PATH = '/api/v1/opportunities'
 
 describe('origin check on POST, PUT, PATCH and DELETE', () => {
   it.each(['post', 'put', 'patch', 'delete'])('lets %s from the site through', async (method) => {

@@ -31,7 +31,7 @@ describe('error format', () => {
   })
 
   it('answers malformed JSON with 400 BAD_REQUEST', async () => {
-    const res = await post('/api/v1/jobs')
+    const res = await post('/api/v1/opportunities')
       .set('Content-Type', 'application/json')
       .send('{"title":')
     expect(res.status).toBe(400)
@@ -39,7 +39,7 @@ describe('error format', () => {
   })
 
   it('answers an oversized body with 413', async () => {
-    const res = await post('/api/v1/jobs')
+    const res = await post('/api/v1/opportunities')
       .set('Content-Type', 'application/json')
       .send(JSON.stringify({ text: 'x'.repeat(1_100_000) }))
     expect(res.status).toBe(413)
@@ -49,14 +49,14 @@ describe('error format', () => {
   it.each([{ $where: 'sleep(1000)' }, { title: { $gt: '' } }, { list: [{ 'a.b': 1 }] }])(
     'refuses operator keys in the body: %j',
     async (body) => {
-      const res = await post('/api/v1/jobs').send(body)
+      const res = await post('/api/v1/opportunities').send(body)
       expect(res.status).toBe(400)
       expect(res.body.code).toBe('BAD_REQUEST')
     },
   )
 
   it('lets ordinary bodies through to routing', async () => {
-    const res = await post('/api/v1/jobs').send({ title: 'Teacher', tags: ['a', 'b'] })
+    const res = await post('/api/v1/opportunities').send({ title: 'Teacher', tags: ['a', 'b'] })
     expect(res.status).toBe(404)
   })
 })
@@ -107,9 +107,9 @@ describe('rate limit', () => {
   })
 })
 
-describe('GET /api/v1/jobs query checks', () => {
+describe('GET /api/v1/opportunities query checks', () => {
   it('refuses an unknown cause, naming the allowed ones', async () => {
-    const res = await request(app).get('/api/v1/jobs?category=space')
+    const res = await request(app).get('/api/v1/opportunities?category=space')
     expect(res.status).toBe(400)
     expect(res.body.code).toBe('VALIDATION_FAILED')
     expect(res.body.fields.category).toMatch(/^Unknown category\. Use one of: education, healthcare/)
@@ -129,13 +129,13 @@ describe('GET /api/v1/jobs query checks', () => {
     ['category=education&category=space', 'category'],
     ['utm_source=mail', 'utm_source'],
   ])('refuses %s', async (query, field) => {
-    const res = await request(app).get(`/api/v1/jobs?${query}`)
+    const res = await request(app).get(`/api/v1/opportunities?${query}`)
     expect(res.status).toBe(400)
     expect(Object.keys(res.body.fields)).toEqual([field])
   })
 
   it('lists every problem at once', async () => {
-    const res = await request(app).get('/api/v1/jobs?category=space&page=0')
+    const res = await request(app).get('/api/v1/opportunities?category=space&page=0')
     expect(res.status).toBe(400)
     expect(res.body.message).toBe('Some details need fixing.')
     expect(Object.keys(res.body.fields).sort()).toEqual(['category', 'page'])

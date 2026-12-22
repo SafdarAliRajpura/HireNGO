@@ -2,7 +2,7 @@ import mongoose from 'mongoose'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import errorHandler from '../src/middleware/errorHandler.js'
-import Job from '../src/models/Job.js'
+import Opportunity from '../src/models/Opportunity.js'
 import httpError from '../src/utils/httpError.js'
 
 /** Runs the handler with a stand-in response and returns what it sent. */
@@ -56,7 +56,7 @@ describe('errorHandler', () => {
   })
 
   it('turns a Mongoose validation error into field messages', async () => {
-    const error = await new Job({ type: 'job', mode: 'on-site' }).validate().catch((err) => err)
+    const error = await new Opportunity({ type: 'job', mode: 'on-site' }).validate().catch((err) => err)
     const { res } = handle(error)
     expect(res.statusCode).toBe(400)
     expect(res.body.code).toBe('VALIDATION_FAILED')

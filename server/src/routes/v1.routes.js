@@ -1,9 +1,9 @@
 import { Router } from 'express'
 import adminRoutes from './admin.routes.js'
 import filesRoutes from './files.routes.js'
-import jobsRoutes from './jobs.routes.js'
 import meRoutes from './me.routes.js'
 import ngosRoutes from './ngos.routes.js'
+import opportunitiesRoutes from './opportunities.routes.js'
 import organizationsRoutes from './organizations.routes.js'
 import teamRoutes from './team.routes.js'
 
@@ -11,7 +11,7 @@ import teamRoutes from './team.routes.js'
 // endpoints under /api/v1/auth are mounted in app.js, before the JSON body parser.
 const router = Router()
 
-router.use(jobsRoutes)
+router.use(opportunitiesRoutes)
 router.use(ngosRoutes)
 router.use(meRoutes)
 router.use(organizationsRoutes)

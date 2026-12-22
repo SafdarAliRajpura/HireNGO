@@ -55,7 +55,7 @@ export function toSearchParams(filters) {
 export function toApiPath(filters) {
   const params = toSearchParams(filters)
   params.set('limit', String(JOBS_PER_PAGE))
-  return `/jobs?${params}`
+  return `/opportunities?${params}`
 }
 
 /** True when any filter other than the sort order is set. */

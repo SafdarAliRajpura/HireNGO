@@ -14,6 +14,7 @@ import { teamInvite } from '../emails/team.js'
 import AuditLog from '../models/AuditLog.js'
 import Invite from '../models/Invite.js'
 import Membership from '../models/Membership.js'
+import Opportunity from '../models/Opportunity.js'
 import Organization from '../models/Organization.js'
 import { recordAudit, usersById } from '../services/audit.js'
 import { sendEmail } from '../services/mailer.js'
@@ -244,15 +245,19 @@ export async function transferOwnership(req, res) {
   noStore(res).json(await teamView(orgId, req.user.id))
 }
 
+// The roles that close with the organization. Drafts stay drafts: they were never public.
+const ROLES_THAT_CLOSE = ['open', 'paused', 'in_review']
+
 /** A name as people type it: spaces tidied, case ignored. */
 const sameName = (a, b) => a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase()
 
 /**
  * POST /api/v1/orgs/:orgId/close (owner) { name }
  * Closes the organization for good, once the owner has typed its name. Its profile leaves the
- * directory, everyone leaves the team (so each can start or join another organization), the
- * invites still open are withdrawn, and the audit log keeps who was on the team. The record
- * itself stays, closed, for the audit log and the staff. Answers 200 { closed: true }.
+ * directory, its roles close (reason `ngo`) and leave the listing, everyone leaves the team (so
+ * each can start or join another organization), the invites still open are withdrawn, and the
+ * audit log keeps who was on the team. The record itself stays, closed, for the audit log and
+ * the staff. Answers 200 { closed: true }.
  */
 export async function closeOrganization(req, res) {
   const org = req.organization
@@ -270,6 +275,11 @@ export async function closeOrganization(req, res) {
     if (!closed) {
       throw httpError(409, 'This organization is suspended or closed already.', { code: 'ORGANIZATION_NOT_ACTIVE' })
     }
+    const rolesClosed = await Opportunity.updateMany(
+      { organization: org._id, status: { $in: ROLES_THAT_CLOSE } },
+      { $set: { status: 'closed', closedReason: 'ngo', closedAt: now, listed: false } },
+      { session },
+    )
     const members = await Membership.find({ organization: org._id }, { user: 1, role: 1 }).session(session).lean()
     await Membership.deleteMany({ organization: org._id }, { session })
     const withdrawn = await Invite.updateMany(
@@ -285,6 +295,7 @@ export async function closeOrganization(req, res) {
         data: {
           members: members.map((member) => ({ userId: member.user, role: member.role })),
           invitesWithdrawn: withdrawn.modifiedCount,
+          rolesClosed: rolesClosed.modifiedCount,
         },
       },
       { session },

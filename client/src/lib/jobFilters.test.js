@@ -80,7 +80,7 @@ describe('toSearchParams', () => {
 
 describe('toApiPath', () => {
   it('asks for one page of results', () => {
-    expect(toApiPath({ ...DEFAULTS, category: ['education'] })).toBe(`/jobs?category=education&limit=${JOBS_PER_PAGE}`)
+    expect(toApiPath({ ...DEFAULTS, category: ['education'] })).toBe(`/opportunities?category=education&limit=${JOBS_PER_PAGE}`)
   })
 })
 

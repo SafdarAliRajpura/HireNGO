@@ -4,11 +4,13 @@ import request from 'supertest'
 import { beforeAll, describe, expect, it } from 'vitest'
 import File from '../src/models/File.js'
 import Membership from '../src/models/Membership.js'
+import Opportunity from '../src/models/Opportunity.js'
 import Organization from '../src/models/Organization.js'
 import { memoryObjects } from '../src/services/storage.js'
 import { confirmedAccount, createAuthApp } from './helpers/authApp.js'
 import { useTestDatabase } from './helpers/database.js'
 import { JPEG, PDF, PNG, WEBP, sized } from './helpers/files.js'
+import { addRole } from './helpers/roles.js'
 
 useTestDatabase()
 
@@ -170,6 +172,14 @@ describe('reading and changing it', () => {
     expect(res.status).toBe(200)
     expect(res.body.organization).toMatchObject({ city: 'Navi Mumbai', website: '', name: 'Changing Times', state: 'Maharashtra' })
     expect((await client.patch(`/api/v1/orgs/${org.id}`, {})).status).toBe(400)
+  })
+
+  it('copies a new name onto its roles, which search by it', async () => {
+    const { client, org } = await withOrganization({ ...BODY, name: 'Old Loom Trust' })
+    const role = await addRole(org.slug, { title: 'Weaving Volunteer' })
+    const res = await client.patch(`/api/v1/orgs/${org.id}`, { name: 'New Loom Trust' })
+    expect(res.status).toBe(200)
+    expect((await Opportunity.findById(role._id).lean()).organizationName).toBe('New Loom Trust')
   })
 
   it('keeps the path of a website, and no trailing slash on a bare one', async () => {

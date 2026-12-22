@@ -16,6 +16,7 @@ import Organization from '../models/Organization.js'
 import { recordAudit, usersById } from '../services/audit.js'
 import { FILE_FIELDS, fileView } from '../services/files.js'
 import { sendEmail } from '../services/mailer.js'
+import { syncListing } from '../services/roleListing.js'
 import httpError from '../utils/httpError.js'
 import { validationError } from '../utils/validation.js'
 
@@ -285,6 +286,8 @@ async function decide(req, res, { decision, from, apply, extra = {}, email }) {
     org.verification.reviewedAt = new Date()
     org.verification.reviewedBy = req.user.id
     await org.save({ session })
+    // Approval lists its open roles; a revocation takes them out of the listing.
+    await syncListing(org, { session })
     await recordAudit(
       req,
       {

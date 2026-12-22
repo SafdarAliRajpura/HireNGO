@@ -75,8 +75,7 @@ const verificationSchema = new mongoose.Schema(
 )
 
 // An NGO on HireNGO, made in NGO onboarding by its Owner (docs/MVP_SPEC.md, 7.3). Only verified,
-// active organizations will have a public profile. The sample NGOs behind the listed roles are
-// still the Ngo model until the move in 7.16.
+// active organizations have a public profile, and only their open roles are listed.
 const organizationSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: ORG_NAME_MAX_LENGTH },

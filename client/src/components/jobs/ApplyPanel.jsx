@@ -10,15 +10,15 @@ const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
 
 /**
- * The apply card: pay, closing date and an "Apply now" button that opens an email to the NGO
- * with the role in the subject. Once a role closes, the button gives way to a notice. Below,
- * the buttons to share the role.
+ * The apply card: pay, closing date and an "Apply now" button that opens an email to the role's
+ * apply address with the role in the subject, until applying on HireNGO arrives. Once a role
+ * closes, the button gives way to a notice. Below, the buttons to share the role.
  */
 export default function ApplyPanel({ job, headingId }) {
   const open = isOpen(job)
   const pay = payParts(job.pay)
   const deadline = formatDeadline(job)
-  const mailto = `mailto:${job.ngo.email}?subject=${encodeURIComponent(copy.apply.subject(job.title))}`
+  const mailto = `mailto:${job.applyEmail}?subject=${encodeURIComponent(copy.apply.subject(job.title))}`
 
   return (
     <section
@@ -60,7 +60,7 @@ export default function ApplyPanel({ job, headingId }) {
             <Clock className="size-4 shrink-0" />
             {copy.apply.posted}
           </dt>
-          <dd className="ml-auto text-right font-semibold text-fg">{formatDate(job.postedAt)}</dd>
+          <dd className="ml-auto text-right font-semibold text-fg">{formatDate(job.publishedAt)}</dd>
         </div>
         <div className="flex items-start gap-3">
           <dt className="flex items-center gap-2 text-fg-muted">

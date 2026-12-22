@@ -6,12 +6,14 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import AuditLog from '../src/models/AuditLog.js'
 import File from '../src/models/File.js'
 import Membership from '../src/models/Membership.js'
+import Opportunity from '../src/models/Opportunity.js'
 import Organization from '../src/models/Organization.js'
 import TalentProfile from '../src/models/TalentProfile.js'
 import { getOutbox } from '../src/services/mailer.js'
 import { confirmedAccount, createAuthApp, lastEmailTo } from './helpers/authApp.js'
 import { useTestDatabase } from './helpers/database.js'
 import { PDF, PNG } from './helpers/files.js'
+import { addRole } from './helpers/roles.js'
 
 useTestDatabase()
 
@@ -386,6 +388,28 @@ describe('revoking (A-05)', () => {
     const seen = (await ngo.get('/api/v1/me/organization')).body.organization
     expect(seen.badges).toEqual([])
     expect(seen.verification.reason).toBe('The FCRA number belongs to another trust.')
+  })
+})
+
+describe('the organization’s roles', () => {
+  it('are listed once it is approved, and leave the listing when it is revoked', async () => {
+    const { org } = await pendingOrganization({ documents: ['registration'] })
+    const { client } = await staffAccount()
+    // An open role waiting for the organization to be verified, and a draft.
+    const open = await addRole(org.slug, { title: `Waiting Role ${org.slug}`, listed: false })
+    const draft = await addRole(org.slug, { title: `Draft Role ${org.slug}`, status: 'draft', listed: false, publishedAt: null })
+    const listed = async () => (await Opportunity.findById(open._id).lean()).listed
+    const search = async () => (await request(app).get(`/api/v1/opportunities?q=waiting%20role%20${org.slug}`)).body.total
+
+    expect(await search()).toBe(0)
+    await client.post(`${ADMIN}/${org.id}/approve`, { badges: [] })
+    expect(await listed()).toBe(true)
+    expect(await search()).toBe(1)
+    expect((await Opportunity.findById(draft._id).lean()).listed).toBe(false)
+
+    await client.post(`${ADMIN}/${org.id}/revoke`, { reason: 'mismatch', note: 'The registration number belongs to another trust.' })
+    expect(await listed()).toBe(false)
+    expect(await search()).toBe(0)
   })
 })
 

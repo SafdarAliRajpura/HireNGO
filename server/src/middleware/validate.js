@@ -7,7 +7,7 @@ const PARTS = ['params', 'query', 'body']
  * req.valid (Express 5 makes req.query read-only). Any failure becomes one 400 VALIDATION_FAILED
  * error listing every field that needs fixing.
  *
- *   router.get('/jobs', validate({ query: listJobsQuery }), listJobs)
+ *   router.get('/opportunities', validate({ query: listOpportunitiesQuery }), listOpportunities)
  */
 export default function validate(schemas) {
   return function validateRequest(req, res, next) {
