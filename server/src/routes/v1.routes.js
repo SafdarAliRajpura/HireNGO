@@ -4,6 +4,7 @@ import filesRoutes from './files.routes.js'
 import meRoutes from './me.routes.js'
 import ngosRoutes from './ngos.routes.js'
 import opportunitiesRoutes from './opportunities.routes.js'
+import orgOpportunitiesRoutes from './orgOpportunities.routes.js'
 import organizationsRoutes from './organizations.routes.js'
 import teamRoutes from './team.routes.js'
 
@@ -16,6 +17,7 @@ router.use(ngosRoutes)
 router.use(meRoutes)
 router.use(organizationsRoutes)
 router.use(teamRoutes)
+router.use(orgOpportunitiesRoutes)
 router.use(filesRoutes)
 router.use(adminRoutes)
 

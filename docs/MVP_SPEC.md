@@ -1194,11 +1194,12 @@ As built, `/ngos` and `/ngos/:slug`: the directory lists organizations whose ver
 | POST | `/orgs/:orgId/opportunities/:id/pause` | Member | Pauses |
 | POST | `/orgs/:orgId/opportunities/:id/resume` | Member | Resumes |
 | POST | `/orgs/:orgId/opportunities/:id/close` | Member | `{ reason: "filled" or "ngo", message }`; the optional message goes to active applicants |
+| POST | `/orgs/:orgId/opportunities/:id/duplicate` | Member | A new draft with the role's content; a closed role is reused this way |
 | GET | `/me/saved` | Talent | Saved roles |
 | PUT | `/me/saved/:opportunityId` | Talent | Saves a role; safe to repeat |
 | DELETE | `/me/saved/:opportunityId` | Talent | Unsaves it |
 
-As built so far: the listing is `GET /opportunities` and `GET /opportunities/:slug`. It takes `q`, `category`, `city`, `type`, `mode`, `sort`, `page` and `limit`, and `GET /opportunities/cities` lists the cities with open roles in place of facet counts. A role's page shows while it is listed and, once published, after it closes (with no 90-day limit yet); drafts, roles in review and roles of a suspended organization answer 404.
+As built so far: the listing is `GET /opportunities` and `GET /opportunities/:slug`. It takes `q`, `category`, `city`, `type`, `mode`, `sort`, `page` and `limit`, and `GET /opportunities/cities` lists the cities with open roles in place of facet counts. A role's page shows while it is listed and, once published, after it closes (with no 90-day limit yet); drafts, roles in review and roles of a suspended organization answer 404. The roles page (`/org/opportunities`) uses `GET /orgs/:orgId/opportunities` (`status` and `page`, 20 to a page, the latest change first, with `counts` for each status and `all`), `pause`, `resume`, `close`, `duplicate` and `DELETE`. Any member may use them, as the table in section 2 allows Recruiters to close roles. A move the status table forbids, a resume past the deadline, or a role another request moved first gets `409 INVALID_TRANSITION`; a role of another organization gets `404` (N-16). `close` takes only `reason` until applications arrive. A copy keeps everything the NGO wrote, gets a new slug, and keeps the deadline while it is ahead (otherwise 30 days from now). Each change is saved in one transaction with an audit entry (`opportunity.pause`, `.resume`, `.close`, `.delete` or `.duplicate`).
 
 ### 8.6 Applications
 

@@ -8,11 +8,12 @@ import TalentHome from '../../pages/app/TalentHome.jsx'
 import AppLayout from './AppLayout.jsx'
 import RequireAccount from './RequireAccount.jsx'
 
-// The profile editors, the verification pages, the admin pages and settings are large or opened
-// less often, so each loads on its own.
+// The profile editors, the verification pages, the roles page, the admin pages and settings are
+// large or opened less often, so each loads on its own.
 const NgoProfile = lazy(() => import('../../pages/app/NgoProfile.jsx'))
 const NgoVerification = lazy(() => import('../../pages/app/NgoVerification.jsx'))
 const NgoTeam = lazy(() => import('../../pages/app/NgoTeam.jsx'))
+const NgoOpportunities = lazy(() => import('../../pages/app/NgoOpportunities.jsx'))
 const TalentProfile = lazy(() => import('../../pages/app/TalentProfile.jsx'))
 const AdminVerifications = lazy(() => import('../../pages/app/AdminVerifications.jsx'))
 const AdminVerification = lazy(() => import('../../pages/app/AdminVerification.jsx'))
@@ -21,7 +22,14 @@ const AccountSettings = lazy(() => import('../../pages/app/AccountSettings.jsx')
 // The pages that are built, by area and navigation item. The rest are placeholders (AreaPage).
 const BUILT = {
   talent: { home: TalentHome, profile: TalentProfile, settings: AccountSettings },
-  ngo: { overview: NgoHome, profile: NgoProfile, verification: NgoVerification, team: NgoTeam, settings: AccountSettings },
+  ngo: {
+    overview: NgoHome,
+    opportunities: NgoOpportunities,
+    profile: NgoProfile,
+    verification: NgoVerification,
+    team: NgoTeam,
+    settings: AccountSettings,
+  },
   staff: { verifications: AdminVerifications, settings: AccountSettings },
 }
 
