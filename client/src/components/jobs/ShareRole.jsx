@@ -2,6 +2,7 @@ import { SiWhatsapp, SiX } from '@icons-pack/react-simple-icons'
 import { Check, Link as LinkIcon, Mail, Share2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { pages } from '../../data/pages.js'
+import { copyText } from '../../lib/clipboard.js'
 import LinkedInIcon from '../icons/LinkedInIcon.jsx'
 import StitchBorder from '../thread/StitchBorder.jsx'
 
@@ -17,28 +18,6 @@ const RING =
 
 function canShareNatively() {
   return typeof navigator !== 'undefined' && typeof navigator.share === 'function'
-}
-
-// For browsers that refuse the clipboard API (an embedded browser, say): copy from a hidden text
-// box, then give focus back to the button. Returns whether it worked.
-function copyBySelecting(value) {
-  const returnFocus = document.activeElement
-  const box = document.createElement('textarea')
-  box.value = value
-  box.setAttribute('readonly', '')
-  box.style.position = 'fixed'
-  box.style.opacity = '0'
-  document.body.append(box)
-  box.select()
-  let copied = false
-  try {
-    copied = document.execCommand('copy')
-  } catch {
-    copied = false
-  }
-  box.remove()
-  returnFocus?.focus?.()
-  return copied
 }
 
 /**
@@ -81,12 +60,7 @@ export default function ShareRole({ job }) {
 
   async function copyLink() {
     clearTimeout(timer.current)
-    try {
-      await navigator.clipboard.writeText(url)
-      setCopied('done')
-    } catch {
-      setCopied(copyBySelecting(url) ? 'done' : 'failed')
-    }
+    setCopied((await copyText(url)) ? 'done' : 'failed')
     timer.current = setTimeout(() => setCopied(null), COPIED_FOR_MS)
   }
 

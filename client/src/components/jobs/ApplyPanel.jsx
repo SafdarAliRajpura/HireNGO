@@ -1,8 +1,10 @@
 import { CalendarDays, CircleAlert, Clock, Hourglass, Mail, Users } from 'lucide-react'
+import { useId, useState } from 'react'
 import { pages } from '../../data/pages.js'
 import { formatDate, formatDeadline, isOpen, payParts } from '../../lib/jobFormat.js'
 import StitchLine from '../thread/StitchLine.jsx'
 import WovenPattern from '../thread/WovenPattern.jsx'
+import HowToApply from './HowToApply.jsx'
 import ShareRole from './ShareRole.jsx'
 
 const copy = pages.jobDetail
@@ -10,15 +12,16 @@ const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
 
 /**
- * The apply card: pay, closing date and an "Apply now" button that opens an email to the role's
- * apply address with the role in the subject, until applying on HireNGO arrives. Once a role
- * closes, the button gives way to a notice. Below, the buttons to share the role.
+ * The apply card: pay, closing date and an "Apply now" button that opens "How to apply" below it:
+ * the role's apply address and ways to write the email, until applying on HireNGO arrives. Once a
+ * role closes, the button gives way to a notice. Below, the buttons to share the role.
  */
 export default function ApplyPanel({ job, headingId }) {
   const open = isOpen(job)
   const pay = payParts(job.pay)
   const deadline = formatDeadline(job)
-  const mailto = `mailto:${job.applyEmail}?subject=${encodeURIComponent(copy.apply.subject(job.title))}`
+  const howId = useId()
+  const [showHow, setShowHow] = useState(false)
 
   return (
     <section
@@ -81,14 +84,19 @@ export default function ApplyPanel({ job, headingId }) {
               {deadline.text}
             </p>
           )}
-          <a
-            href={mailto}
+          <button
+            type="button"
+            onClick={() => setShowHow((shown) => !shown)}
+            aria-expanded={showHow}
+            aria-controls={howId}
             className={`thread-shine mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-indigo ${FOCUS_RING}`}
           >
             <Mail className="size-4" />
             {copy.apply.action}
-          </a>
-          <p className="mt-3 text-xs text-fg-muted">{copy.apply.note}</p>
+          </button>
+          <div id={howId}>
+            {showHow ? <HowToApply job={job} /> : <p className="mt-3 text-xs text-fg-muted">{copy.apply.note}</p>}
+          </div>
         </>
       ) : (
         <p className="mt-5 flex items-start gap-2 text-sm font-semibold text-madder">
