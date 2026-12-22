@@ -418,3 +418,85 @@ describe('changing the team', () => {
     expect(String(entry.data.to)).toBe(String(member.user._id))
   })
 })
+
+describe('closing the organization', () => {
+  const closePath = (owner) => `/api/v1/orgs/${owner.org.id}/close`
+
+  it('closes it for good once the owner types its name, and everyone leaves the team', async () => {
+    const { owner, member } = await teamWithMember('admin')
+    const waiting = newAddress()
+    const token = await invite(owner, waiting)
+    // Listed in the directory until it closes.
+    await Organization.updateOne({ _id: owner.org.id }, { $set: { 'verification.status': 'verified' } })
+    const { slug } = await Organization.findById(owner.org.id).lean()
+    expect((await request(app).get(`/api/v1/ngos/${slug}`)).status).toBe(200)
+
+    const typed = `  ${owner.org.name.toUpperCase().replace(' ', '   ')} `
+    const res = await owner.client.post(closePath(owner), { name: typed })
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ closed: true })
+    expect(res.headers['cache-control']).toBe('no-store')
+
+    const org = await Organization.findById(owner.org.id).lean()
+    expect(org.status).toBe('closed')
+    expect(String(org.closure.by)).toBe(String(owner.user._id))
+    expect(org.closure.at).toBeInstanceOf(Date)
+    expect(await Membership.countDocuments({ organization: owner.org.id })).toBe(0)
+    expect((await request(app).get(`/api/v1/ngos/${slug}`)).status).toBe(404)
+
+    // The open invite is withdrawn, so its link no longer works.
+    expect((await Invite.findOne({ organization: owner.org.id, email: waiting }).lean()).revokedAt).toBeInstanceOf(Date)
+    expect((await request(app).get(`/api/v1/invites/${token}`)).body.invite.status).toBe('expired')
+
+    const entry = await AuditLog.findOne({ 'target.id': owner.org.id, action: TEAM_ACTIONS.close }).lean()
+    expect(entry.actorRole).toBe('owner')
+    expect(entry.data.invitesWithdrawn).toBe(1)
+    expect(entry.data.members.map((one) => one.role).sort()).toEqual(['admin', 'owner'])
+
+    // Neither belongs to it any more, so each may start or join another organization.
+    for (const person of [owner, member]) {
+      expect((await person.client.get('/api/v1/me/organization')).body).toEqual({ organization: null, role: null })
+    }
+    const again = await owner.client.post('/api/v1/orgs', { ...BODY, name: `${owner.org.name} Again` })
+    expect(again.status).toBe(201)
+    expect((await owner.client.post(closePath(owner), { name: owner.org.name })).status).toBe(404)
+  })
+
+  it.each([
+    ['the wrong name', { name: 'Some Other Trust' }, /^Type the name exactly as it is shown: Seva Trust \d+$/],
+    ['no name', {}, /^Type the name of the organization to confirm\.$/],
+    ['only spaces', { name: '   ' }, /^Type the name of the organization to confirm\.$/],
+  ])('refuses %s and changes nothing', async (_case, body, message) => {
+    const owner = await team()
+    const res = await owner.client.post(closePath(owner), body)
+    expect(res.status).toBe(400)
+    expect(res.body.code).toBe('VALIDATION_FAILED')
+    expect(res.body.fields.name).toMatch(message)
+    expect((await Organization.findById(owner.org.id).lean()).status).toBe('active')
+    expect(await Membership.countDocuments({ organization: owner.org.id })).toBe(1)
+  })
+
+  it.each(['admin', 'recruiter'])('lets only the owner close it, not an %s', async (role) => {
+    const { owner, member } = await teamWithMember(role)
+    const res = await member.client.post(closePath(owner), { name: owner.org.name })
+    expect(res.status).toBe(403)
+    expect(res.body).toEqual({ message: 'Only the owner can do this.', code: 'FORBIDDEN' })
+    expect((await Organization.findById(owner.org.id).lean()).status).toBe('active')
+  })
+
+  it('answers 404 to someone outside the team, and 401 to a visitor', async () => {
+    const owner = await team()
+    const stranger = await confirmedAccount(app, { accountType: 'ngo', name: 'Nisha Rao' })
+    expect((await stranger.client.post(closePath(owner), { name: owner.org.name })).status).toBe(404)
+    expect((await request(app).post(closePath(owner)).set('Origin', 'http://localhost:5173').send({ name: owner.org.name })).status).toBe(401)
+  })
+
+  it('cannot close a suspended organization', async () => {
+    const owner = await team()
+    await Organization.updateOne({ _id: owner.org.id }, { $set: { status: 'suspended' } })
+    const res = await owner.client.post(closePath(owner), { name: owner.org.name })
+    expect(res.status).toBe(403)
+    expect(res.body.code).toBe('ORGANIZATION_NOT_ACTIVE')
+    expect(await Membership.countDocuments({ organization: owner.org.id })).toBe(1)
+  })
+})

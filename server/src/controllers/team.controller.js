@@ -244,6 +244,55 @@ export async function transferOwnership(req, res) {
   noStore(res).json(await teamView(orgId, req.user.id))
 }
 
+/** A name as people type it: spaces tidied, case ignored. */
+const sameName = (a, b) => a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase()
+
+/**
+ * POST /api/v1/orgs/:orgId/close (owner) { name }
+ * Closes the organization for good, once the owner has typed its name. Its profile leaves the
+ * directory, everyone leaves the team (so each can start or join another organization), the
+ * invites still open are withdrawn, and the audit log keeps who was on the team. The record
+ * itself stays, closed, for the audit log and the staff. Answers 200 { closed: true }.
+ */
+export async function closeOrganization(req, res) {
+  const org = req.organization
+  if (!sameName(req.valid.body.name, org.name)) {
+    throw validationError({ name: `Type the name exactly as it is shown: ${org.name}` })
+  }
+  await mongoose.connection.transaction(async (session) => {
+    const now = new Date()
+    // Only an active organization can close; another request may have got there first.
+    const closed = await Organization.findOneAndUpdate(
+      { _id: org._id, status: 'active' },
+      { $set: { status: 'closed', closure: { by: req.user.id, at: now } } },
+      { session, returnDocument: 'after' },
+    )
+    if (!closed) {
+      throw httpError(409, 'This organization is suspended or closed already.', { code: 'ORGANIZATION_NOT_ACTIVE' })
+    }
+    const members = await Membership.find({ organization: org._id }, { user: 1, role: 1 }).session(session).lean()
+    await Membership.deleteMany({ organization: org._id }, { session })
+    const withdrawn = await Invite.updateMany(
+      { organization: org._id, ...OPEN, expiresAt: { $gt: now } },
+      { $set: { revokedAt: now, revokedBy: req.user.id } },
+      { session },
+    )
+    await recordAudit(
+      req,
+      {
+        action: TEAM_ACTIONS.close,
+        target: orgTarget(org),
+        data: {
+          members: members.map((member) => ({ userId: member.user, role: member.role })),
+          invitesWithdrawn: withdrawn.modifiedCount,
+        },
+      },
+      { session },
+    )
+  })
+  noStore(res).json({ closed: true })
+}
+
 // ---------------------------------------------------------------------------------------------
 // Invites, for the team's owner and admins
 

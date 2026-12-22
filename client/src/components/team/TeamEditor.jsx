@@ -5,6 +5,7 @@ import { fadeUp, stagger } from '../../lib/motion.js'
 import { canManageTeam, membersApi } from '../../lib/team.js'
 import Button from '../forms/Button.jsx'
 import Knot from '../thread/Knot.jsx'
+import CloseOrganization from './CloseOrganization.jsx'
 import InvitesPanel from './InvitesPanel.jsx'
 import MemberList from './MemberList.jsx'
 
@@ -14,6 +15,7 @@ const EYEBROW = 'text-xs font-semibold tracking-[0.2em] text-accent-ink uppercas
  * The team page for an organization that exists: the members, and for its owner and admins
  * the invite form and the invites waiting beside them (below them on smaller screens). A
  * recruiter sees the members only, with a note that only owners and admins change the team.
+ * The owner also gets the card for closing the organization, at the end.
  */
 export default function TeamEditor({ org, role }) {
   const members = useAccountApi(membersApi(org.id))
@@ -59,6 +61,12 @@ export default function TeamEditor({ org, role }) {
         </div>
         {manager && <InvitesPanel org={org} />}
       </motion.div>
+
+      {role === 'owner' && (
+        <motion.div variants={fadeUp} className="mt-6 xl:max-w-[calc(100%-25.5rem)]">
+          <CloseOrganization org={org} />
+        </motion.div>
+      )}
     </motion.div>
   )
 }

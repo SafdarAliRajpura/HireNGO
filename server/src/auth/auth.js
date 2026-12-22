@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { betterAuth } from 'better-auth'
 import { mongodbAdapter } from 'better-auth/adapters/mongodb'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
+import { ObjectId } from 'mongodb'
 import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned'
 import { twoFactor } from 'better-auth/plugins/two-factor'
 import { z } from 'zod'
@@ -12,19 +13,23 @@ import {
   NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  SESSION_DAYS,
   SIGN_UP_ACCOUNT_TYPES,
   STAFF_ROLES,
+  STAFF_SESSION_HOURS,
   USER_STATUSES,
 } from '../constants/accounts.js'
 import { currentConsents } from '../constants/legal.js'
 import { CLIENT_IP_HEADER } from '../middleware/forwardClientIp.js'
 import { sendEmail } from '../services/mailer.js'
+import { clearFailures, lockedMinutes, recordFailure } from '../services/signInLock.js'
 import * as emails from './emails.js'
 
 export const AUTH_BASE_PATH = '/api/v1/auth'
 
 const HOUR = 60 * 60
 const DAY = 24 * HOUR
+const STAFF_SESSION_MS = STAFF_SESSION_HOURS * HOUR * 1000
 
 /**
  * The key that signs session cookies and tokens. Production must set BETTER_AUTH_SECRET; elsewhere
@@ -54,7 +59,7 @@ function validationFailed(fields) {
 
 // Email sign-up must say which kind of account it is, give a name, confirm the person is 18 or
 // older and accept the Terms of Service and Privacy Policy.
-const checkSignUp = createAuthMiddleware(async (ctx) => {
+async function checkSignUp(ctx) {
   if (ctx.path !== '/sign-up/email') return
   const fields = {}
   if (!SIGN_UP_ACCOUNT_TYPES.includes(ctx.body?.accountType)) {
@@ -68,7 +73,34 @@ const checkSignUp = createAuthMiddleware(async (ctx) => {
     fields.acceptedTerms = 'Accept the Terms of Service and Privacy Policy to continue.'
   }
   if (Object.keys(fields).length > 0) throw validationFailed(fields)
-})
+}
+
+/**
+ * Refuses a sign-in for an address with too many wrong passwords lately (docs/MVP_SPEC.md, 6.1),
+ * before the password is checked. Addresses without an account lock the same way, so the
+ * answer never shows who is registered.
+ */
+async function checkSignInLock(ctx) {
+  if (ctx.path !== '/sign-in/email') return
+  const minutes = await lockedMinutes(ctx.body?.email)
+  if (minutes === 0) return
+  throw new APIError('TOO_MANY_REQUESTS', {
+    message: `Too many wrong passwords for this email address. Try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}, or choose a new password.`,
+    code: 'SIGN_IN_LOCKED',
+    minutes,
+  })
+}
+
+/** After an email sign-in: a wrong password counts towards the lock; one that works clears it. */
+async function countSignIn(ctx) {
+  if (ctx.path !== '/sign-in/email') return
+  const returned = ctx.context.returned
+  if (returned instanceof Error) {
+    if (returned.body?.code === 'INVALID_EMAIL_OR_PASSWORD') await recordFailure(ctx.body?.email)
+    return
+  }
+  if (returned) await clearFailures(ctx.body?.email)
+}
 
 /**
  * Emails the person whenever their password changes (docs/MVP_SPEC.md, 9). The change stands
@@ -83,13 +115,27 @@ async function tellPasswordChanged(user, appUrl) {
 }
 
 /** After a password change in settings that went through, the email above. */
-function noticeAfterPasswordChange(appUrl) {
-  return createAuthMiddleware(async (ctx) => {
-    if (ctx.path !== '/change-password') return
-    const returned = ctx.context.returned
-    if (!returned?.user || returned instanceof Error) return
-    await tellPasswordChanged(returned.user, appUrl)
-  })
+async function noticeAfterPasswordChange(ctx, appUrl) {
+  if (ctx.path !== '/change-password') return
+  const returned = ctx.context.returned
+  if (!returned?.user || returned instanceof Error) return
+  await tellPasswordChanged(returned.user, appUrl)
+}
+
+/** A new password: the email above, and any lock on the address is lifted. */
+async function afterPasswordReset(user, appUrl) {
+  await clearFailures(user.email)
+  await tellPasswordChanged(user, appUrl)
+}
+
+/** When a staff session must end: STAFF_SESSION_HOURS after it began. */
+function staffSessionEnd(createdAt) {
+  return new Date(new Date(createdAt).getTime() + STAFF_SESSION_MS)
+}
+
+/** The earlier of two dates. */
+function earlier(a, b) {
+  return new Date(Math.min(new Date(a).getTime(), new Date(b).getTime()))
 }
 
 /** Better Auth's log lines go to the API's own logger. */
@@ -153,7 +199,7 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       resetPasswordTokenExpiresIn: HOUR,
       revokeSessionsOnPasswordReset: true,
-      onPasswordReset: ({ user }) => tellPasswordChanged(user, appUrl),
+      onPasswordReset: ({ user }) => afterPasswordReset(user, appUrl),
       sendResetPassword: ({ user, url }) => sendEmail(emails.resetPassword({ user, url, appUrl })),
       onExistingUserSignUp: ({ user }) => sendEmail(emails.existingAccount({ user, appUrl })),
     },
@@ -169,7 +215,8 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
     socialProviders: google,
     account: { accountLinking: { enabled: true, trustedProviders: ['google'] } },
 
-    session: { expiresIn: 30 * DAY, updateAge: DAY },
+    // Staff sessions are cut to STAFF_SESSION_HOURS by the session hooks below.
+    session: { expiresIn: SESSION_DAYS * DAY, updateAge: DAY },
 
     rateLimit: {
       enabled: process.env.NODE_ENV !== 'test',
@@ -198,9 +245,40 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
       disableOriginCheck: false,
     },
 
-    hooks: { before: checkSignUp, after: noticeAfterPasswordChange(appUrl) },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        await checkSignUp(ctx)
+        await checkSignInLock(ctx)
+      }),
+      after: createAuthMiddleware(async (ctx) => {
+        await countSignIn(ctx)
+        await noticeAfterPasswordChange(ctx, appUrl)
+      }),
+    },
 
     databaseHooks: {
+      session: {
+        create: {
+          // A staff member's session ends STAFF_SESSION_HOURS after sign-in, not SESSION_DAYS.
+          async before(session) {
+            if (!ObjectId.isValid(String(session.userId))) return { data: session }
+            const user = await db
+              .collection('users')
+              .findOne({ _id: new ObjectId(String(session.userId)) }, { projection: { accountType: 1 } })
+            if (user?.accountType !== 'staff') return { data: session }
+            const start = session.createdAt ?? new Date()
+            return { data: { ...session, expiresAt: earlier(session.expiresAt, staffSessionEnd(start)) } }
+          },
+        },
+        update: {
+          // Using a session renews it for SESSION_DAYS; a staff session keeps its end instead.
+          async before(data, ctx) {
+            const current = ctx?.context?.session
+            if (!data.expiresAt || current?.user?.accountType !== 'staff') return { data }
+            return { data: { ...data, expiresAt: earlier(data.expiresAt, staffSessionEnd(current.session.createdAt)) } }
+          },
+        },
+      },
       user: {
         create: {
           async before(user, ctx) {

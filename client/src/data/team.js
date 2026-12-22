@@ -114,6 +114,23 @@ export const team = {
     loadFailed: 'We could not load the invites.',
     retry: 'Try again',
   },
+  // The owner's card for closing the organization (POST /orgs/:orgId/close).
+  close: {
+    heading: 'Close the organization',
+    body: 'Closing takes your organization off HireNGO for good. Its profile leaves the NGO directory, everyone leaves the team and invites still waiting stop working. Your own account stays, and you can set up a new organization later.',
+    action: 'Close the organization',
+    question: (name) => `Close ${name} for good?`,
+    detail: 'This cannot be undone. To confirm, type the name of the organization.',
+    nameLabel: 'Name of the organization',
+    nameHint: (name) => `Type ${name}`,
+    confirm: 'Close it for good',
+    working: 'Closing…',
+    cancel: 'Keep it open',
+    errors: {
+      missing: 'Type the name of the organization to confirm.',
+      mismatch: (name) => `Type the name exactly as it is shown: ${name}`,
+    },
+  },
 }
 
 export const invitePage = {

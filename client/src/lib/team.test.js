@@ -3,6 +3,7 @@ import { team } from '../data/team.js'
 import { ApiError } from './api.js'
 import {
   canManageTeam,
+  closeNameProblem,
   invitePath,
   inviteStep,
   loginFromInvite,
@@ -101,5 +102,22 @@ describe('teamFailure', () => {
     const full = new ApiError('A team can have up to 25 members, and yours is full.', 409, { code: 'TEAM_FULL' })
     expect(teamFailure(full)).toEqual({ fields: {}, message: full.message })
     expect(teamFailure(new ApiError('Boom', 500)).message).not.toBe('Boom')
+  })
+})
+
+describe('closeNameProblem', () => {
+  const name = 'Seva Shiksha Trust'
+
+  it('accepts the name in any case, with spaces tidied', () => {
+    expect(closeNameProblem(name, name)).toBeNull()
+    expect(closeNameProblem('  seva   SHIKSHA trust ', name)).toBeNull()
+  })
+
+  it('asks for the name when nothing is typed', () => {
+    expect(closeNameProblem('   ', name)).toBe(team.close.errors.missing)
+  })
+
+  it('shows the name to type when it does not match', () => {
+    expect(closeNameProblem('Seva Trust', name)).toBe('Type the name exactly as it is shown: Seva Shiksha Trust')
   })
 })

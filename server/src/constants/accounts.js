@@ -16,3 +16,14 @@ export const PASSWORD_MAX_LENGTH = 128
 
 // Names are 1 to 80 characters (docs/MVP_SPEC.md, 7.1).
 export const NAME_MAX_LENGTH = 80
+
+// Failed sign-ins (docs/MVP_SPEC.md, 6.1): five wrong passwords for one email address within
+// 15 minutes, and that address waits 15 minutes before it can try again.
+export const SIGN_IN_MAX_FAILURES = 5
+export const SIGN_IN_FAILURE_WINDOW_MINUTES = 15
+export const SIGN_IN_LOCK_MINUTES = 15
+
+// Sessions (docs/MVP_SPEC.md, 6.1): 30 days, renewed as they are used, for talent and NGO
+// members; staff are signed out 12 hours after they sign in, however active they are.
+export const SESSION_DAYS = 30
+export const STAFF_SESSION_HOURS = 12

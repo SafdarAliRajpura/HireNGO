@@ -1,6 +1,8 @@
 // Copy for the NGO home at /org (docs/MVP_SPEC.md, 7.4): the organization card.
 
 export const ngoHome = {
+  // After the owner closed the organization from the team page.
+  closed: (name) => `${name} is closed. You can set up a new organization whenever you are ready.`,
   organization: {
     label: 'Your organization',
     loading: 'Loading your organization',

@@ -19,6 +19,8 @@ export function validateLogin({ email, password }) {
  */
 export function loginFailure(error) {
   if (error.status === 0) return { message: login.errors.offline }
+  // Five wrong passwords lock the address for a while; the server's message says how long.
+  if (error.code === 'SIGN_IN_LOCKED') return { message: error.message || login.errors.locked }
   if (error.status === 429) return { message: login.errors.tooMany }
   if (error.code === 'EMAIL_NOT_VERIFIED') return { message: login.errors.notVerified, field: 'email' }
   if (error.status === 401) return { message: login.errors.wrongDetails, field: 'email' }

@@ -146,6 +146,21 @@ export function transferOwnership(orgId, userId) {
   return sendJson(`/orgs/${orgId}/transfer`, { userId })
 }
 
+/** A name as people type it, for comparing: spaces tidied, case ignored. */
+const nameKey = (value) => value.trim().replace(/\s+/g, ' ').toLowerCase()
+
+/** What is wrong with the name typed to confirm closing the organization, or null. */
+export function closeNameProblem(typed, name) {
+  if (!typed.trim()) return team.close.errors.missing
+  if (nameKey(typed) !== nameKey(name)) return team.close.errors.mismatch(name)
+  return null
+}
+
+/** Closes the organization for good, with its name typed to confirm; returns { closed: true }. */
+export function closeOrganization(orgId, name) {
+  return sendJson(`/orgs/${orgId}/close`, { name: name.trim() })
+}
+
 /** Joins the team; returns { organization: { id, name }, role }. */
 export function acceptInvite(token) {
   return sendJson(`${inviteApi(token)}/accept`)

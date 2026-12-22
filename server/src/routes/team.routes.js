@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { ORG_ADMIN_ROLES } from '../constants/organizations.js'
 import {
   acceptInvite,
+  closeOrganization,
   createInvite,
   getInvite,
   listInvites,
@@ -15,7 +16,7 @@ import {
 import { requireUser, requireVerifiedEmail } from '../middleware/auth.js'
 import { requireMember } from '../middleware/organization.js'
 import validate from '../middleware/validate.js'
-import { inviteBody, memberRoleBody, transferBody } from '../validation/team.schemas.js'
+import { closeBody, inviteBody, memberRoleBody, transferBody } from '../validation/team.schemas.js'
 
 // An organization's team and its invites (docs/MVP_SPEC.md, B5 and 8.4).
 const router = Router()
@@ -29,6 +30,7 @@ router.get('/orgs/:orgId/members', ...member, listMembers)
 router.patch('/orgs/:orgId/members/:userId', ...orgAdmin, validate({ body: memberRoleBody }), updateMemberRole)
 router.delete('/orgs/:orgId/members/:userId', ...member, removeMember)
 router.post('/orgs/:orgId/transfer', ...owner, validate({ body: transferBody }), transferOwnership)
+router.post('/orgs/:orgId/close', ...owner, validate({ body: closeBody }), closeOrganization)
 
 router.get('/orgs/:orgId/invites', ...orgAdmin, listInvites)
 router.post('/orgs/:orgId/invites', ...orgAdmin, validate({ body: inviteBody }), createInvite)

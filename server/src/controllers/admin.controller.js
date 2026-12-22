@@ -117,15 +117,19 @@ function queueItem(org, duplicates) {
   }
 }
 
+// An organization its owner has closed waits for no decision, so it leaves the pending queue.
+const NOT_CLOSED_IF_PENDING = { $or: [{ 'verification.status': { $ne: 'pending' } }, { status: { $ne: 'closed' } }] }
+
 /**
  * GET /api/v1/admin/verifications?status=pending&page=1 (staff)
- * Pending organizations oldest first; verified and rejected ones latest decision first. Returns
- * { items, total, page, pages, limit, counts }, where counts has the size of each queue.
+ * Pending organizations oldest first (leaving out closed ones); verified and rejected ones latest
+ * decision first. Returns { items, total, page, pages, limit, counts }, where counts has the
+ * size of each queue.
  */
 export async function listVerifications(req, res) {
   const status = req.valid.query.status ?? 'pending'
   const page = req.valid.query.page ?? 1
-  const filter = { 'verification.status': status }
+  const filter = { 'verification.status': status, ...NOT_CLOSED_IF_PENDING }
   const sort =
     status === 'pending'
       ? { 'verification.submittedAt': 1, _id: 1 }
@@ -140,7 +144,7 @@ export async function listVerifications(req, res) {
       .lean(),
     Organization.countDocuments(filter),
     Organization.aggregate([
-      { $match: { 'verification.status': { $in: REVIEW_QUEUES } } },
+      { $match: { 'verification.status': { $in: REVIEW_QUEUES }, ...NOT_CLOSED_IF_PENDING } },
       { $group: { _id: '$verification.status', count: { $sum: 1 } } },
     ]),
   ])
@@ -270,6 +274,9 @@ async function decide(req, res, { decision, from, apply, extra = {}, email }) {
   await mongoose.connection.transaction(async (session) => {
     const org = await Organization.findById(orgId).session(session)
     if (!org) throw noSuchOrganization()
+    if (org.status === 'closed') {
+      throw httpError(409, 'Its owner has closed this organization, so it needs no decision.', { code: 'ORGANIZATION_CLOSED' })
+    }
     if (!from.includes(org.verification.status)) {
       throw httpError(409, NOT_NOW[decision], { code: 'VERIFICATION_CHANGED' })
     }

@@ -21,6 +21,7 @@ export const TEAM_ACTIONS = {
   remove: 'membership.remove',
   leave: 'membership.leave',
   transfer: 'organization.transfer',
+  close: 'organization.close',
 }
 
 // How the roles read in emails and messages.

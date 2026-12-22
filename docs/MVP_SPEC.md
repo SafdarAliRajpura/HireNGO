@@ -609,10 +609,12 @@ Add, rename or hide causes, skills and cities. Items are hidden, never deleted, 
   - 30 days rolling for talent and NGO members; 12 hours for staff.
   - Settings has "Sign out everywhere".
 
-  As built: account settings (`/app/settings`, `/org/settings`, `/admin/settings`) lists every device signed in, with its browser, system and when it was last used, and signs out any other one. "Sign out everywhere" asks first and ends this session too. Changing the password asks for the current one and offers to sign out the other devices, which is on by default. An account made with Google has no password, so settings emails it a link to set one.
+  As built: account settings (`/app/settings`, `/org/settings`, `/admin/settings`) lists every device signed in, with its browser, system and when it was last used, and signs out any other one. "Sign out everywhere" asks first and ends this session too. Changing the password asks for the current one and offers to sign out the other devices, which is on by default. An account made with Google has no password, so settings emails it a link to set one. Talent and NGO sessions last 30 days and renew once a day while in use; a staff session ends 12 hours after sign-in, however much it is used.
 - **Failed sign-ins:**
   - After five failures in 15 minutes, that account waits 15 minutes.
   - Replies never reveal whether an email is registered.
+
+  As built: wrong passwords are counted per email address (any case), whether or not an account uses it, so a locked address gets the same `429 SIGN_IN_LOCKED` answer, with the minutes left, either way. The wait holds even for the right password. Signing in clears the count, and choosing a new password through a reset lifts the lock. The per-IP limit in [8.10](#810-rate-limits) still applies.
 - **Return links:** `?next=` accepts only paths on this site.
 
 ### 6.2 Saved roles and searches
@@ -799,6 +801,7 @@ The rules are kept as data in the server's constants, so they can be tuned from 
 | causes | [cause id] | 1 to 4 |
 | status | `active`, `suspended` or `closed` | |
 | suspension | { reason, by, at } | |
+| closure | { by, at } | Added when built: who closed it and when |
 | verification | { status, darpanId, registrationNumber, documents: [{ kind, file }], submittedAt, reviewedAt, reviewedBy, reason, possibleDuplicates: [Organization] } | Document kinds: `registration`, `12a`, `12ab`, `80g`, `csr1`, `fcra`, `other` |
 | badges | [`12a`, `80g`, `csr1`, `fcra`] | Set by the moderator on approval |
 | openRoleCount | number | Kept up to date for the directory. As built: counted when the directory is asked, until roles move over in 7.16 |
@@ -1051,6 +1054,8 @@ Every file is private. The API hands out links that are valid for five minutes.
 
 Causes start as today's eight, from `client/src/data/categories.js` and `server/src/constants/jobOptions.js`.
 
+As built: moved to Phase 4, with the staff Lists page ([C7](#c7-lists)) that edits it. Until then causes and job types stay in those two files, and the cities offered on `/jobs` come from the open roles (`GET /jobs/cities`).
+
 **Indexes:**
 - `{ kind, value }` (unique)
 
@@ -1165,6 +1170,8 @@ As built: `PATCH /me` changes the name only. The theme stays with each device, a
 | DELETE | `/orgs/:orgId/invites/:inviteId` | OrgAdmin | Revokes an invite |
 | GET | `/invites/:token` | Public | Organization name, role, and whether the invite is still valid |
 | POST | `/invites/:token/accept` | User | Joins; the email must match the invite |
+
+As built, `POST /orgs/:orgId/close`: the Owner confirms from `/org/team` by typing the organization's name as shown (any case; `400` when it does not match). In one transaction the status becomes `closed` with `closure`, every membership ends so each person can start or join another organization, and the invites waiting are withdrawn; the audit entry lists the members and their roles. The NGO leaves the directory and the verification queue, and a staff decision on it gets `409 ORGANIZATION_CLOSED`. The team is not emailed yet. Its roles close once roles move over in Phase 2 ([7.16](#716-moving-from-todays-models)), and erasure after 30 days comes with account deletion ([6.5](#65-data-export-and-account-deletion)) in Phase 4.
 
 As built, `/ngos` and `/ngos/:slug`: the directory lists organizations whose verification is `verified` and whose status is `active`, by name, 12 to a page. `state` matches where an NGO is based or any state in `statesServed`, `category` can repeat, and `q` searches the name, mission, description, city and state. Cards and profiles carry only public fields, never the email, phone, verification details or documents, and the logo comes through its own public route because file links need a member. Until the move in 7.16, roles still belong to the old `Ngo` model, so the seed also loads the 12 sample NGOs as verified organizations with the same slugs, and only those find their open roles, by slug. An NGO that signs up shows no open roles until posting arrives in Phase 2. The role page's NGO panel links to the profile when there is one (`job.ngo.profile`), and the profile editor links to it once the NGO is verified.
 
@@ -1305,7 +1312,7 @@ Every admin change writes its audit entry in the same database transaction.
 | Uploads | 30 an hour per person |
 | Everything else | 300 a minute per IP address |
 
-As built: changing the password is limited to 10 tries in 15 minutes.
+As built: changing the password is limited to 10 tries in 15 minutes. The per-account sign-in limit counts wrong passwords only, per email address, and then waits 15 minutes ([6.1](#61-sign-in-and-sessions)).
 
 ---
 
@@ -1422,8 +1429,8 @@ This follows the roadmap in the [product plan](PRODUCT_PLAN.md#8-roadmap).
 | Phase | Weeks | From this spec |
 | :-- | :-- | :-- |
 | 0. Foundations | 1–2 | API conventions and error format ([8.1](#81-conventions)), Zod, test setup, CI, the auth library trial, the demo deployment |
-| 1. Identity and profiles | 3–5 | Sign-in ([6.1](#61-sign-in-and-sessions)); users, profiles, organizations, memberships and invites ([7.1](#71-users) to [7.5](#75-invites)); audit log, files and lists ([7.13](#713-auditlogs) to [7.15](#715-lists)); [8.2](#82-account) to [8.4](#84-organizations-and-teams); journey steps A1 to A3 and B1 to B5 |
+| 1. Identity and profiles | 3–5 | Sign-in ([6.1](#61-sign-in-and-sessions)); users, profiles, organizations, memberships and invites ([7.1](#71-users) to [7.5](#75-invites)); audit log and files ([7.13](#713-auditlogs), [7.14](#714-files)); [8.2](#82-account) to [8.4](#84-organizations-and-teams); journey steps A1 to A3 and B1 to B5 |
 | 2. Opportunities and search | 6–7 | Scam checks ([6.6](#66-scam-checks)), opportunities and the move from today's models ([7.6](#76-opportunities-replaces-jobs), [7.16](#716-moving-from-todays-models)), [8.5](#85-opportunities-and-saved-roles), journey steps A4 and B6 |
 | 3. Applications and messaging | 8–10 | Saved searches and messages ([6.2](#62-saved-roles-and-searches), [6.3](#63-messages)), [7.7](#77-applications) to [7.11](#711-notifications), [8.6](#86-applications) to [8.8](#88-saved-searches-reports-files-and-lists), [notifications](#9-notifications), journey steps A5, A6 and B7 to B9 |
-| 4. Admin and trust | 11–12 | Reports and privacy ([6.4](#64-reports), [6.5](#65-data-export-and-account-deletion)), [7.12](#712-reports), [8.9](#89-admin), [8.10](#810-rate-limits), journey C |
+| 4. Admin and trust | 11–12 | Reports and privacy ([6.4](#64-reports), [6.5](#65-data-export-and-account-deletion)), [7.12](#712-reports), lists ([7.15](#715-lists), moved from Phase 1), [8.9](#89-admin), [8.10](#810-rate-limits), journey C |
 | 5. Polish and demo | 13 | [Non-functional requirements](#10-non-functional-requirements), [demo data](#11-demo-data-and-accounts), [definition of done](#12-definition-of-done) |

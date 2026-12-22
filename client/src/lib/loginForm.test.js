@@ -25,6 +25,14 @@ describe('loginFailure', () => {
     [new ApiError('Invalid email or password', 401, { code: 'INVALID_EMAIL_OR_PASSWORD' }), login.errors.wrongDetails, 'email'],
     [new ApiError('Email not verified', 403, { code: 'EMAIL_NOT_VERIFIED' }), login.errors.notVerified, 'email'],
     [new ApiError('Too many requests', 429), login.errors.tooMany, undefined],
+    [
+      new ApiError('Too many wrong passwords for this email address. Try again in 7 minutes, or choose a new password.', 429, {
+        code: 'SIGN_IN_LOCKED',
+      }),
+      'Too many wrong passwords for this email address. Try again in 7 minutes, or choose a new password.',
+      undefined,
+    ],
+    [new ApiError('', 429, { code: 'SIGN_IN_LOCKED' }), login.errors.locked, undefined],
     [new ApiError('Could not reach the server.', 0), login.errors.offline, undefined],
     [new ApiError('Internal', 500, { code: 'INTERNAL' }), login.errors.unknown, undefined],
   ])('explains %s', (error, message, field) => {

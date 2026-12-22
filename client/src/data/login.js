@@ -24,6 +24,8 @@ export const login = {
     wrongDetails: 'The email or password is not right. Check both and try again.',
     notVerified: 'Confirm your email address first. We have sent a new link to your inbox.',
     tooMany: 'Too many attempts. Wait a few minutes, then try again.',
+    // Shown only if the server's own message (which says how many minutes) is missing.
+    locked: 'Too many wrong passwords for this email address. Try again in 15 minutes, or choose a new password.',
     offline: 'We could not reach HireNGO. Check your connection and try again.',
     twoFactor: 'This account uses two-factor sign-in, which this page does not support yet.',
     unknown: 'Something went wrong on our side. Please try again.',

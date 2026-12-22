@@ -405,3 +405,23 @@ describe('the audit log', () => {
     expect((await AuditLog.findById(entry._id).lean()).action).toBe('organization.verify')
   })
 })
+
+describe('an organization its owner has closed', () => {
+  it('leaves the waiting queue and takes no decision', async () => {
+    const { client: staff } = await staffAccount()
+    const ngo = await pendingOrganization()
+    const before = await staff.get(ADMIN)
+    expect(before.body.items.map((item) => item.id)).toContain(ngo.org.id)
+
+    const closed = await ngo.client.post(`/api/v1/orgs/${ngo.org.id}/close`, { name: ngo.org.name })
+    expect(closed.status).toBe(200)
+
+    const after = await staff.get(ADMIN)
+    expect(after.body.items.map((item) => item.id)).not.toContain(ngo.org.id)
+    expect(after.body.counts.pending).toBe(before.body.counts.pending - 1)
+
+    const approve = await staff.post(`${ADMIN}/${ngo.org.id}/approve`, { badges: [] })
+    expect(approve.status).toBe(409)
+    expect(approve.body.code).toBe('ORGANIZATION_CLOSED')
+  })
+})

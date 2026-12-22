@@ -109,6 +109,8 @@ const organizationSchema = new mongoose.Schema(
     },
     status: { type: String, enum: ORGANIZATION_STATUSES, default: 'active' },
     suspension: { reason: String, by: ObjectId, at: Date },
+    // Set when the owner closes the organization (POST /orgs/:orgId/close).
+    closure: { by: ObjectId, at: Date },
     verification: { type: verificationSchema, default: () => ({}) },
     // Set by a moderator on approval.
     badges: { type: [{ type: String, enum: BADGES }], default: [] },
