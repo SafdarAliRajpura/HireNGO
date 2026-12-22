@@ -150,7 +150,7 @@ HireNGO/
 │       │   ├── forms/              form kit: fields, choice cards, file chooser, error summary, buttons
 │       │   ├── home/               hero, loom, partner ribbon, impact, journey
 │       │   ├── icons/              hand-drawn LinkedIn icon
-│       │   ├── jobs/               job cards, search, cause chips, filters, apply and NGO panels
+│       │   ├── jobs/               job cards, search, the filter sidebar (cause chips, city, type, work mode), sorting, pages, the apply panel with its share buttons, the NGO panel
 │       │   ├── layout/             layout, navbar and its account button, footer, cursor, loader, announcer
 │       │   ├── legal/              legal page, contents thread, reading progress
 │       │   ├── ngoOnboarding/      NGO onboarding: the three steps, the logo and document uploads, the review status
@@ -466,8 +466,8 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | :-- | :-- |
 | `/` | Home: hero, partner ribbon, impact metrics, How it works |
 | `/#search`, `/#partners`, `/#how-it-works` | Sections of the home page, used by the navbar, footer and buttons |
-| `/jobs` | Jobs and volunteering: search, filter by cause, type and work mode, sort and page through open roles. Filters live in the URL, e.g. `/jobs?q=teacher&type=volunteer`; several causes repeat `category`, e.g. `/jobs?category=education&category=healthcare` |
-| `/jobs/:slug` | One role: the full description, an "Apply by email" panel, the NGO (with "See their profile" when it is in the NGO directory) and more roles in the same cause |
+| `/jobs` | Jobs and volunteering: search, filter by cause, city, type and work mode, sort and page through open roles. The filters sit in a sidebar beside the results; on phones and tablets a "Filters" button, showing how many are on, opens them above the results. Filters live in the URL, e.g. `/jobs?q=teacher&city=Pune&type=volunteer`; several causes repeat `category`, e.g. `/jobs?category=education&category=healthcare` |
+| `/jobs/:slug` | One role: the full description, an "Apply now" panel (it opens an email to the NGO) with buttons to share the role (copy link, WhatsApp, LinkedIn, X, email, and the device's own share sheet where the browser has one), the NGO (with "See their profile" when it is in the NGO directory) and more roles in the same cause |
 | `/ngos` | NGO directory: every verified NGO from A to Z, with search, filters for cause and state, and pages. Filters live in the URL, e.g. `/ngos?q=pune&category=education&state=Maharashtra`; the state filter also finds NGOs that work there |
 | `/ngos/:slug` | One NGO's public profile: logo, mission, about, impact figures, causes, the states it works in, what HireNGO checked (with its badges), website and social pages, and its open roles. An NGO that is not verified, or is suspended, gets a "This NGO is not listed" page |
 | `/about` | About Us, "The Weave" |
@@ -501,6 +501,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | :-- | :-- | :-- |
 | `GET` | `/api/health` | Service and database status |
 | `GET` | `/api/v1/jobs` | Open roles, newest first, with search, filters and pages |
+| `GET` | `/api/v1/jobs/cities` | `{ cities }`: the cities that have open roles, A to Z, for the listing's city filter |
 | `GET` | `/api/v1/jobs/:slug` | One role with its NGO, plus up to three open roles in the same cause |
 | `GET` | `/api/v1/ngos` | Public. Verified, active NGOs by name, with search, filters and pages |
 | `GET` | `/api/v1/ngos/:slug` | Public. One NGO's profile and its open roles, newest first. `404 NGO_NOT_FOUND` unless it is verified and active |
@@ -559,6 +560,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | :-- | :-- | :-- |
 | `q` | Search words. Each word must match the start of a word in the title, summary, skills, cause, type, work mode, commitment, city, state or NGO name, so `teacher pune` finds teaching roles in Pune | none |
 | `category` | `education`, `healthcare`, `environment`, `women-empowerment`, `child-welfare`, `disaster-relief`, `animal-welfare`, `rural-development`. Repeat it for several causes: `category=education&category=healthcare` | all causes |
+| `city` | One city, the whole name in any case: `city=pune` finds roles in Pune. Up to 60 characters | any city |
 | `type` | `job` (paid) or `volunteer` | both |
 | `mode` | `on-site`, `hybrid` or `remote` | any |
 | `sort` | `newest` or `closing` | `newest` |
@@ -787,7 +789,7 @@ Extras:
 - [x] Thread curtain page transitions, with focus moved and the page title announced
 - [x] Needle cursor with a trailing thread
 - [x] Loom loading screen
-- [x] Jobs and volunteering: a listing with search, cause chips, type and work-mode toggles, sorting and pages, a page for each role with an "Apply by email" panel, and a seed script with 24 sample roles
+- [x] Jobs and volunteering: a listing with search, cause chips, type and work-mode toggles, sorting and pages, a page for each role with an "Apply now" panel, and a seed script with 24 sample roles
 - [x] Day and night themes that follow the OS setting, remember the visitor's choice, never flash the wrong theme on reload and switch with an indigo-dip transition
 
 ## Placeholders to replace
@@ -800,7 +802,7 @@ All copy, numbers and lists live in `client/src/data/`, so each of these is a da
 | **Stats** | `client/src/data/stats.js` | Sample figures, used by the hero, partner ribbon and impact metrics |
 | **Advisors** | `client/src/data/advisors.js` | A fictional advisory board |
 | **Legal text** | `client/src/data/legal/terms.js` and `privacy.js` | Placeholder text, to be replaced with text approved by a legal team |
-| **Sample NGOs and roles** | `server/src/seed/ngos.js` and `jobs.js` | Twelve fictional NGOs (the partner names) and 24 fictional roles. Their emails use `.example` addresses, so "Apply by email" goes nowhere real |
+| **Sample NGOs and roles** | `server/src/seed/ngos.js` and `jobs.js` | Twelve fictional NGOs (the partner names) and 24 fictional roles. Their emails use `.example` addresses, so "Apply now" emails go nowhere real |
 | Story milestones | `client/src/data/milestones.js` | A sample timeline for the About page |
 | Contact details | `client/src/data/site.js` | `hello@hirengo.example` is a placeholder address |
 | Social links | `client/src/data/socials.js` | Every link points to `#` for now |
@@ -844,6 +846,7 @@ The road from here to a full application is written up in two documents:
 - [x] The staff review of NGO verifications at `/admin/verifications`: a queue oldest first with automatic checks (Darpan ID format, the same ID or number elsewhere, the contact email's domain), approve with badges or send back with a reason and a note, revoke, emails to the NGO's owner and admins, and every decision in an audit log that cannot be changed
 - [x] Team invites at `/org/team`: owners and admins invite by email as Admin or Recruiter with a link that works for seven days, send it again or withdraw it, change roles and remove members, and the owner hands over ownership. The invite page leads through sign-up or log-in and back to join; recruiters can only look
 - [x] Account settings at `/app/settings`, `/org/settings` and `/admin/settings`: the name, changing the password (with an email to say it changed, also after a reset), the devices signed in with sign-out for each, and "Sign out everywhere". Changing the email address, email preferences, and downloading or deleting data come later
+- [x] The rest of the Week 1 brief: a city filter, the filters in a sidebar beside the results (behind a "Filters" button on phones), the sort beside the results, buttons to share each role, and "Apply now"
 
 Later in the plan:
 

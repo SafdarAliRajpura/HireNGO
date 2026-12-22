@@ -46,7 +46,7 @@ export const pages = {
     meta: {
       title: 'Jobs and volunteering',
       description:
-        'Browse paid roles and volunteer openings from verified NGOs across India. Filter by cause, type and where you want to work.',
+        'Browse paid roles and volunteer openings from verified NGOs across India. Filter by cause, city, type and where you want to work.',
     },
     eyebrow: 'Jobs and volunteering',
     heading: { lead: 'Find your', emphasis: 'thread' },
@@ -60,14 +60,21 @@ export const pages = {
     },
     filters: {
       label: 'Filters',
+      // The phones' button that opens the filters, with how many are on.
+      toggle: 'Filters',
+      active: (count) => `${count} on`,
       causes: 'Cause',
       allCauses: 'All causes',
+      city: 'City',
+      anyCity: 'Any city',
       type: 'Type',
       allTypes: 'All',
       mode: 'Work mode',
       anyMode: 'Any',
       sort: 'Sort by',
       clear: 'Clear filters',
+      // Closes the filters on phones and goes to the results.
+      show: (count) => (count ? `Show ${count}` : 'Show results'),
     },
     results: {
       label: 'Results',
@@ -77,7 +84,7 @@ export const pages = {
     },
     empty: {
       heading: { lead: 'No threads', emphasis: 'match' },
-      body: 'Try fewer words, another cause or a different work mode.',
+      body: 'Try fewer words, another cause or city, or a different work mode.',
       action: 'Clear filters',
     },
     error: {
@@ -121,10 +128,26 @@ export const pages = {
       deadline: 'Apply by',
       posted: 'Posted',
       openings: 'Openings',
-      action: 'Apply by email',
+      action: 'Apply now',
       subject: (title) => `Application: ${title}`,
-      note: 'Your email goes straight to the NGO. Say which role you are applying for and attach your CV.',
+      note: 'Opens an email to the NGO. Say which role you are applying for and attach your CV.',
       closed: 'Applications have closed for this role.',
+    },
+    share: {
+      heading: 'Share this role',
+      // The phone's own share sheet, where the browser has one.
+      native: 'Share',
+      copy: 'Copy link',
+      copied: 'Link copied',
+      copyFailed: 'Could not copy the link. Copy it from the address bar instead.',
+      newTab: '(opens in a new tab)',
+      whatsapp: 'Share on WhatsApp',
+      linkedin: 'Share on LinkedIn',
+      x: 'Share on X',
+      email: 'Share by email',
+      text: (title, ngo) => `${title} at ${ngo}, on HireNGO`,
+      emailSubject: (title) => `A role you might like: ${title}`,
+      emailBody: (text, url) => `${text}\n\n${url}`,
     },
     ngo: {
       heading: 'About the NGO',

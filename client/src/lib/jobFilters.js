@@ -1,4 +1,4 @@
-// The listing keeps its filters in the URL (?q=&category=&type=&mode=&sort=&page=), so a
+// The listing keeps its filters in the URL (?q=&category=&city=&type=&mode=&sort=&page=), so a
 // search can be shared, bookmarked and restored with the back button. Several causes repeat
 // the category param (?category=education&category=healthcare).
 import { categories } from '../data/categories.js'
@@ -12,6 +12,8 @@ const ALLOWED = {
 }
 const DEFAULT_SORT = jobSorts[0].id
 const MAX_QUERY_LENGTH = 100
+// The API takes city names up to 60 characters.
+const MAX_CITY_LENGTH = 60
 
 function pick(value, allowed) {
   return allowed.includes(value) ? value : ''
@@ -28,6 +30,7 @@ export function readFilters(searchParams) {
   return {
     q: (searchParams.get('q') ?? '').trim().slice(0, MAX_QUERY_LENGTH),
     category: pickCauses(searchParams.getAll('category')),
+    city: (searchParams.get('city') ?? '').trim().slice(0, MAX_CITY_LENGTH),
     type: pick(searchParams.get('type'), ALLOWED.type),
     mode: pick(searchParams.get('mode'), ALLOWED.mode),
     sort: pick(searchParams.get('sort'), ALLOWED.sort) || DEFAULT_SORT,
@@ -40,6 +43,7 @@ export function toSearchParams(filters) {
   const params = new URLSearchParams()
   if (filters.q) params.set('q', filters.q)
   for (const id of filters.category ?? []) params.append('category', id)
+  if (filters.city) params.set('city', filters.city)
   if (filters.type) params.set('type', filters.type)
   if (filters.mode) params.set('mode', filters.mode)
   if (filters.sort && filters.sort !== DEFAULT_SORT) params.set('sort', filters.sort)
@@ -56,7 +60,12 @@ export function toApiPath(filters) {
 
 /** True when any filter other than the sort order is set. */
 export function hasActiveFilters(filters) {
-  return Boolean(filters.q || filters.category?.length || filters.type || filters.mode)
+  return Boolean(filters.q || activeFilterCount(filters))
+}
+
+/** How many of the sidebar's filters are set: each cause, the city, the type and the work mode. */
+export function activeFilterCount(filters) {
+  return (filters.category?.length ?? 0) + [filters.city, filters.type, filters.mode].filter(Boolean).length
 }
 
 /** Adds the cause to the list, or takes it out if it is there, keeping the listed order. */

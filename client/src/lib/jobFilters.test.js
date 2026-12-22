@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { JOBS_PER_PAGE } from '../data/jobOptions.js'
-import { hasActiveFilters, jobsQuery, readFilters, toApiPath, toSearchParams, toggleCause } from './jobFilters.js'
+import {
+  activeFilterCount,
+  hasActiveFilters,
+  jobsQuery,
+  readFilters,
+  toApiPath,
+  toSearchParams,
+  toggleCause,
+} from './jobFilters.js'
 
-const DEFAULTS = { q: '', category: [], type: '', mode: '', sort: 'newest', page: 1 }
+const DEFAULTS = { q: '', category: [], city: '', type: '', mode: '', sort: 'newest', page: 1 }
 
 describe('readFilters', () => {
   it('gives the defaults for an empty URL', () => {
@@ -10,10 +18,13 @@ describe('readFilters', () => {
   })
 
   it('reads known values', () => {
-    const params = new URLSearchParams('q= teacher &category=education&type=job&mode=remote&sort=closing&page=3')
+    const params = new URLSearchParams(
+      'q= teacher &category=education&city= Pune &type=job&mode=remote&sort=closing&page=3',
+    )
     expect(readFilters(params)).toEqual({
       q: 'teacher',
       category: ['education'],
+      city: 'Pune',
       type: 'job',
       mode: 'remote',
       sort: 'closing',
@@ -35,6 +46,11 @@ describe('readFilters', () => {
     const params = new URLSearchParams({ q: 'a'.repeat(150) })
     expect(readFilters(params).q).toHaveLength(100)
   })
+
+  it('cuts the city to 60 characters, the most the API takes', () => {
+    const params = new URLSearchParams({ city: 'b'.repeat(80) })
+    expect(readFilters(params).city).toHaveLength(60)
+  })
 })
 
 describe('toSearchParams', () => {
@@ -52,6 +68,7 @@ describe('toSearchParams', () => {
     const filters = {
       q: 'health',
       category: ['education', 'healthcare'],
+      city: 'New Delhi',
       type: 'volunteer',
       mode: 'hybrid',
       sort: 'closing',
@@ -72,12 +89,23 @@ describe('hasActiveFilters', () => {
     expect(hasActiveFilters({ ...DEFAULTS, sort: 'closing', page: 4 })).toBe(false)
   })
 
-  it.each(['q', 'type', 'mode'])('is true when %s is set', (key) => {
+  it.each(['q', 'city', 'type', 'mode'])('is true when %s is set', (key) => {
     expect(hasActiveFilters({ ...DEFAULTS, [key]: 'x' })).toBe(true)
   })
 
   it('is true when a cause is picked', () => {
     expect(hasActiveFilters({ ...DEFAULTS, category: ['education'] })).toBe(true)
+  })
+})
+
+describe('activeFilterCount', () => {
+  it('is 0 with nothing set, whatever the search, sort and page', () => {
+    expect(activeFilterCount({ ...DEFAULTS, q: 'teacher', sort: 'closing', page: 2 })).toBe(0)
+  })
+
+  it('counts each cause, the city, the type and the work mode', () => {
+    const filters = { ...DEFAULTS, category: ['education', 'healthcare'], city: 'Pune', type: 'job', mode: 'remote' }
+    expect(activeFilterCount(filters)).toBe(5)
   })
 })
 

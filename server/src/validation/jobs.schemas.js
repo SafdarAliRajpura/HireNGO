@@ -31,10 +31,15 @@ export const categories = optional(
     .refine((list) => list.every((id) => CATEGORIES.includes(id)), { error: categoryMessage }),
 )
 
+// Long enough for any Indian city's name.
+export const CITY_MAX_LENGTH = 60
+const cityMessage = `city must be a single city name of up to ${CITY_MAX_LENGTH} characters.`
+
 /** GET /api/v1/jobs. Unknown parameters are refused. */
 export const listJobsQuery = z.strictObject({
   q: optional(z.string({ error: 'q must be a single search term.' })),
   category: categories,
+  city: optional(z.string({ error: cityMessage }).trim().max(CITY_MAX_LENGTH, cityMessage)),
   type: choice(JOB_TYPES, 'type'),
   mode: choice(WORK_MODES, 'mode'),
   sort: choice(JOB_SORTS, 'sort'),

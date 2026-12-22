@@ -2,12 +2,13 @@ import { useLenis } from 'lenis/react'
 import { motion } from 'motion/react'
 import { useRef } from 'react'
 import { useSearchParams } from 'react-router'
+import FilterSidebar from '../components/jobs/FilterSidebar.jsx'
 import JobCard from '../components/jobs/JobCard.jsx'
 import JobCardSkeleton from '../components/jobs/JobCardSkeleton.jsx'
-import JobFilters from '../components/jobs/JobFilters.jsx'
 import JobSearch from '../components/jobs/JobSearch.jsx'
 import JobsMessage from '../components/jobs/JobsMessage.jsx'
 import Pagination from '../components/jobs/Pagination.jsx'
+import SortSelect from '../components/jobs/SortSelect.jsx'
 import ThreadUnderline from '../components/thread/ThreadUnderline.jsx'
 import WovenPattern from '../components/thread/WovenPattern.jsx'
 import { JOBS_PER_PAGE } from '../data/jobOptions.js'
@@ -22,16 +23,21 @@ const page = pages.jobs
 const WRAPPER = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
 const EYEBROW = 'text-xs font-semibold tracking-[0.2em] text-accent-ink uppercase'
 const SKELETONS = Array.from({ length: 6 }, (_, i) => i)
+const GRID = 'grid gap-6 sm:grid-cols-2'
+const NO_FILTERS = { category: [], city: '', type: '', mode: '' }
 
 /**
- * Jobs and volunteering: search, filter and browse open roles. The filters live in the URL,
- * the results come from GET /api/v1/jobs, and each card opens the role's own page.
+ * Jobs and volunteering: search, filter and browse open roles. The search sits above the results
+ * and the filters in a sidebar beside them (above them on phones, behind a "Filters" button).
+ * The filters live in the URL, the results come from GET /api/v1/jobs, and each card opens the
+ * role's own page.
  */
 export default function Jobs() {
   usePageMeta(page.meta)
   const loaderDone = useLoaderDone()
   const lenis = useLenis()
   const resultsRef = useRef(null)
+  const resultsHeadingRef = useRef(null)
   const [searchParams, setSearchParams] = useSearchParams()
 
   const filters = readFilters(searchParams)
@@ -45,16 +51,31 @@ export default function Jobs() {
     setSearchParams(toSearchParams(next), { replace: !push, preventScrollReset: true, state: { keepScroll: true } })
   }
 
-  function goToPage(number) {
-    update({ page: number }, { push: true })
+  function scrollToResults() {
     const results = resultsRef.current
     if (!results) return
     if (lenis) lenis.scrollTo(results)
     else results.scrollIntoView({ block: 'start' })
   }
 
+  function goToPage(number) {
+    update({ page: number }, { push: true })
+    scrollToResults()
+  }
+
+  // From the phones' "Show …" button: the filters close, so focus moves on to the results.
+  function showResults() {
+    resultsHeadingRef.current?.focus({ preventScroll: true })
+    scrollToResults()
+  }
+
+  // The sidebar's "Clear filters" keeps the search; the empty results' button clears both.
   function clearFilters() {
-    update({ q: '', category: [], type: '', mode: '' })
+    update(NO_FILTERS)
+  }
+
+  function clearAll() {
+    update({ ...NO_FILTERS, q: '' })
   }
 
   const firstLoad = status === 'loading' && !data
@@ -75,7 +96,7 @@ export default function Jobs() {
     )
   } else if (firstLoad) {
     results = (
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={GRID}>
         {SKELETONS.map((key) => (
           <li key={key}>
             <JobCardSkeleton />
@@ -88,7 +109,7 @@ export default function Jobs() {
       <JobsMessage
         heading={page.empty.heading}
         body={page.empty.body}
-        action={hasActiveFilters(filters) ? { label: page.empty.action, onClick: clearFilters } : null}
+        action={hasActiveFilters(filters) ? { label: page.empty.action, onClick: clearAll } : null}
       />
     )
   } else {
@@ -99,7 +120,7 @@ export default function Jobs() {
           variants={stagger}
           initial="hidden"
           animate="visible"
-          className={`grid gap-6 transition-opacity duration-300 sm:grid-cols-2 lg:grid-cols-3 motion-reduce:transition-none ${updating ? 'opacity-50' : ''}`}
+          className={`${GRID} transition-opacity duration-300 motion-reduce:transition-none ${updating ? 'opacity-50' : ''}`}
         >
           {data.items.map((job) => (
             <motion.li key={job._id} variants={fadeUp}>
@@ -144,46 +165,58 @@ export default function Jobs() {
       </section>
 
       <div className={`${WRAPPER} pb-20 md:pb-28`}>
-        {/* Search and filters on one card. */}
-        <section
-          aria-label={page.filters.label}
-          className="rounded-3xl border border-border bg-surface p-4 shadow-soft sm:p-6 lg:p-8"
-        >
-          <JobSearch key={filters.q} query={filters.q} onSearch={(q) => update({ q }, { push: true })} />
-          <div className="mt-6">
-            <JobFilters
+        {/* Phones: search, the Filters button, then the results. From lg the filters move into a
+            sidebar on the left, beside the search and the results. */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-10 xl:grid-cols-[18rem_minmax(0,1fr)]">
+          <div className="rounded-3xl border border-border bg-surface p-3 shadow-soft sm:p-4 lg:col-start-2 lg:row-start-1">
+            <JobSearch key={filters.q} query={filters.q} onSearch={(q) => update({ q }, { push: true })} />
+          </div>
+
+          <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
+            <FilterSidebar
               filters={filters}
               onChange={(changes) => update(changes)}
               onClear={clearFilters}
-              hasFilters={hasActiveFilters(filters)}
+              count={firstLoad || status === 'error' ? '' : page.results.count(total)}
+              onShowResults={showResults}
             />
           </div>
-        </section>
 
-        <section
-          ref={resultsRef}
-          aria-labelledby="results-heading"
-          aria-busy={status === 'loading'}
-          className="mt-10 scroll-mt-6 md:mt-14"
-        >
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h2 id="results-heading" className="text-2xl sm:text-3xl">
-              {page.results.label}
-            </h2>
-            {/* Announced when a search or filter changes the count. */}
-            <p role="status" className="text-sm font-semibold text-fg-muted">
-              {firstLoad || status === 'error' ? (
-                <span className="sr-only">{status === 'error' ? '' : page.results.loading}</span>
-              ) : (
-                <>
-                  {page.results.count(total)}
-                  {data.pages > 1 && <span className="font-normal"> · {page.results.range(from, to, total)}</span>}
-                </>
-              )}
-            </p>
-          </div>
-          {results}
-        </section>
+          <section
+            ref={resultsRef}
+            aria-labelledby="results-heading"
+            aria-busy={status === 'loading'}
+            className="mt-4 min-w-0 scroll-mt-6 lg:col-start-2 lg:row-start-2 lg:mt-0"
+          >
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+              <div>
+                <h2
+                  ref={resultsHeadingRef}
+                  id="results-heading"
+                  tabIndex={-1}
+                  className="text-2xl focus:outline-none sm:text-3xl"
+                >
+                  {page.results.label}
+                </h2>
+                {/* Announced when a search or filter changes the count. */}
+                <p role="status" className="mt-1 text-sm font-semibold text-fg-muted">
+                  {firstLoad || status === 'error' ? (
+                    <span className="sr-only">{status === 'error' ? '' : page.results.loading}</span>
+                  ) : (
+                    <>
+                      {page.results.count(total)}
+                      {data.pages > 1 && (
+                        <span className="font-normal"> · {page.results.range(from, to, total)}</span>
+                      )}
+                    </>
+                  )}
+                </p>
+              </div>
+              <SortSelect label={page.filters.sort} value={filters.sort} onChange={(sort) => update({ sort })} />
+            </div>
+            {results}
+          </section>
+        </div>
       </div>
     </>
   )

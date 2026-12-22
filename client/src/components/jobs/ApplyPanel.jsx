@@ -3,14 +3,16 @@ import { pages } from '../../data/pages.js'
 import { formatDate, formatDeadline, isOpen, payParts } from '../../lib/jobFormat.js'
 import StitchLine from '../thread/StitchLine.jsx'
 import WovenPattern from '../thread/WovenPattern.jsx'
+import ShareRole from './ShareRole.jsx'
 
 const copy = pages.jobDetail
 const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
 
 /**
- * The apply card: pay, closing date and an "Apply by email" button that opens a message to the
- * NGO with the role in the subject. Once a role closes, the button gives way to a notice.
+ * The apply card: pay, closing date and an "Apply now" button that opens an email to the NGO
+ * with the role in the subject. Once a role closes, the button gives way to a notice. Below,
+ * the buttons to share the role.
  */
 export default function ApplyPanel({ job, headingId }) {
   const open = isOpen(job)
@@ -94,6 +96,11 @@ export default function ApplyPanel({ job, headingId }) {
           {copy.apply.closed}
         </p>
       )}
+
+      <StitchLine className="mt-6 text-border" />
+      <div className="mt-5">
+        <ShareRole job={job} />
+      </div>
     </section>
   )
 }

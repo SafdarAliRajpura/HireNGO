@@ -249,6 +249,8 @@ When they finish they reach `/app`, which shows:
 - Each card and the role page have a save button. Guests are asked to log in first.
 - "Save this search" opens a small dialog with a name and a frequency: daily or weekly.
 
+As built so far: `/jobs` has its filters in a sidebar beside the results (cause, city, type and work mode); on phones and tablets a "Filters" button opens them above the results. The city filter offers the cities that have open roles. The sort sits beside the result count. Each role's page has "Apply now", which opens an email to the NGO until applying on HireNGO (A5) is built, and buttons to share the role. Saving roles and searches comes later.
+
 ### A5. Apply
 
 1. On `/jobs/:slug` they press **Apply**.
@@ -1184,6 +1186,8 @@ As built, `/ngos` and `/ngos/:slug`: the directory lists organizations whose ver
 | GET | `/me/saved` | Talent | Saved roles |
 | PUT | `/me/saved/:opportunityId` | Talent | Saves a role; safe to repeat |
 | DELETE | `/me/saved/:opportunityId` | Talent | Unsaves it |
+
+As built so far: the listing is still `GET /jobs` and `GET /jobs/:slug`. It takes `q`, `category`, `city`, `type`, `mode`, `sort`, `page` and `limit`, and `GET /jobs/cities` lists the cities with open roles in place of facet counts.
 
 ### 8.6 Applications
 

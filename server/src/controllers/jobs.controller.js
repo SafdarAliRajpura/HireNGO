@@ -86,16 +86,18 @@ async function searchFilter(q) {
 /**
  * GET /api/v1/jobs
  * Query (checked by listJobsQuery): q (search words), category (one or more causes, repeated:
- * ?category=education&category=healthcare), type (job | volunteer),
+ * ?category=education&category=healthcare), city (one city, any case), type (job | volunteer),
  * mode (on-site | hybrid | remote), sort (newest | closing), page (1 to 1000), limit (1 to 48, default 12).
  * Returns { items, total, page, pages, limit }; each job carries a short ngo object.
  */
 export async function listJobs(req, res) {
-  const { q, category, type, mode, sort = 'newest', page: pageNumber = 1, limit: pageSize = DEFAULT_LIMIT } =
+  const { q, category, city, type, mode, sort = 'newest', page: pageNumber = 1, limit: pageSize = DEFAULT_LIMIT } =
     req.valid.query
 
   const filter = openFilter()
   if (category?.length) filter.category = categoryFilter(category)
+  // The whole name, ignoring case: "pune" finds Pune but "Pun" does not.
+  if (city) filter['location.city'] = new RegExp(`^${escapeRegExp(city)}$`, 'i')
   if (type) filter.type = type
   if (mode) filter.mode = mode
   const search = await searchFilter(q)
@@ -110,6 +112,27 @@ export async function listJobs(req, res) {
     pages: Math.max(1, Math.ceil(total / pageSize)),
     limit: pageSize,
   })
+}
+
+/**
+ * GET /api/v1/jobs/cities
+ * Returns { cities }: the cities that have open roles, A to Z, each once whatever its case.
+ * The listing's city filter offers these. Remote roles have no city, so they add none.
+ */
+export async function listCities(req, res) {
+  const names = await Job.distinct('location.city', openFilter())
+  const seen = new Set()
+  const cities = names
+    .filter((name) => typeof name === 'string' && name.trim())
+    .map((name) => name.trim())
+    .sort((a, b) => a.localeCompare(b, 'en-IN'))
+    .filter((name) => {
+      const key = name.toLowerCase()
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  res.json({ cities })
 }
 
 /**
