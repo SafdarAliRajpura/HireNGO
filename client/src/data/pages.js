@@ -131,6 +131,7 @@ export const pages = {
       based: 'Based in',
       founded: 'Founded',
       causes: 'Causes',
+      profile: 'See their profile',
     },
     related: {
       eyebrow: 'Keep exploring',

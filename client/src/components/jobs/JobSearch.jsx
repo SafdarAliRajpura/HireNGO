@@ -3,15 +3,17 @@ import { useId, useRef, useState } from 'react'
 import { pages } from '../../data/pages.js'
 import StitchBorder from '../thread/StitchBorder.jsx'
 
-const copy = pages.jobs.search
+const JOB_SEARCH = pages.jobs.search
 const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
 
 /**
  * The listing's search box: a stitched pill like the hero's. It searches on submit (Enter or
  * the button), not on every keystroke. Give it key={query} so it resets when the URL's query changes.
+ * copy ({ label, placeholder, submit, clear }) is the jobs listing's unless given, as the NGO
+ * directory does.
  */
-export default function JobSearch({ query, onSearch }) {
+export default function JobSearch({ query, onSearch, copy = JOB_SEARCH }) {
   const inputId = useId()
   const inputRef = useRef(null)
   const [value, setValue] = useState(query)

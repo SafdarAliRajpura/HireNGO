@@ -583,7 +583,7 @@ Add, rename or hide causes, skills and cities. Items are hidden, never deleted, 
   - every view is logged.
 - **A-10** Admin screens are desktop-first and work at 768 px.
 
-  As built so far: A-03, A-04, A-05 and A-08 hold for verification decisions, and A-02 holds for the API. Other accounts that open an `/admin` page are sent to their own home rather than shown the 404 page. Two-factor sign-in for staff (A-01) is not enforced yet. The parts of A-03 and A-05 about `/ngos`, publishing and pausing roles wait for those features in Phase 2.
+  As built so far: A-03, A-04, A-05 and A-08 hold for verification decisions, and A-02 holds for the API. Other accounts that open an `/admin` page are sent to their own home rather than shown the 404 page. Two-factor sign-in for staff (A-01) is not enforced yet. An approved NGO now appears in `/ngos`, and one whose verification is revoked leaves it. The parts of A-03 and A-05 about publishing and pausing roles wait for those features in Phase 2.
 
 ---
 
@@ -797,7 +797,7 @@ The rules are kept as data in the server's constants, so they can be tuned from 
 | suspension | { reason, by, at } | |
 | verification | { status, darpanId, registrationNumber, documents: [{ kind, file }], submittedAt, reviewedAt, reviewedBy, reason, possibleDuplicates: [Organization] } | Document kinds: `registration`, `12a`, `12ab`, `80g`, `csr1`, `fcra`, `other` |
 | badges | [`12a`, `80g`, `csr1`, `fcra`] | Set by the moderator on approval |
-| openRoleCount | number | Kept up to date for the directory |
+| openRoleCount | number | Kept up to date for the directory. As built: counted when the directory is asked, until roles move over in 7.16 |
 | createdBy | User | |
 
 **Indexes:**
@@ -1142,6 +1142,7 @@ Ownership is always checked as well: talent see only their own records, and memb
 | :-- | :-- | :-- | :-- |
 | GET | `/ngos` | Public | Directory of verified, active NGOs: `q`, `category`, `state`, `page` |
 | GET | `/ngos/:slug` | Public | Profile and open roles; 404 unless verified and active |
+| GET | `/ngos/:slug/logo` | Public | Redirects to a five-minute link to a listed NGO's logo (added when built) |
 | POST | `/orgs` | `ngo` user without an organization | Creates one; the caller becomes Owner |
 | GET | `/orgs/:orgId` | Member | The full record, including verification |
 | PATCH | `/orgs/:orgId` | OrgAdmin | Profile fields |
@@ -1158,6 +1159,8 @@ Ownership is always checked as well: talent see only their own records, and memb
 | DELETE | `/orgs/:orgId/invites/:inviteId` | OrgAdmin | Revokes an invite |
 | GET | `/invites/:token` | Public | Organization name, role, and whether the invite is still valid |
 | POST | `/invites/:token/accept` | User | Joins; the email must match the invite |
+
+As built, `/ngos` and `/ngos/:slug`: the directory lists organizations whose verification is `verified` and whose status is `active`, by name, 12 to a page. `state` matches where an NGO is based or any state in `statesServed`, `category` can repeat, and `q` searches the name, mission, description, city and state. Cards and profiles carry only public fields, never the email, phone, verification details or documents, and the logo comes through its own public route because file links need a member. Until the move in 7.16, roles still belong to the old `Ngo` model, so the seed also loads the 12 sample NGOs as verified organizations with the same slugs, and only those find their open roles, by slug. An NGO that signs up shows no open roles until posting arrives in Phase 2. The role page's NGO panel links to the profile when there is one (`job.ngo.profile`), and the profile editor links to it once the NGO is verified.
 
 ### 8.5 Opportunities and saved roles
 
@@ -1354,6 +1357,8 @@ Every admin change writes its audit entry in the same database transaction.
 - **Talent:** 30 sample profiles across causes and cities.
 - **Applications:** about 60, spread across every stage, with notes and conversations.
 - **Reports:** two waiting in the admin queue.
+
+As built so far: the seed loads the 12 sample NGOs as organizations, all verified with their badges, and each run replaces the ones the last run loaded; an organization someone made is never touched, and a sample NGO whose slug it uses is skipped. The pending and rejected sample NGOs wait until publishing needs them.
 
 **Demo accounts.** Every address uses the `.example` domain, which cannot receive mail.
 

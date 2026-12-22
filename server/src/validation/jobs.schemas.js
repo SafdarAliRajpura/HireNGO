@@ -4,12 +4,12 @@ import { MAX_LIMIT, MAX_PAGE } from '../constants/paging.js'
 
 // An empty query value (?category=) means the same as leaving it out.
 const blankToUndefined = (value) => (value === '' ? undefined : value)
-const optional = (schema) => z.preprocess(blankToUndefined, schema.optional())
+export const optional = (schema) => z.preprocess(blankToUndefined, schema.optional())
 
 const choice = (values, name) =>
   optional(z.enum(values, { error: `Unknown ${name}. Use one of: ${values.join(', ')}.` }))
 
-function wholeNumber(name, max) {
+export function wholeNumber(name, max) {
   const message = `${name} must be a whole number from 1 to ${max}.`
   return optional(
     z
@@ -23,8 +23,8 @@ function wholeNumber(name, max) {
 const categoryMessage = `Unknown category. Use one of: ${CATEGORIES.join(', ')}.`
 
 // One cause or several (?category=education&category=healthcare), as a list without repeats.
-// Empty values are dropped, so ?category= still means every cause.
-const categories = optional(
+// Empty values are dropped, so ?category= still means every cause. The NGO directory uses it too.
+export const categories = optional(
   z
     .union([z.string(), z.array(z.string())], { error: categoryMessage })
     .transform((value) => [...new Set((Array.isArray(value) ? value : [value]).filter(Boolean))])

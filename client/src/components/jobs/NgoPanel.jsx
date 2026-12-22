@@ -1,9 +1,11 @@
-import { BadgeCheck, Building2, MapPin } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Building2, MapPin } from 'lucide-react'
 import { pages } from '../../data/pages.js'
 import { deepenForWhiteText } from '../../lib/color.js'
 import { causeOf } from '../../lib/jobFormat.js'
+import { ngoPath } from '../../lib/ngoDirectory.js'
 import StitchBorder from '../thread/StitchBorder.jsx'
 import WovenPattern from '../thread/WovenPattern.jsx'
+import ThreadLink from '../transitions/ThreadLink.jsx'
 import CauseTag from './CauseTag.jsx'
 
 const copy = pages.jobDetail.ngo
@@ -20,7 +22,10 @@ function initialsOf(name) {
     .toUpperCase()
 }
 
-/** The NGO behind a role: a woven monogram in its main cause's dye, where it works and what it does. */
+/**
+ * The NGO behind a role: a woven monogram in its main cause's dye, where it works and what it
+ * does, and a link to its public profile when it has one (ngo.profile).
+ */
 export default function NgoPanel({ ngo, headingId }) {
   const dye = deepenForWhiteText(causeOf(ngo.causes?.[0]).dye)
 
@@ -85,6 +90,16 @@ export default function NgoPanel({ ngo, headingId }) {
           </dd>
         </div>
       </dl>
+
+      {ngo.profile && (
+        <ThreadLink
+          to={ngoPath(ngo.slug)}
+          className="group mt-6 inline-flex items-center gap-2 rounded-full py-1 font-semibold text-accent-ink focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
+        >
+          {copy.profile}
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+        </ThreadLink>
+      )}
     </section>
   )
 }

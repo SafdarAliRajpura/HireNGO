@@ -7,6 +7,7 @@ export const footerLinks = [
     links: [
       { label: 'Home', to: '/' },
       { label: 'Jobs and volunteering', to: '/jobs' },
+      { label: 'NGO directory', to: '/ngos' },
       { label: 'How it works', to: '/#how-it-works' },
       { label: 'For NGOs', to: '/#partners' },
     ],

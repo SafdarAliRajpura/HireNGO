@@ -9,6 +9,7 @@ import {
   findJobCards,
   openFilter,
 } from '../services/openJobs.js'
+import { hasPublicProfile } from '../services/publicNgos.js'
 import httpError from '../utils/httpError.js'
 
 const MAX_QUERY_LENGTH = 100
@@ -114,7 +115,8 @@ export async function listJobs(req, res) {
 /**
  * GET /api/v1/jobs/:slug
  * Returns { job, related }: the full job with its NGO (closed roles too, so old links still work)
- * and up to three other open roles in the same cause.
+ * and up to three other open roles in the same cause. job.ngo.profile is true when the NGO has a
+ * public profile at /ngos/:slug.
  */
 export async function getJob(req, res) {
   const { slug } = req.params
@@ -126,12 +128,15 @@ export async function getJob(req, res) {
     .lean()
   if (!job) throw httpError(404, 'Job not found.')
 
-  const related = await Job.find({ ...openFilter(), category: job.category, _id: { $ne: job._id } })
-    .sort(SORTS.newest)
-    .limit(RELATED_LIMIT)
-    .select(LIST_FIELDS)
-    .populate('ngo', NGO_CARD_FIELDS)
-    .lean()
+  const [related, profile] = await Promise.all([
+    Job.find({ ...openFilter(), category: job.category, _id: { $ne: job._id } })
+      .sort(SORTS.newest)
+      .limit(RELATED_LIMIT)
+      .select(LIST_FIELDS)
+      .populate('ngo', NGO_CARD_FIELDS)
+      .lean(),
+    job.ngo ? hasPublicProfile(job.ngo.slug) : false,
+  ])
 
-  res.json({ job, related })
+  res.json({ job: { ...job, ngo: job.ngo && { ...job.ngo, profile } }, related })
 }

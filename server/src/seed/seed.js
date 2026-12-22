@@ -1,6 +1,6 @@
 // Fills the database with the sample NGOs and jobs, and the demo accounts: npm run seed (from
-// server/ or the repo root). It replaces everything in the ngos and jobs collections and the
-// demo accounts themselves, and touches nothing else.
+// server/ or the repo root). It replaces everything in the ngos and jobs collections, the sample
+// organizations in the NGO directory and the demo accounts themselves, and touches nothing else.
 import 'dotenv/config'
 import mongoose from 'mongoose'
 import { createAuth } from '../auth/auth.js'
@@ -15,7 +15,7 @@ async function seed() {
 
   await connectDB()
   const counts = await loadSampleData()
-  console.log(`Seeded ${counts.ngos} NGOs and ${counts.jobs} jobs.`)
+  console.log(`Seeded ${counts.ngos} NGOs and ${counts.jobs} jobs, and ${counts.organizations} NGOs in the directory.`)
 
   const problem = demoPasswordProblem(process.env.DEMO_PASSWORD)
   if (problem) {

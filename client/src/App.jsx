@@ -13,6 +13,8 @@ import SessionProvider from './session/SessionProvider.jsx'
 const About = lazy(() => import('./pages/About.jsx'))
 const Jobs = lazy(() => import('./pages/Jobs.jsx'))
 const JobDetail = lazy(() => import('./pages/JobDetail.jsx'))
+const Ngos = lazy(() => import('./pages/Ngos.jsx'))
+const NgoProfile = lazy(() => import('./pages/NgoProfile.jsx'))
 const Terms = lazy(() => import('./pages/Terms.jsx'))
 const Privacy = lazy(() => import('./pages/Privacy.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
@@ -41,6 +43,8 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="jobs" element={<Jobs />} />
             <Route path="jobs/:slug" element={<JobDetail />} />
+            <Route path="ngos" element={<Ngos />} />
+            <Route path="ngos/:slug" element={<NgoProfile />} />
             <Route path="about" element={<About />} />
             <Route path="terms" element={<Terms />} />
             <Route path="privacy" element={<Privacy />} />

@@ -5,11 +5,11 @@ import { fileUrl } from '../../lib/ngoOrganization.js'
 /**
  * An organization's logo on a white tile (logos are drawn for light backgrounds), or its
  * initials on indigo when it has none or the image cannot load. Decorative: the name sits
- * beside it.
+ * beside it. A public profile gives org.logoUrl; members' views give org.logo.
  */
 export default function OrgLogo({ org, className = 'size-16' }) {
   const [brokenSrc, setBrokenSrc] = useState(null)
-  const src = org.logo ? fileUrl(org.logo.id) : null
+  const src = org.logoUrl ?? (org.logo ? fileUrl(org.logo.id) : null)
 
   if (src && src !== brokenSrc) {
     return (

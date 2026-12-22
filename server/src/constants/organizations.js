@@ -44,3 +44,7 @@ export const DARPAN_ID_EXAMPLE = 'MH/2019/0123456'
 export const PHONE_PATTERN = /^\+?[\d\s()-]+$/
 export const PHONE_DIGITS_MIN = 10
 export const PHONE_DIGITS_MAX = 13
+
+// Who made the sample organizations that `npm run seed` loads from the sample NGOs, so the seed can
+// replace them without touching real ones. No account has this id.
+export const SAMPLE_CREATOR_ID = '000000000000000000000000'

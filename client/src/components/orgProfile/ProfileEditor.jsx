@@ -111,7 +111,7 @@ export default function ProfileEditor({ initialOrg, role }) {
       <motion.p variants={fadeUp} className="mt-3 max-w-2xl text-fg-muted">
         {orgProfile.intro}
       </motion.p>
-      <ProfileVisibility status={org.verification?.status} canEdit={canEdit} />
+      <ProfileVisibility status={org.verification?.status} canEdit={canEdit} slug={org.slug} />
       {!canEdit && (
         <motion.p variants={fadeUp} className="mt-4 flex max-w-3xl items-start gap-2.5 text-sm text-fg-muted">
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent-ink" />

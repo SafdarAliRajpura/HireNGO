@@ -1,5 +1,7 @@
 // Fictional NGOs for development. They match the partner names in client/src/data/partners.js.
-// The key becomes the NGO's slug, and jobs.js refers to NGOs by it.
+// The key becomes the NGO's slug, and jobs.js refers to NGOs by it. Each is also loaded as a
+// verified organization with the same slug, for the NGO directory: legalType, mission, impact,
+// statesServed and badges are for that, and the Ngo model leaves them out.
 export const ngos = [
   {
     key: 'vidya-deep',
@@ -12,6 +14,15 @@ export const ngos = [
     foundedYear: 2012,
     causes: ['education'],
     verified: true,
+    legalType: 'trust',
+    mission: 'Every child in Pune’s government schools reads and counts at grade level.',
+    impact: [
+      { value: '3,400', label: 'children in bridge classes' },
+      { value: '86', label: 'partner schools' },
+      { value: '140', label: 'teaching fellows trained' },
+    ],
+    statesServed: ['Maharashtra'],
+    badges: ['12a', '80g'],
   },
   {
     key: 'saaksharta-sangam',
@@ -24,6 +35,11 @@ export const ngos = [
     foundedYear: 2009,
     causes: ['education'],
     verified: true,
+    legalType: 'society',
+    mission: 'No woman in Jaipur’s bastis unable to read a bus sign or a bank slip.',
+    impact: [{ value: '5,200', label: 'adult learners' }, { value: '62', label: 'evening centres' }],
+    statesServed: ['Rajasthan'],
+    badges: ['12a', '80g'],
   },
   {
     key: 'ujjwal-path',
@@ -36,6 +52,11 @@ export const ngos = [
     foundedYear: 2015,
     causes: ['education', 'child-welfare'],
     verified: true,
+    legalType: 'section8',
+    mission: 'First-generation learners and care leavers reach college and a first job.',
+    impact: [{ value: '1,150', label: 'young people mentored' }, { value: '74%', label: 'go on to college' }],
+    statesServed: ['Gujarat'],
+    badges: ['12a', '80g', 'csr1'],
   },
   {
     key: 'sehat-saathi',
@@ -48,6 +69,15 @@ export const ngos = [
     foundedYear: 2011,
     causes: ['healthcare'],
     verified: true,
+    legalType: 'trust',
+    mission: 'Good primary care within walking distance of every village around Lucknow.',
+    impact: [
+      { value: '210', label: 'villages reached' },
+      { value: '48,000', label: 'clinic visits a year' },
+      { value: '24/7', label: 'mental health helpline' },
+    ],
+    statesServed: ['Uttar Pradesh'],
+    badges: ['12a', '80g', 'fcra'],
   },
   {
     key: 'hariyali-roots',
@@ -60,6 +90,11 @@ export const ngos = [
     foundedYear: 2016,
     causes: ['environment'],
     verified: true,
+    legalType: 'section8',
+    mission: 'A native forest within a short walk of every school in Bengaluru.',
+    impact: [{ value: '52,000', label: 'native trees planted' }, { value: '31', label: 'urban forests' }],
+    statesServed: ['Karnataka'],
+    badges: ['12a', '80g', 'csr1'],
   },
   {
     key: 'swachh-kinara',
@@ -72,6 +107,11 @@ export const ngos = [
     foundedYear: 2018,
     causes: ['environment'],
     verified: true,
+    legalType: 'society',
+    mission: 'Plastic-free beaches and estuaries along the Chennai coast.',
+    impact: [{ value: '180 t', label: 'plastic removed' }, { value: '9,500', label: 'volunteers so far' }],
+    statesServed: ['Tamil Nadu', 'Puducherry'],
+    badges: ['12a'],
   },
   {
     key: 'nari-udaan',
@@ -84,6 +124,11 @@ export const ngos = [
     foundedYear: 2010,
     causes: ['women-empowerment'],
     verified: true,
+    legalType: 'society',
+    mission: 'Every woman we work with earns, saves and decides for herself.',
+    impact: [{ value: '7,800', label: 'women trained' }, { value: '420', label: 'self-help groups' }],
+    statesServed: ['Madhya Pradesh'],
+    badges: ['12a', '80g'],
   },
   {
     key: 'bal-ankur',
@@ -96,6 +141,14 @@ export const ngos = [
     foundedYear: 2008,
     causes: ['child-welfare'],
     verified: true,
+    legalType: 'trust',
+    mission: 'A safe home and a school place for every child on Kolkata’s streets.',
+    impact: [
+      { value: '1,900', label: 'children supported' },
+      { value: '640', label: 'children back with family' },
+    ],
+    statesServed: ['West Bengal'],
+    badges: ['12a', '80g', 'fcra'],
   },
   {
     key: 'rahat',
@@ -108,6 +161,15 @@ export const ngos = [
     foundedYear: 2013,
     causes: ['disaster-relief'],
     verified: true,
+    legalType: 'trust',
+    mission: 'Help on the ground within 48 hours of any disaster in eastern India.',
+    impact: [
+      { value: '48 h', label: 'to reach a disaster' },
+      { value: '23', label: 'emergency responses' },
+      { value: '1.2 lakh', label: 'people reached' },
+    ],
+    statesServed: ['Odisha', 'West Bengal', 'Andhra Pradesh', 'Assam'],
+    badges: ['12a', '80g', 'csr1', 'fcra'],
   },
   {
     key: 'pashu-mitra',
@@ -120,6 +182,14 @@ export const ngos = [
     foundedYear: 2014,
     causes: ['animal-welfare'],
     verified: true,
+    legalType: 'society',
+    mission: 'No injured animal on Hyderabad’s streets left without care.',
+    impact: [
+      { value: '11,000', label: 'animals treated' },
+      { value: '8,300', label: 'street dogs sterilised' },
+    ],
+    statesServed: ['Telangana'],
+    badges: ['12a', '80g'],
   },
   {
     key: 'gaon-sparsh',
@@ -132,6 +202,15 @@ export const ngos = [
     foundedYear: 2007,
     causes: ['rural-development'],
     verified: true,
+    legalType: 'trust',
+    mission: 'Water and soil that let small farmers in Nashik stay on their land.',
+    impact: [
+      { value: '140', label: 'check dams built' },
+      { value: '96', label: 'villages' },
+      { value: '3,600', label: 'farmers on drip irrigation' },
+    ],
+    statesServed: ['Maharashtra'],
+    badges: ['12a', '80g', 'csr1'],
   },
   {
     key: 'neev',
@@ -144,5 +223,10 @@ export const ngos = [
     foundedYear: 2017,
     causes: ['rural-development', 'women-empowerment'],
     verified: true,
+    legalType: 'section8',
+    mission: 'A fair price for what Jharkhand’s small farmers and women’s groups make.',
+    impact: [{ value: '14', label: 'farmer producer companies' }, { value: '9,200', label: 'members' }],
+    statesServed: ['Jharkhand', 'Odisha'],
+    badges: ['12a', '80g'],
   },
 ]

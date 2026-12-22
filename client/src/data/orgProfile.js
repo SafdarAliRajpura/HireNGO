@@ -26,7 +26,10 @@ export const orgProfile = {
       action: 'Get verified',
     },
     pending: { text: 'Your profile goes public once our team has checked your verification details.' },
-    verified: { text: 'Your organization is verified. Your profile will be listed when the NGO directory opens.' },
+    verified: {
+      text: 'Your organization is verified, so this profile is public in the NGO directory.',
+      action: 'See your public profile',
+    },
     rejected: {
       text: 'Your profile goes public once your organization is verified. Our team asked for changes.',
       action: 'Fix and submit again',
