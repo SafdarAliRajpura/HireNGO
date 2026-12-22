@@ -1,3 +1,5 @@
+import mongoose from 'mongoose'
+
 // The fields of the signed-in account that the app may see.
 const PUBLIC_FIELDS = [
   'id',
@@ -22,6 +24,19 @@ function publicUser(user) {
  */
 export function getMe(req, res) {
   res.json({ user: publicUser(req.user) })
+}
+
+/**
+ * PATCH /api/v1/me (signed in)
+ * Saves the account's own details (for now its name, tidied) and returns { user } as /me does.
+ */
+export async function updateMe(req, res) {
+  const { name } = req.valid.body
+  const updatedAt = new Date()
+  await mongoose.connection.db
+    .collection('users')
+    .updateOne({ _id: new mongoose.Types.ObjectId(req.user.id) }, { $set: { name, updatedAt } })
+  res.json({ user: publicUser({ ...req.user, name, updatedAt }) })
 }
 
 /**

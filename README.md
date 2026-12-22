@@ -158,6 +158,7 @@ HireNGO/
 │       │   ├── onboarding/         talent onboarding: the progress thread, the four steps and their buttons
 │       │   ├── org/                NGO home: the organization card with its logo and verification status
 │       │   ├── orgProfile/         NGO profile editor: a card for each part, impact figures, states, social links and the live preview
+│       │   ├── settings/           account settings: the details, password and devices cards, the device rows and the "done" line
 │       │   ├── talent/             talent home: the profile card with its loom and next step, "Roles for you"
 │       │   ├── talentProfile/      talent profile editor: a card for each part, roles and courses as lists, languages, links, the CV and the preview NGOs see
 │       │   ├── team/               NGO team: the members and their actions, the invite form, the invites waiting and an invite's details
@@ -167,9 +168,9 @@ HireNGO/
 │       ├── data/                   all copy, numbers, links and lists
 │       │   └── legal/              Terms and Privacy text
 │       ├── hooks/                  reduced motion, media queries, page meta, scrolling, API loading, pop-over panels
-│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent profile editor's sections and preview, the talent home's next step and wording, the NGO's organization and its checks, the NGO profile editor's sections and preview, the team's actions and an invite's steps, the NGO directory's filters and an NGO's facts, error tracking, with their tests
+│       ├── lib/                    motion variants, colour helpers, API client, job filters and formatting, sign-in and sign-up checks, the talent profile and its checks, the talent profile editor's sections and preview, the talent home's next step and wording, the NGO's organization and its checks, the NGO profile editor's sections and preview, the team's actions and an invite's steps, the NGO directory's filters and an NGO's facts, account settings' checks and calls, error tracking, with their tests
 │       ├── pages/                  Home, Jobs, JobDetail, Ngos, NgoProfile, About, Terms, Privacy, Login, Signup, VerifyEmail, ForgotPassword, ResetPassword, Welcome, TalentOnboarding, NgoOnboarding, Invite, NotFound
-│       │   ├── app/                the talent and NGO homes, the NGO profile editor, the team page, a placeholder for each page still to build, and the areas' 404
+│       │   ├── app/                the talent and NGO homes, the NGO profile editor, the team page, account settings, a placeholder for each page still to build, and the areas' 404
 │       │   └── dev/                the form kit page (development only)
 │       ├── session/                SessionProvider, useSession and useSignOut: who is signed in
 │       ├── theme/                  ThemeProvider, useTheme
@@ -177,7 +178,7 @@ HireNGO/
 ├── server/                         Express API
 │   ├── .env.example                placeholder settings (copy to .env)
 │   ├── vitest.config.js            API tests against an in-memory MongoDB
-│   ├── tests/                      API, error-handling, sign-in, sign-up, email, profile, organization, team, NGO directory, file storage and origin-check tests, test database and TOTP helpers
+│   ├── tests/                      API, error-handling, sign-in, sign-up, email, profile, organization, team, NGO directory, account settings, file storage and origin-check tests, test database and TOTP helpers
 │   └── src/
 │       ├── instrument.js           loaded first: reads .env and turns on error tracking
 │       ├── server.js               entry point: connects to MongoDB, starts listening; in production also serves the React build
@@ -193,7 +194,7 @@ HireNGO/
 │       ├── rules/                  business rules with unit tests: the profile completeness score and its checklist
 │       ├── seed/                   sample NGOs and jobs, demo accounts, the loader and the seed script
 │       ├── services/               email sending (an outbox in tests, the log in development, Brevo when it is set up) the open-roles query the listing and "Roles for you" share, the public NGO profiles (who is listed, their open roles and logo links), and file storage (memory, or an S3-compatible bucket) with its records
-│       ├── utils/                  HTTP errors, validation errors, slugs, file types and names
+│       ├── utils/                  HTTP errors, validation errors, slugs, file types and names, device names from browsers
 │       └── validation/             Zod schemas for requests
 └── docs/                           product plan, MVP spec, decision records and images for this README
 ```
@@ -417,7 +418,7 @@ Someone who signs up with Google has no account type yet, so they land on `/welc
 - **Connections:** the API keeps each connection from Render's proxy open for two minutes (Node's default is five seconds), so the proxy never sends a request down one the API is closing, which visitors would see as a 502. When a deploy stops the old instance, requests still running get up to ten seconds to finish.
 - **Free plan:** the service sleeps after 15 minutes without visits, so the first visit after a quiet spell takes up to a minute. Free services share 750 hours a month.
 - **Security headers:** a strict Content-Security-Policy (scripts only from the site, the inline theme script allowed by its hash), HSTS, and Secure, httpOnly, SameSite=Lax session cookies over HTTPS.
-- **Email:** sign-up confirmations and password resets go out through Brevo's free plan, up to 300 a day. Until HireNGO has a domain they come from Brevo on behalf of the sender address, so they may land in spam. The demo accounts are already confirmed.
+- **Email:** sign-up confirmations, password resets and "your password was changed" notices go out through Brevo's free plan, up to 300 a day. Until HireNGO has a domain they come from Brevo on behalf of the sender address, so they may land in spam. The demo accounts are already confirmed.
 - **Files:** logos and documents are private in the bucket. The app shows them through links that last five minutes, and a replaced or removed file is deleted from the bucket.
 
 ### Try a production build locally
@@ -481,11 +482,12 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | `/forgot-password` | Ask for a password reset link |
 | `/reset-password` | Choose a new password, from the link in the reset email |
 | `/invite/:token` | A team invite: the organization, the role, who sent it and until when it works. Signed out, it offers to create an NGO account with the invited address or to log in, and both come back here; signed in with that address, "Join the team" adds the person and opens `/org`. A different address, another account type, or an invite that has expired, been withdrawn or been used says so |
-| `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings. The home has the profile card (completeness and the next thing to add, which opens the part of the profile that sets it) and "Roles for you". The profile (`/app/profile`) is edited one card at a time beside a preview of what NGOs see when someone applies: name and headline, about, experience, education, skills and languages, what they are looking for, time and place, the CV and links. `?edit=cv` (or another card) opens that card straight away. The other pages are placeholders |
-| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it). The organization profile (`/org/profile`) edits the public profile one card at a time beside a live preview of how job seekers will see it; recruiters can read it but not change it. Once the NGO is verified it links to the public profile at `/ngos/:slug`. Verification (`/org/verification`) shows where the review stands, with the reviewer's reason and note after a send-back, and lets owners and admins fix the details and send them again; once verified it lists the badges. Team (`/org/team`) lists the members with their roles: owners and admins invite people by email as Admin or Recruiter, send an invite again or withdraw it, change roles and remove members, and the owner hands over ownership. Anyone but the owner can leave; recruiters only see the list. The other pages are placeholders |
-| `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log. Accounts that are not staff are sent to their own home |
+| `/app/*` | Job seeker and volunteer workroom: home, applications, messages, profile, saved roles, settings. The home has the profile card (completeness and the next thing to add, which opens the part of the profile that sets it) and "Roles for you". The profile (`/app/profile`) is edited one card at a time beside a preview of what NGOs see when someone applies: name and headline, about, experience, education, skills and languages, what they are looking for, time and place, the CV and links. `?edit=cv` (or another card) opens that card straight away. Settings is described below. The other pages are placeholders |
+| `/org/*` | NGO workroom: overview, opportunities, messages, organization profile, verification, team, settings. The overview has the organization card (logo, name, place, causes and where verification stands, with a link to finish it). The organization profile (`/org/profile`) edits the public profile one card at a time beside a live preview of how job seekers will see it; recruiters can read it but not change it. Once the NGO is verified it links to the public profile at `/ngos/:slug`. Verification (`/org/verification`) shows where the review stands, with the reviewer's reason and note after a send-back, and lets owners and admins fix the details and send them again; once verified it lists the badges. Team (`/org/team`) lists the members with their roles: owners and admins invite people by email as Admin or Recruiter, send an invite again or withdraw it, change roles and remove members, and the owner hands over ownership. Anyone but the owner can leave; recruiters only see the list. Settings is described below. The other pages are placeholders |
+| `/admin/*` | Staff workroom: dashboard, verifications, roles in review, reports, users, organizations, lists, audit log, settings. Accounts that are not staff are sent to their own home |
 | `/admin/verifications` | The review queue in three tabs: waiting (oldest first, flagged once it has waited over two working days), verified and not approved. Each NGO shows its place, document count and anything the automatic checks noticed |
 | `/admin/verifications/:id` | One NGO's review: registration details and documents, automatic checks, the organization, earlier decisions, and the decision itself. Moderators approve (choosing badges the NGO sent certificates for) or send back with a reason and a note; a verified NGO can have its verification revoked the same way. Support staff can read but not decide |
+| `/app/settings`, `/org/settings`, `/admin/settings` | Account settings, the same in each area (and under Settings in the account menu): change the name, see the email address, change the password (the current one, a new one, and whether to sign out the other devices; an account made with Google gets a link by email to set one instead), see every device signed in with its browser and system and sign out any other one, and "Sign out everywhere", which asks first and ends this session too. Downloading or deleting your data is not built yet, so the page says to write in |
 | `/dev/forms` | The form kit in every state. Development only; production builds leave it out |
 | any other path | A "loose thread" 404 page |
 
@@ -504,6 +506,9 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `GET` | `/api/v1/ngos/:slug` | Public. One NGO's profile and its open roles, newest first. `404 NGO_NOT_FOUND` unless it is verified and active |
 | `GET` | `/api/v1/ngos/:slug/logo` | Public. Redirects to a five-minute link to a listed NGO's logo, or `404` |
 | `GET` | `/api/v1/me` | The signed-in account, or `401 UNAUTHENTICATED` |
+| `PATCH` | `/api/v1/me` | `{ "name" }`: changes the account's name (spaces tidied, 1 to 80 characters) and returns `{ user }`. Nothing else about the account changes here |
+| `GET` | `/api/v1/me/security` | `{ password, google, sessions }`: whether the account has a password and a linked Google account, and the devices signed in, this one first, each `{ id, browser, os, signedInAt, lastActiveAt, current }`. Session tokens never leave the server |
+| `DELETE` | `/api/v1/me/sessions/:sessionId` | Signs out another of the account's devices and returns `{ sessions }`. `400 CURRENT_SESSION` for this device (sign out instead), `404 SESSION_NOT_FOUND` when it is gone or not the account's |
 | `GET` | `/api/v1/session` | The signed-in account like `/me`, or `{ "user": null }` for a visitor. The navbar asks it on every page, so visitors get an answer rather than an error. Never cached |
 | `GET` | `/api/v1/me/profile` | The signed-in job seeker's or volunteer's profile, with its completeness score and checklist (empty before the first save). NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE` |
 | `PUT` | `/api/v1/me/profile` | Saves onboarding's fields as a whole and returns the profile. `onboarded: true` records that onboarding is finished |
@@ -538,7 +543,7 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | `POST` | `/api/v1/admin/verifications/:orgId/approve` | Moderators. `{ "badges": ["12a", "80g"] }`: verifies a waiting NGO with the badges chosen. Each badge needs its certificate among the documents |
 | `POST` | `/api/v1/admin/verifications/:orgId/reject` | Moderators. `{ "reason", "note" }`: sends a waiting NGO back. `reason` is `unreadable`, `mismatch`, `not_registered` or `other`; the note (up to 1,000 characters) tells the NGO what to fix |
 | `POST` | `/api/v1/admin/verifications/:orgId/revoke` | Moderators. `{ "reason", "note" }`: withdraws a verified NGO's verification and its badges |
-| Any | `/api/v1/auth/*` | Sign-up, email confirmation, sign-in and out, password reset, two-factor and Google, served by Better Auth |
+| Any | `/api/v1/auth/*` | Sign-up, email confirmation, sign-in and out, password reset, two-factor and Google, served by Better Auth. Settings uses its `POST /change-password` (at most 10 tries in 15 minutes; it emails the person, as a reset does) and `POST /revoke-sessions` (sign out everywhere) |
 
 ```json
 {
@@ -838,6 +843,7 @@ The road from here to a full application is written up in two documents:
 - [x] The talent profile editor at `/app/profile`: headline, about, experience, education, skills, languages, links and a PDF CV, each saved on its own beside a preview of what NGOs see, with the completeness meter opening the next part to add
 - [x] The staff review of NGO verifications at `/admin/verifications`: a queue oldest first with automatic checks (Darpan ID format, the same ID or number elsewhere, the contact email's domain), approve with badges or send back with a reason and a note, revoke, emails to the NGO's owner and admins, and every decision in an audit log that cannot be changed
 - [x] Team invites at `/org/team`: owners and admins invite by email as Admin or Recruiter with a link that works for seven days, send it again or withdraw it, change roles and remove members, and the owner hands over ownership. The invite page leads through sign-up or log-in and back to join; recruiters can only look
+- [x] Account settings at `/app/settings`, `/org/settings` and `/admin/settings`: the name, changing the password (with an email to say it changed, also after a reset), the devices signed in with sign-out for each, and "Sign out everywhere". Changing the email address, email preferences, and downloading or deleting data come later
 
 Later in the plan:
 

@@ -606,6 +606,8 @@ Add, rename or hide causes, skills and cities. Items are hidden, never deleted, 
   - An httpOnly, Secure, SameSite=Lax cookie.
   - 30 days rolling for talent and NGO members; 12 hours for staff.
   - Settings has "Sign out everywhere".
+
+  As built: account settings (`/app/settings`, `/org/settings`, `/admin/settings`) lists every device signed in, with its browser, system and when it was last used, and signs out any other one. "Sign out everywhere" asks first and ends this session too. Changing the password asks for the current one and offers to sign out the other devices, which is on by default. An account made with Google has no password, so settings emails it a link to set one.
 - **Failed sign-ins:**
   - After five failures in 15 minutes, that account waits 15 minutes.
   - Replies never reveal whether an email is registered.
@@ -1127,6 +1129,8 @@ Ownership is always checked as well: talent see only their own records, and memb
 | GET | `/me/notifications` | User | A page of notifications |
 | POST | `/me/notifications/read` | User | `{ ids }` or `{ all: true }` |
 
+As built: `PATCH /me` changes the name only. The theme stays with each device, and email preferences wait until there are emails that can be turned off. Account settings also uses `GET /me/security` (whether the account has a password and a Google link, and the devices signed in, without their session tokens), `DELETE /me/sessions/:sessionId` (signs out one other device), and the auth library's `POST /auth/change-password` and `POST /auth/revoke-sessions`. Changing the email address is not built yet; export and deletion come with Phase 4.
+
 ### 8.3 Talent
 
 | Method | Path | Access | Purpose |
@@ -1297,6 +1301,8 @@ Every admin change writes its audit entry in the same database transaction.
 | Uploads | 30 an hour per person |
 | Everything else | 300 a minute per IP address |
 
+As built: changing the password is limited to 10 tries in 15 minutes.
+
 ---
 
 ## 9. Notifications
@@ -1325,6 +1331,8 @@ Every admin change writes its audit entry in the same database transaction.
 - Emails are short and branded, readable without images, and come with a plain-text version.
 - A background worker sends them and retries failures.
 - Every email that can be turned off has an unsubscribe link and a link to email settings.
+
+As built so far: "Your HireNGO password was changed" goes out after a password change in settings and after a reset, with a link to choose a new password in case it was not them. Changing the email address is not built yet.
 
 ---
 

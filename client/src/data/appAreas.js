@@ -210,6 +210,14 @@ export const appAreas = [
         icon: 'ScrollText',
         soon: soon(4, 'A record of every admin action: who did what, and when.'),
       },
+      {
+        id: 'settings',
+        path: 'settings',
+        label: 'Settings',
+        icon: 'Settings',
+        footer: true,
+        soon: soon(1, 'Your name, password and the devices you are signed in on.'),
+      },
     ],
   },
 ]

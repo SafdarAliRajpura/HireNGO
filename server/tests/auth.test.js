@@ -219,6 +219,7 @@ describe('password reset', () => {
     const newPassword = 'a brand new thread'
     const reset = await resetter.post(`${AUTH}/reset-password`, { token, newPassword })
     expect(reset.status).toBe(200)
+    expect(lastEmailTo(email).subject).toBe('Your HireNGO password was changed')
 
     expect((await signedIn.get('/api/v1/me')).status).toBe(401)
     expect((await browser(app).post(`${AUTH}/sign-in/email`, { email, password: PASSWORD })).status).toBe(401)

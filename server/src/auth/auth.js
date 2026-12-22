@@ -70,6 +70,28 @@ const checkSignUp = createAuthMiddleware(async (ctx) => {
   if (Object.keys(fields).length > 0) throw validationFailed(fields)
 })
 
+/**
+ * Emails the person whenever their password changes (docs/MVP_SPEC.md, 9). The change stands
+ * even when the email cannot be sent; sendEmail has logged and reported that already.
+ */
+async function tellPasswordChanged(user, appUrl) {
+  try {
+    await sendEmail(emails.passwordChanged({ user, appUrl }))
+  } catch {
+    // Reported by sendEmail.
+  }
+}
+
+/** After a password change in settings that went through, the email above. */
+function noticeAfterPasswordChange(appUrl) {
+  return createAuthMiddleware(async (ctx) => {
+    if (ctx.path !== '/change-password') return
+    const returned = ctx.context.returned
+    if (!returned?.user || returned instanceof Error) return
+    await tellPasswordChanged(returned.user, appUrl)
+  })
+}
+
 /** Better Auth's log lines go to the API's own logger. */
 const authLogger = {
   log(level, message, ...args) {
@@ -131,6 +153,7 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       resetPasswordTokenExpiresIn: HOUR,
       revokeSessionsOnPasswordReset: true,
+      onPasswordReset: ({ user }) => tellPasswordChanged(user, appUrl),
       sendResetPassword: ({ user, url }) => sendEmail(emails.resetPassword({ user, url, appUrl })),
       onExistingUserSignUp: ({ user }) => sendEmail(emails.existingAccount({ user, appUrl })),
     },
@@ -156,6 +179,8 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
         '/sign-in/email': { window: 15 * 60, max: 20 },
         '/sign-up/email': { window: HOUR, max: 5 },
         '/request-password-reset': { window: HOUR, max: 5 },
+        // Each try checks the current password, so guessing it is slowed like signing in.
+        '/change-password': { window: 15 * 60, max: 10 },
         '/send-verification-email': { window: 60, max: 1 },
         '/two-factor/*': { window: 15 * 60, max: 10 },
       },
@@ -173,7 +198,7 @@ export function createAuth({ db, client, checkBreachedPasswords = process.env.NO
       disableOriginCheck: false,
     },
 
-    hooks: { before: checkSignUp },
+    hooks: { before: checkSignUp, after: noticeAfterPasswordChange(appUrl) },
 
     databaseHooks: {
       user: {

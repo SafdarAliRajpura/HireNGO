@@ -43,6 +43,15 @@ export default function SessionProvider({ children }) {
     setState({ status: 'signedOut', user: null, error: null, byUser: true })
   }, [])
 
-  const value = useMemo(() => ({ ...state, refresh, signOut }), [state, refresh, signOut])
+  // Ends every session of the account, this one included (settings, docs/MVP_SPEC.md 6.1).
+  const signOutEverywhere = useCallback(async () => {
+    await sendJson('/auth/revoke-sessions')
+    setState({ status: 'signedOut', user: null, error: null, byUser: true })
+  }, [])
+
+  const value = useMemo(
+    () => ({ ...state, refresh, signOut, signOutEverywhere }),
+    [state, refresh, signOut, signOutEverywhere],
+  )
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }

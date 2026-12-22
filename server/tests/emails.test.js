@@ -1,7 +1,7 @@
 // The sign-in emails and their layout: both versions carry the link, names cannot add HTML, and
 // the HTML stays light enough for every inbox.
 import { describe, expect, it } from 'vitest'
-import { existingAccount, resetPassword, verifyEmail } from '../src/auth/emails.js'
+import { existingAccount, passwordChanged, resetPassword, verifyEmail } from '../src/auth/emails.js'
 import { escapeHtml } from '../src/emails/layout.js'
 
 const appUrl = 'https://hirengo.example'
@@ -50,6 +50,15 @@ describe('sign-in emails', () => {
     expect(email.html).toContain('one hour and only once')
   })
 
+  it('tells people their password changed, with a way to choose another', () => {
+    const email = passwordChanged({ user: asha, appUrl })
+
+    expect(email).toMatchObject({ to: asha.email, subject: 'Your HireNGO password was changed' })
+    expect(firstLink(email.text)).toBe(`${appUrl}/forgot-password`)
+    expect(email.html).toContain(`href="${appUrl}/forgot-password"`)
+    expect(email.text).toContain('If you did not change your password')
+  })
+
   it('greets people with no name on the account', () => {
     expect(verifyEmail({ user: { ...asha, name: '' }, url, appUrl }).text).toMatch(/^Hi there,/)
   })
@@ -69,6 +78,7 @@ describe('email layout', () => {
       verifyEmail({ user: asha, url, appUrl }),
       existingAccount({ user: asha, appUrl }),
       resetPassword({ user: asha, url, appUrl }),
+      passwordChanged({ user: asha, appUrl }),
     ]) {
       expect(email.html).toMatch(/^<!DOCTYPE html>/)
       expect(email.html).not.toMatch(/<img|<link|src=|url\(/i)

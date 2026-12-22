@@ -42,8 +42,11 @@ const tidyLines = (value) =>
 
 const text = (name) => z.string({ error: `${name} must be text.` })
 
-/** Text that must be filled in: tidied, then at least `min` characters (`missing` otherwise). */
-function requiredText(name, min, max, missing) {
+/**
+ * Text that must be filled in: tidied, then at least `min` characters (`missing` otherwise).
+ * Account settings use it for the name too.
+ */
+export function requiredText(name, min, max, missing) {
   return text(name)
     .transform(tidy)
     .pipe(z.string().min(min, missing).max(max, `Keep the ${name.toLowerCase()} to ${max} characters.`))

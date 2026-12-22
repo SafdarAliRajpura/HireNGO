@@ -80,3 +80,28 @@ export function resetPassword({ user, url, appUrl }) {
     ),
   }
 }
+
+/**
+ * Sent whenever the password changes, from settings or through a reset link (docs/MVP_SPEC.md,
+ * 9). It cannot be turned off.
+ */
+export function passwordChanged({ user, appUrl }) {
+  return {
+    to: user.email,
+    ...renderEmail(
+      {
+        subject: 'Your HireNGO password was changed',
+        preheader: 'If this was you, there is nothing more to do.',
+        eyebrow: 'Password changed',
+        heading: { text: 'Your password has', emphasis: 'changed' },
+        greeting: greeting(user),
+        paragraphs: ['The password for your HireNGO account was just changed. If you did this, there is nothing more to do.'],
+        action: { label: 'Choose a new password', url: `${appUrl}/forgot-password` },
+        note: 'Choosing a new password signs out every device that uses your account.',
+        safety: 'If you did not change your password, choose a new one straight away.',
+        reason: 'You got this email because the password for your HireNGO account changed.',
+      },
+      { siteUrl: appUrl },
+    ),
+  }
+}

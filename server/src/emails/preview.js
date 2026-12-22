@@ -26,6 +26,7 @@ const samples = {
   'verify-email': emails.verifyEmail({ user, url: `${api}/verify-email?token=sample&callbackURL=%2Fverify-email`, appUrl }),
   'existing-account': emails.existingAccount({ user, appUrl }),
   'reset-password': emails.resetPassword({ user, url: `${api}/reset-password/sample?callbackURL=%2Freset-password`, appUrl }),
+  'password-changed': emails.passwordChanged({ user, appUrl }),
   'verification-approved': verification.verificationApproved({ user: owner, org, appUrl }),
   'verification-rejected': verification.verificationRejected({ user: owner, org: sentBack, appUrl }),
   'verification-revoked': verification.verificationRevoked({ user: owner, org: sentBack, appUrl }),
