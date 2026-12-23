@@ -8,12 +8,16 @@ import {
 import Opportunity from '../models/Opportunity.js'
 import { recordAudit } from '../services/audit.js'
 import { isPublic } from '../services/publicNgos.js'
+import { publishProblems } from '../services/rolePublishing.js'
 import { freeRoleSlug } from '../services/roleSlug.js'
 import httpError from '../utils/httpError.js'
+import { istDateOf } from '../utils/istDate.js'
+import { validationError } from '../utils/validation.js'
 
 // An organization's own roles, for its members (docs/MVP_SPEC.md, B6, 2 and 8.5): every role by
-// status, and the moves an NGO makes itself. Each move is checked against the role's status as
-// it is in the database, and saved with its audit entry in one transaction.
+// status, writing and publishing a role, and the moves an NGO makes itself. Each change is checked
+// against the role's status as it is in the database, and saved with its audit entry in one
+// transaction. A draft saved as the NGO types gets no audit entry.
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -59,7 +63,17 @@ const COPIED_FIELDS = [
   'openings',
   'requiresCv',
   'applyEmail',
+  'questions',
 ]
+
+// What the posting wizard reads and writes. The closing date goes out as a day in India.
+const EDITABLE_FIELDS = COPIED_FIELDS.filter((field) => field !== 'title')
+
+// A role waiting for a moderator, or closed for good, cannot be changed.
+const LOCKED_MESSAGES = {
+  in_review: 'This role is being checked before it goes live, so it cannot be changed now.',
+  closed: 'A closed role cannot be changed. Duplicate it to post it again.',
+}
 
 const noSuchRole = () => httpError(404, 'No such role.')
 const roleTarget = (role) => ({ kind: 'opportunity', id: role._id })
@@ -121,6 +135,56 @@ async function moveRole(req, role, { action, changes, data = {} }) {
   return moved
 }
 
+/** A role as the posting wizard edits it. Fields the role leaves out are null. */
+function toEditable(role) {
+  const source = typeof role.toObject === 'function' ? role.toObject() : role
+  const view = {
+    id: String(source._id),
+    title: source.title,
+    slug: source.slug,
+    status: source.status,
+    listed: source.listed,
+  }
+  for (const field of EDITABLE_FIELDS) view[field] = source[field] ?? null
+  view.deadline = source.deadline ? istDateOf(source.deadline) : null
+  view.publishedAt = source.publishedAt ?? null
+  view.updatedAt = source.updatedAt ?? null
+  return view
+}
+
+// A place or pay with nothing filled in is left out of the role.
+const CLEANERS = {
+  location: (location) =>
+    location?.city || location?.state ? { city: location.city || undefined, state: location.state ?? undefined } : undefined,
+  pay: (pay) =>
+    pay && (pay.min != null || pay.max != null)
+      ? { min: pay.min ?? undefined, max: pay.max ?? undefined, period: pay.period }
+      : undefined,
+}
+
+/** Sets the fields the wizard sent on the role; null clears a field. Returns the names that changed. */
+function applyChanges(role, changes) {
+  const before = role.toObject()
+  for (const [field, value] of Object.entries(changes)) {
+    const clean = CLEANERS[field]
+    role.set(field, clean ? clean(value) : (value ?? undefined))
+  }
+  const after = role.toObject()
+  return Object.keys(changes).filter((field) => JSON.stringify(before[field] ?? null) !== JSON.stringify(after[field] ?? null))
+}
+
+/** Saves the role only if its status is still the one it was read with. */
+async function saveUnmoved(save) {
+  try {
+    await save()
+  } catch (err) {
+    if (err instanceof mongoose.Error.DocumentNotFoundError) {
+      throw invalidMove('This role changed a moment ago. Reload the page to see it as it is now.')
+    }
+    throw err
+  }
+}
+
 /** { opportunity, counts }: the role as it is now, and the organization's counts. */
 async function sendRole(res, req, role, status = 200) {
   noStore(res)
@@ -153,6 +217,99 @@ export async function listOrgOpportunities(req, res) {
     page,
     pages: Math.max(1, Math.ceil(total / ORG_ROLES_PAGE_SIZE)),
   })
+}
+
+/**
+ * POST /api/v1/orgs/:orgId/opportunities (member) { title, ...any other field }
+ * Starts a draft, which the posting wizard then keeps saving. Returns 201 { opportunity }.
+ */
+export async function createOpportunity(req, res) {
+  const org = req.organization
+  const fields = req.valid.body
+  const role = new Opportunity({
+    slug: await freeRoleSlug(fields.title, org),
+    organization: org._id,
+    organizationName: org.name,
+    status: 'draft',
+    listed: false,
+    createdBy: req.user.id,
+  })
+  applyChanges(role, fields)
+  await mongoose.connection.transaction(async (session) => {
+    await role.save({ session })
+    await recordAudit(req, { action: OPPORTUNITY_ACTIONS.create, target: roleTarget(role), data: { title: role.title } }, { session })
+  })
+  noStore(res).status(201).json({ opportunity: toEditable(role) })
+}
+
+/** GET /api/v1/orgs/:orgId/opportunities/:id (member): { opportunity } as the wizard edits it. */
+export async function getOrgOpportunity(req, res) {
+  const role = await findRole(req)
+  noStore(res).json({ opportunity: toEditable(role) })
+}
+
+/**
+ * PATCH /api/v1/orgs/:orgId/opportunities/:id (member) { ...fields }
+ * A draft saves whatever it is given. An open or paused role must still be ready to be live
+ * afterwards (B6), and its changes are audited; its address stays the same. Returns { opportunity }.
+ */
+export async function updateOpportunity(req, res) {
+  const role = await findRole(req)
+  if (LOCKED_MESSAGES[role.status]) throw invalidMove(LOCKED_MESSAGES[role.status])
+  const changed = applyChanges(role, req.valid.body)
+  if (changed.length > 0) {
+    role.updatedBy = req.user.id
+    role.$where = { status: role.status }
+    if (role.status === 'draft') {
+      await saveUnmoved(() => role.save())
+    } else {
+      const problems = publishProblems(role.toObject(), { checkDeadline: changed.includes('deadline') })
+      if (Object.keys(problems).length > 0) throw validationError(problems)
+      await saveUnmoved(() =>
+        mongoose.connection.transaction(async (session) => {
+          await role.save({ session })
+          await recordAudit(
+            req,
+            { action: OPPORTUNITY_ACTIONS.edit, target: roleTarget(role), data: { title: role.title, fields: changed } },
+            { session },
+          )
+        }),
+      )
+    }
+  }
+  noStore(res).json({ opportunity: toEditable(role) })
+}
+
+/**
+ * POST /api/v1/orgs/:orgId/opportunities/:id/publish (member)
+ * A draft goes live, if its organization is verified (403 ORG_NOT_VERIFIED otherwise, spec N-04)
+ * and it has everything a live role needs (400 with the fields, N-07). Its address is made afresh
+ * from its title. Returns { opportunity, counts } (N-05).
+ */
+export async function publishOpportunity(req, res) {
+  const role = await findRole(req)
+  if (role.status !== 'draft') throw invalidMove(LOCKED_MESSAGES[role.status] ?? 'This role is published already.')
+  const org = req.organization
+  if (!isPublic(org)) {
+    throw httpError(403, 'Roles go live once your organization is verified. Your draft is saved, ready for that day.', {
+      code: 'ORG_NOT_VERIFIED',
+    })
+  }
+  const problems = publishProblems(role.toObject())
+  if (Object.keys(problems).length > 0) throw validationError(problems)
+  // The model's own checks, as they will apply to the live role.
+  await new Opportunity({ ...role.toObject(), status: 'open' }).validate()
+
+  const moved = await moveRole(req, role, {
+    action: OPPORTUNITY_ACTIONS.publish,
+    changes: {
+      status: 'open',
+      listed: true,
+      publishedAt: new Date(),
+      slug: await freeRoleSlug(role.title, org, { except: role._id }),
+    },
+  })
+  await sendRole(res, req, moved)
 }
 
 /** POST /api/v1/orgs/:orgId/opportunities/:id/pause (member): an open role leaves search. */
@@ -219,7 +376,7 @@ export async function deleteOpportunity(req, res) {
 /**
  * POST /api/v1/orgs/:orgId/opportunities/:id/duplicate (member)
  * A new draft with everything the NGO wrote for the role. It keeps the deadline while that is
- * still ahead; otherwise the copy closes 30 days from now. Returns 201 { opportunity, counts }.
+ * still ahead; otherwise, or when a draft had none, the copy closes 30 days from now. Returns 201 { opportunity, counts }.
  */
 export async function duplicateOpportunity(req, res) {
   const role = await findRole(req)
@@ -227,7 +384,7 @@ export async function duplicateOpportunity(req, res) {
   const source = role.toObject()
   const fields = Object.fromEntries(COPIED_FIELDS.filter((field) => source[field] != null).map((field) => [field, source[field]]))
   const now = Date.now()
-  const deadline = role.deadline.getTime() > now ? role.deadline : new Date(now + COPY_DEADLINE_DAYS * DAY_MS)
+  const deadline = role.deadline?.getTime() > now ? role.deadline : new Date(now + COPY_DEADLINE_DAYS * DAY_MS)
   const slug = await freeRoleSlug(role.title, org)
 
   let copy

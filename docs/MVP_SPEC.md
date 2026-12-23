@@ -368,7 +368,7 @@ Submitting sets the status to `pending`, and a banner on `/org` shows it.
 
 This is step 3 of 3 and can be skipped. It opens the posting wizard; the role saves as a draft and can be published once the NGO is verified.
 
-  As built: posting arrives in Phase 2, so for now this step describes it and then opens `/org`.
+  As built: this step describes posting and then opens `/org`. "Post a role" on `/org/opportunities` opens the wizard.
 
 ### B5. Team
 
@@ -404,6 +404,8 @@ The wizard has five steps. It saves the draft every few seconds and on every ste
 After **Publish**:
 - **Passes the checks:** the role is open and appears in search within a minute.
 - **Matches a scam rule:** the role goes to review with the message "Our team is checking this role, usually within a working day."
+
+As built so far (Phase 2, step 3): "Post a role" on `/org/opportunities`, and "Post a Job" in the navbar for NGO members, open the wizard at `/org/opportunities/new`. The draft is made once it has a title and the address moves to `/org/opportunities/:id/edit`; from then on it saves 2.5 seconds after typing stops, on every step change and on leaving the page, and shows when it last saved. Saving a draft checks only the shape and length of each field. Publish runs the full checks, lists every problem and opens the first step that has one. Until the scam checks arrive (step 4), a role that passes goes straight to `open`. Each role has an apply email on the Logistics step, shown on its page until applying on HireNGO (A5) arrives. "CV required" follows the role's type until it is changed by hand. Screening questions are stored now and asked once applying arrives in Phase 3. "Edit" on the roles page opens a draft (copies included), an open or a paused role in the same wizard. An open or paused role does not save as it is written: "Save changes" runs the publish checks (the deadline only when it changed), keeps the role's address and saves an `opportunity.edit` audit entry. A role in review or closed cannot be changed.
 
 ### B7. Pipeline
 
@@ -460,6 +462,8 @@ The pipeline lives at `/org/opportunities/:id/applicants`.
   - the NGO sees the review notice and a reminder of the rules.
 - **N-07** Given a paid role without pay, a volunteer role with pay, a maximum below the minimum, or an on-site or hybrid role without a city, when a member publishes, then field errors block it. These are the same rules as today's Job model.
 - **N-08** Given a role that already has applications, when a member edits it, then its type and screening questions are locked, with a note saying why.
+
+  As built: N-04, N-05 and N-07 hold. An unverified organization's Preview says why and links to `/org/verification`, and Publish leaves the draft as it is. N-06 waits for the scam checks (Phase 2, step 4) and N-08 for applications.
 - **N-09** Given an invite, when the invitee accepts:
   - within seven days, they join with the invited role;
   - after it has expired or been revoked, the page says "This invite has expired" and nothing changes.
@@ -882,7 +886,7 @@ Today's Job fields and validation stay. These are the changes:
 - **Searched fields:** title, summary, skills, category, type, mode, commitment, city, state and organizationName.
 - **Facets:** category, type, mode and state.
 
-As built so far (Phase 2, step 1): the model is `Opportunity` in the `opportunities` collection, with today's fields and checks, `organization`, `organizationName`, `publishedAt`, the five statuses, `closedReason`, `closedAt`, `pausedAt`, `listed`, `requiresCv`, `createdBy` and `updatedBy`, and the indexes above. `questions` and `review` arrive with the posting wizard and the scam checks, and `counts` with applications. Until applying on HireNGO arrives (A5), each role also has `applyEmail`, a public address "Apply now" opens an email to, since the organization's own email is for staff only. `listed` changes when a moderator approves or revokes the organization (open roles are listed or unlisted in the same transaction) and when its owner closes it; a rename copies the new name to `organizationName`. Search still matches word starts across those fields; the Atlas Search index waits until there are many more roles.
+As built so far (Phase 2, step 1): the model is `Opportunity` in the `opportunities` collection, with today's fields and checks, `organization`, `organizationName`, `publishedAt`, the five statuses, `closedReason`, `closedAt`, `pausedAt`, `listed`, `requiresCv`, `createdBy` and `updatedBy`, and the indexes above. `review` arrives with the scam checks and `counts` with applications. As built (step 3): `questions` holds the screening questions as above, with ids such as `q-k3x9m2pa`; a question that is not a choice keeps no options, and a preferred answer that is not allowed is dropped. A draft needs only its title: the other required fields and the cross-field rules apply once it leaves `draft`. The slug is made from the title and the organization's slug (`reading-buddy-seva-trust`, then `-2` when taken), set when the draft is created and made again from the final title when it is published; after that it never changes. Until applying on HireNGO arrives (A5), each role also has `applyEmail`, a public address "Apply now" opens an email to, since the organization's own email is for staff only. `listed` changes when a moderator approves or revokes the organization (open roles are listed or unlisted in the same transaction) and when its owner closes it; a rename copies the new name to `organizationName`. Search still matches word starts across those fields; the Atlas Search index waits until there are many more roles.
 
 ### 7.7 applications
 
@@ -1199,7 +1203,7 @@ As built, `/ngos` and `/ngos/:slug`: the directory lists organizations whose ver
 | PUT | `/me/saved/:opportunityId` | Talent | Saves a role; safe to repeat |
 | DELETE | `/me/saved/:opportunityId` | Talent | Unsaves it |
 
-As built so far: the listing is `GET /opportunities` and `GET /opportunities/:slug`. It takes `q`, `category`, `city`, `type`, `mode`, `sort`, `page` and `limit`, and `GET /opportunities/cities` lists the cities with open roles in place of facet counts. A role's page shows while it is listed and, once published, after it closes (with no 90-day limit yet); drafts, roles in review and roles of a suspended organization answer 404. The roles page (`/org/opportunities`) uses `GET /orgs/:orgId/opportunities` (`status` and `page`, 20 to a page, the latest change first, with `counts` for each status and `all`), `pause`, `resume`, `close`, `duplicate` and `DELETE`. Any member may use them, as the table in section 2 allows Recruiters to close roles. A move the status table forbids, a resume past the deadline, or a role another request moved first gets `409 INVALID_TRANSITION`; a role of another organization gets `404` (N-16). `close` takes only `reason` until applications arrive. A copy keeps everything the NGO wrote, gets a new slug, and keeps the deadline while it is ahead (otherwise 30 days from now). Each change is saved in one transaction with an audit entry (`opportunity.pause`, `.resume`, `.close`, `.delete` or `.duplicate`).
+As built so far: the listing is `GET /opportunities` and `GET /opportunities/:slug`. It takes `q`, `category`, `city`, `type`, `mode`, `sort`, `page` and `limit`, and `GET /opportunities/cities` lists the cities with open roles in place of facet counts. A role's page shows while it is listed and, once published, after it closes (with no 90-day limit yet); drafts, roles in review and roles of a suspended organization answer 404. The roles page (`/org/opportunities`) uses `GET /orgs/:orgId/opportunities` (`status` and `page`, 20 to a page, the latest change first, with `counts` for each status and `all`), `pause`, `resume`, `close`, `duplicate` and `DELETE`. Any member may use them, as the table in section 2 allows Recruiters to close roles. A move the status table forbids, a resume past the deadline, or a role another request moved first gets `409 INVALID_TRANSITION`; a role of another organization gets `404` (N-16). `close` takes only `reason` until applications arrive. Creating, reading, editing and publishing (`POST /orgs/:orgId/opportunities`, `GET` and `PATCH /orgs/:orgId/opportunities/:id`, and `publish`) are built as B6 describes: creating needs only a title; `PATCH` changes the fields sent and gets `409 INVALID_TRANSITION` for a role in review or closed; `publish` answers `403 ORG_NOT_VERIFIED` for an unverified organization and `400 VALIDATION_FAILED` with a message for each field, and saves an `opportunity.create`, `.edit` or `.publish` audit entry. A copy keeps everything the NGO wrote, gets a new slug, and keeps the deadline while it is ahead (otherwise 30 days from now). Each change is saved in one transaction with an audit entry (`opportunity.pause`, `.resume`, `.close`, `.delete` or `.duplicate`).
 
 ### 8.6 Applications
 

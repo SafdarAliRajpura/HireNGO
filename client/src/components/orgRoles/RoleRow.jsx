@@ -1,4 +1,4 @@
-import { Archive, ArrowUpRight, Copy, Info, Pause, Play, Trash2 } from 'lucide-react'
+import { Archive, ArrowUpRight, Copy, Info, Pause, PenLine, Play, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
 import { orgOpportunities } from '../../data/orgOpportunities.js'
 import { causeOf } from '../../lib/jobFormat.js'
@@ -15,11 +15,25 @@ const LINK = `inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 tex
 /**
  * One role as a card: a thread in its cause's dye down the left edge, the title (focusable, so
  * focus can land here after a change), its status, cause, pay and place, the date that matters
- * for its status, a note when the status needs explaining, then what a member may do. Closing
- * and deleting ask first (RoleConfirm), in place of the buttons. busy is the change running on
- * this role, if any; actionId(key) gives each button's id.
+ * for its status, a note when the status needs explaining, then what a member may do. Edit is a
+ * link to the posting wizard (editHref). Closing and deleting ask first (RoleConfirm), in place
+ * of the buttons. busy is the change running on this role, if any; actionId(key) gives each
+ * button's id.
  */
-export default function RoleRow({ role, actions, confirming, busy, now, titleId, actionId, onAction, onConfirm, onCancel }) {
+export default function RoleRow({
+  role,
+  actions,
+  confirming,
+  busy,
+  now,
+  titleId,
+  actionId,
+  editHref,
+  onAction,
+  onConfirm,
+  onCancel,
+}) {
+  const meta = roleMeta(role)
   const note = roleNote(role, now)
   const late = ['open', 'paused'].includes(role.status) && deadlinePassed(role, now)
   const publicPage = hasPublicPage(role)
@@ -41,7 +55,7 @@ export default function RoleRow({ role, actions, confirming, busy, now, titleId,
           </h3>
           <RoleStatusPill status={role.status} />
         </div>
-        <p className="mt-1 text-sm text-fg-muted">{roleMeta(role)}</p>
+        {meta && <p className="mt-1 text-sm text-fg-muted">{meta}</p>}
         <p className={`mt-2 text-sm font-semibold ${late ? 'text-madder' : 'text-fg'}`}>{roleDateLine(role, now)}</p>
         {note && (
           <p className="mt-2 flex max-w-2xl items-start gap-2 text-sm text-fg-muted">
@@ -63,6 +77,15 @@ export default function RoleRow({ role, actions, confirming, busy, now, titleId,
             <div role="group" aria-label={copy.actionsLabel(role.title)} className="mt-3 -ml-3 flex flex-wrap gap-1">
               {actions.map((kind) => {
                 const key = actionKey(kind)
+                if (kind === 'edit') {
+                  return (
+                    <Link key={key} id={actionId(key)} to={editHref} className={LINK}>
+                      <PenLine aria-hidden="true" className="size-4 shrink-0" />
+                      {copy.actions.edit}
+                      <span className="sr-only">{copy.editFor(role.title)}</span>
+                    </Link>
+                  )
+                }
                 return (
                   <Button
                     key={key}

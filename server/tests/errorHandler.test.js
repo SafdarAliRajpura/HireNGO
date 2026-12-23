@@ -56,7 +56,7 @@ describe('errorHandler', () => {
   })
 
   it('turns a Mongoose validation error into field messages', async () => {
-    const error = await new Opportunity({ type: 'job', mode: 'on-site' }).validate().catch((err) => err)
+    const error = await new Opportunity({ type: 'job', mode: 'on-site', status: 'open' }).validate().catch((err) => err)
     const { res } = handle(error)
     expect(res.statusCode).toBe(400)
     expect(res.body.code).toBe('VALIDATION_FAILED')

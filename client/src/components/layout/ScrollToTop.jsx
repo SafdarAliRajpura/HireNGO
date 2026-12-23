@@ -1,6 +1,6 @@
 import { useLenis } from 'lenis/react'
 import { useLayoutEffect, useRef } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigationType } from 'react-router'
 
 // How long to keep looking for a hash target that a lazy page has not rendered yet.
 const HASH_WAIT_MS = 3000
@@ -57,11 +57,13 @@ function scrollToHash(getLenis, hash, immediate) {
  * A new page starts at the top. A URL hash such as /#search scrolls to that element instead,
  * clear of the navbar. Uses Lenis when it is running, otherwise native scrolling.
  * A navigation within the same page can pass state { keepScroll: true } (the jobs filters do)
- * to stay where the reader is.
+ * to stay where the reader is. A replace that only gives the page on screen a new address (a new
+ * draft getting its edit address) passes { sameView: true } and stays put too.
  */
 export default function ScrollToTop() {
   const { pathname, hash, key, state } = useLocation()
   const keepScroll = Boolean(state?.keepScroll)
+  const sameView = useNavigationType() === 'REPLACE' && Boolean(state?.sameView)
   const lenis = useLenis()
   const lenisRef = useRef(lenis)
   const lastPathname = useRef(pathname)
@@ -78,13 +80,13 @@ export default function ScrollToTop() {
     lastPathname.current = pathname
     const getLenis = () => lenisRef.current
 
-    if (pathChanged) scrollToTop(getLenis(), true)
+    if (pathChanged && !sameView) scrollToTop(getLenis(), true)
     // Jump straight to the target on first load; glide to it after a click.
     if (hash) return scrollToHash(getLenis, hash, isFirstRun)
     // Same page without a hash (say, the logo link while already on Home): glide back up.
     if (!isFirstRun && !pathChanged && !keepScroll) scrollToTop(getLenis(), false)
     return undefined
-  }, [pathname, hash, key, keepScroll])
+  }, [pathname, hash, key, keepScroll, sameView])
 
   // Declared after the effect above, so that effect still sees false on mount,
   // including StrictMode's second mount in development.

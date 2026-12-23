@@ -37,27 +37,31 @@ export function rolesSearch({ status = 'all', page = 1 }) {
 /** The API path for a filter's page. */
 export const rolesApiPath = (orgId, query) => `${rolesApi(orgId)}${rolesSearch(query)}`
 
-/** True once the role's deadline has gone by. */
-export const deadlinePassed = (role, now = Date.now()) => new Date(role.deadline).getTime() < now
+/** The posting wizard's addresses, under the roles page at base. */
+export const newRolePath = (base) => `${base}/new`
+export const editRolePath = (base, id) => `${base}/${id}/edit`
+
+/** True once the role's deadline has gone by. A draft may have none yet. */
+export const deadlinePassed = (role, now = Date.now()) => Boolean(role.deadline) && new Date(role.deadline).getTime() < now
 
 /** True when /jobs/:slug shows the role: while it is listed, and once it has closed after publishing. */
 export const hasPublicPage = (role) => role.listed || (role.status === 'closed' && Boolean(role.publishedAt))
 
 /**
- * What a member may do to the role, in the order the buttons show: a draft can be deleted; an
- * open role paused, closed or duplicated; a paused one resumed (before its deadline), closed or
- * duplicated; a closed one duplicated. A role in review waits for staff. canChange is false
- * while the organization is suspended or closed.
+ * What a member may do to the role, in the order the buttons show: a draft can be edited or
+ * deleted; an open role edited, paused, closed or duplicated; a paused one edited, resumed (before
+ * its deadline), closed or duplicated; a closed one duplicated. A role in review waits for staff.
+ * canChange is false while the organization is suspended or closed.
  */
 export function roleActions(role, { canChange = true, now = Date.now() } = {}) {
   if (!canChange) return []
   switch (role.status) {
     case 'draft':
-      return ['delete']
+      return ['edit', 'delete']
     case 'open':
-      return ['pause', 'close', 'duplicate']
+      return ['edit', 'pause', 'close', 'duplicate']
     case 'paused':
-      return deadlinePassed(role, now) ? ['close', 'duplicate'] : ['resume', 'close', 'duplicate']
+      return deadlinePassed(role, now) ? ['edit', 'close', 'duplicate'] : ['edit', 'resume', 'close', 'duplicate']
     case 'closed':
       return ['duplicate']
     default:
@@ -73,8 +77,15 @@ export const actionKey = (kind) => ACTION_KEYS[kind] ?? kind
 
 /** "Education · Paid · Pune · 2 openings", or "… · Remote · …". */
 export function roleMeta(role) {
-  const place = role.mode === 'remote' || !role.location?.city ? copy.remote : role.location.city
-  return [causeOf(role.category).label, copy.type[role.type] ?? role.type, place, copy.openings(role.openings)].join(' · ')
+  // A draft may not have a cause, type, place or openings yet.
+  const place = role.mode === 'remote' ? copy.remote : role.location?.city
+  const parts = [
+    role.category && causeOf(role.category).label,
+    role.type && (copy.type[role.type] ?? role.type),
+    place,
+    role.openings && copy.openings(role.openings),
+  ]
+  return parts.filter(Boolean).join(' · ')
 }
 
 /** The date that matters for the role's status: when it closes, was paused, closed or last edited. */

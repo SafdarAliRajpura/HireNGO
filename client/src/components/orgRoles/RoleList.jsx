@@ -7,6 +7,7 @@ import {
   closeRole,
   deleteDraft,
   duplicateRole,
+  editRolePath,
   pauseRole,
   resumeRole,
   roleActions,
@@ -28,9 +29,11 @@ const MOVES = { pause: pauseRole, resume: resumeRole }
  * API's page ({ items, counts, ... }). Each change returns the role as it is afterwards and the
  * organization's counts, which go up through onCounts. A changed role stays where it is, with
  * its new status, until the page reloads; a copy joins the top when this filter shows drafts.
- * After each change a line says what happened, and focus lands where it makes sense.
+ * After each change a line says what happened, and focus lands where it makes sense. arrived is
+ * what the posting wizard just did ({ kind: 'published' or 'saved', id, title }), said once the
+ * list shows; onArrivedShown then clears it.
  */
-export default function RoleList({ org, initial, query, base, canChange, total, onCounts }) {
+export default function RoleList({ org, initial, query, base, canChange, total, onCounts, arrived, onArrivedShown }) {
   const { refresh } = useSession()
   const baseId = useId()
   const summaryRef = useRef(null)
@@ -52,6 +55,18 @@ export default function RoleList({ org, initial, query, base, canChange, total, 
   useEffect(() => {
     if (attempts > 0) summaryRef.current?.focus()
   }, [attempts])
+
+  // Said once the list is in the page, so the status line is there to read it out. Focus goes to
+  // the role, when it is on this page.
+  useEffect(() => {
+    if (!arrived) return undefined
+    const timer = setTimeout(() => {
+      focusTarget.current = `${baseId}-${arrived.id}-title`
+      setNotice({ message: copy.done[arrived.kind](arrived.title) })
+      onArrivedShown()
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [arrived, baseId, onArrivedShown])
 
   useEffect(() => {
     if (!focusTarget.current) return
@@ -159,6 +174,7 @@ export default function RoleList({ org, initial, query, base, canChange, total, 
               now={now}
               titleId={titleId(role.id)}
               actionId={(key) => actionId(role.id, key)}
+              editHref={editRolePath(base, role.id)}
               onAction={(kind) => act(role, kind)}
               onConfirm={(reason) => run(role, confirming.kind, reason)}
               onCancel={cancel}

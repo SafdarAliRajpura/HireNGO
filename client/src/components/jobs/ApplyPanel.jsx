@@ -14,9 +14,10 @@ const FOCUS_RING =
 /**
  * The apply card: pay, closing date and an "Apply now" button that opens "How to apply" below it:
  * the role's apply address and ways to write the email, until applying on HireNGO arrives. Once a
- * role closes, the button gives way to a notice. Below, the buttons to share the role.
+ * role closes, the button gives way to a notice. Below, the buttons to share the role, except in
+ * the posting wizard's preview (preview), where the role has no public page yet.
  */
-export default function ApplyPanel({ job, headingId }) {
+export default function ApplyPanel({ job, headingId, preview = false }) {
   const open = isOpen(job)
   const pay = payParts(job.pay)
   const deadline = formatDeadline(job)
@@ -105,10 +106,14 @@ export default function ApplyPanel({ job, headingId }) {
         </p>
       )}
 
-      <StitchLine className="mt-6 text-border" />
-      <div className="mt-5">
-        <ShareRole job={job} />
-      </div>
+      {!preview && (
+        <>
+          <StitchLine className="mt-6 text-border" />
+          <div className="mt-5">
+            <ShareRole job={job} />
+          </div>
+        </>
+      )}
     </section>
   )
 }

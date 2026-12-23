@@ -1,8 +1,8 @@
 import Knot from '../thread/Knot.jsx'
 
 /**
- * Step 3: what posting the first role will look like. Posting opens in Phase 2, so this step
- * only looks ahead; finishing it opens the organization's home.
+ * Step 3: what posting the first role looks like. Finishing it opens the organization's home;
+ * roles are posted from the roles page.
  */
 export default function FirstRoleStep({ copy }) {
   return (

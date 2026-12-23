@@ -6,16 +6,27 @@ import {
   JOB_TYPES,
   OPPORTUNITY_STATUSES,
   PAY_PERIODS,
+  QUESTION_KINDS,
+  ROLE_LIMITS,
   WORK_MODES,
 } from '../constants/jobOptions.js'
 import { EMAIL_MAX_LENGTH } from '../constants/organizations.js'
 
 const { ObjectId } = mongoose.Schema.Types
 
-// Pay for a paid role, in rupees. A stipend or fixed amount leaves max out.
+// A draft may be saved half written; every other role needs these fields (B6).
+const unlessDraft = (message) => [
+  function isNotDraft() {
+    return this.status !== 'draft'
+  },
+  message,
+]
+
+// Pay for a paid role, in rupees. A stipend or fixed amount leaves max out. A draft may leave
+// min out too; the checks below ask for it once the role is published.
 const paySchema = new mongoose.Schema(
   {
-    min: { type: Number, required: true, min: 0 },
+    min: { type: Number, min: 0 },
     max: { type: Number, min: 0 },
     period: { type: String, enum: PAY_PERIODS, default: 'month' },
   },
@@ -26,6 +37,21 @@ const locationSchema = new mongoose.Schema(
   {
     city: { type: String, trim: true },
     state: { type: String, trim: true },
+  },
+  { _id: false },
+)
+
+// A screening question (7.6). Applicants answer them once applying on HireNGO arrives in Phase 3.
+// id is made by the wizard, so answers can point at a question that has been reworded. A choice
+// question has its options; preferred is the answer the NGO hopes for, if any.
+const questionSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true },
+    kind: { type: String, enum: QUESTION_KINDS, required: true },
+    prompt: { type: String, trim: true, maxlength: ROLE_LIMITS.promptLength, default: '' },
+    options: { type: [String], default: [] },
+    required: { type: Boolean, default: false },
+    preferred: { type: String, default: null },
   },
   { _id: false },
 )
@@ -47,26 +73,32 @@ const opportunitySchema = new mongoose.Schema(
     organization: { type: ObjectId, ref: 'Organization', required: true },
     // A copy of the organization's name, so search can match it. Kept in step when it is renamed.
     organizationName: { type: String, required: true, trim: true },
-    category: { type: String, enum: CATEGORIES, required: true },
-    type: { type: String, enum: JOB_TYPES, required: true },
-    commitment: { type: String, enum: COMMITMENTS, required: true },
-    hoursPerWeek: { type: Number, min: 1, max: 60 },
-    mode: { type: String, enum: WORK_MODES, required: true },
+    category: { type: String, enum: CATEGORIES, required: unlessDraft('Choose the cause this role serves.') },
+    type: { type: String, enum: JOB_TYPES, required: unlessDraft('Choose a paid job or a volunteer role.') },
+    commitment: { type: String, enum: COMMITMENTS, required: unlessDraft('Choose the commitment.') },
+    hoursPerWeek: { type: Number, min: 1, max: ROLE_LIMITS.hoursPerWeekMax },
+    mode: { type: String, enum: WORK_MODES, required: unlessDraft('Choose where the work happens.') },
     // Remote roles may leave the location out.
     location: { type: locationSchema, default: undefined },
     pay: { type: paySchema, default: undefined },
-    summary: { type: String, required: true, trim: true, maxlength: 240 },
+    summary: {
+      type: String,
+      required: unlessDraft('Write a one-line summary.'),
+      trim: true,
+      maxlength: ROLE_LIMITS.summary,
+    },
     description: { type: [String], default: [] }, // paragraphs
     responsibilities: { type: [String], default: [] },
     requirements: { type: [String], default: [] },
     skills: { type: [String], default: [] },
     benefits: { type: [String], default: [] },
-    openings: { type: Number, min: 1, default: 1 },
+    openings: { type: Number, min: 1, max: ROLE_LIMITS.openingsMax, default: 1 },
     requiresCv: { type: Boolean, default: false },
     // Where "Apply now" sends people until applying on HireNGO arrives (A5). Public, unlike the
     // organization's own contact email, which only staff see.
     applyEmail: { type: String, trim: true, lowercase: true, maxlength: EMAIL_MAX_LENGTH, default: null },
-    deadline: { type: Date, required: true },
+    questions: { type: [questionSchema], default: [] },
+    deadline: { type: Date, required: unlessDraft('Set a closing date.') },
     status: { type: String, enum: OPPORTUNITY_STATUSES, default: 'draft' },
     // True only while the role is open and its organization is active and verified: the listing,
     // the NGO profiles and "Roles for you" show only these.
@@ -89,8 +121,10 @@ opportunitySchema.index({ listed: 1, deadline: 1 })
 opportunitySchema.index({ status: 1, deadline: 1 })
 
 // Paid roles need pay; volunteer openings must not have any. On-site and hybrid roles need a city.
+// A draft is checked when it is published instead.
 opportunitySchema.pre('validate', function checkOpportunity() {
-  if (this.type === 'job' && !this.pay) {
+  if (this.status === 'draft') return
+  if (this.type === 'job' && this.pay?.min == null) {
     this.invalidate('pay', 'A paid role needs pay.')
   }
   if (this.type === 'volunteer' && this.pay) {

@@ -14,6 +14,7 @@ const NgoProfile = lazy(() => import('../../pages/app/NgoProfile.jsx'))
 const NgoVerification = lazy(() => import('../../pages/app/NgoVerification.jsx'))
 const NgoTeam = lazy(() => import('../../pages/app/NgoTeam.jsx'))
 const NgoOpportunities = lazy(() => import('../../pages/app/NgoOpportunities.jsx'))
+const NgoRoleEditor = lazy(() => import('../../pages/app/NgoRoleEditor.jsx'))
 const TalentProfile = lazy(() => import('../../pages/app/TalentProfile.jsx'))
 const AdminVerifications = lazy(() => import('../../pages/app/AdminVerifications.jsx'))
 const AdminVerification = lazy(() => import('../../pages/app/AdminVerification.jsx'))
@@ -36,6 +37,17 @@ const BUILT = {
 // A page for one record under a navigation item, at its path plus /:id.
 const DETAILS = {
   staff: { verifications: AdminVerification },
+}
+
+// More pages under a navigation item, at its path plus their own. Both of the posting wizard's
+// addresses share one element, so the page stays put when a new draft moves to its edit address.
+const EXTRAS = {
+  ngo: {
+    opportunities: [
+      { path: 'new', key: 'role-editor', Page: NgoRoleEditor },
+      { path: ':id/edit', key: 'role-editor', Page: NgoRoleEditor },
+    ],
+  },
 }
 
 /**
@@ -68,6 +80,15 @@ export default function AppShell({ areaId }) {
                 <Route key={`${item.id}-detail`} path={`${item.path}/:id`} element={<Detail area={area} item={item} />} />
               )
             })}
+          {pages.flatMap((item) =>
+            (EXTRAS[area.id]?.[item.id] ?? []).map(({ path, key, Page }) => (
+              <Route
+                key={`${item.id}-${path}`}
+                path={`${item.path}/${path}`}
+                element={<Page key={key} area={area} item={item} />}
+              />
+            )),
+          )}
           <Route path="*" element={<AreaNotFound area={area} />} />
         </Routes>
       </AppLayout>

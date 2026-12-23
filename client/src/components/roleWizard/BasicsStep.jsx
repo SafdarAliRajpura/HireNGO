@@ -1,0 +1,61 @@
+import { Briefcase, HandHeart } from 'lucide-react'
+import { categories } from '../../data/categories.js'
+import { roleWizard } from '../../data/roleWizard.js'
+import { ROLE_LIMITS } from '../../lib/roleWizard.js'
+import ChoiceCards from '../forms/ChoiceCards.jsx'
+import SelectField from '../forms/SelectField.jsx'
+import TextAreaField from '../forms/TextAreaField.jsx'
+import TextField from '../forms/TextField.jsx'
+
+const fields = roleWizard.fields
+const TYPE_ICONS = { job: Briefcase, volunteer: HandHeart }
+const typeOptions = fields.type.options.map((option) => ({ ...option, icon: TYPE_ICONS[option.value] }))
+const causeOptions = categories.map((cause) => ({ value: cause.id, label: cause.label }))
+
+/** Step 1: paid or volunteer, the title, the cause and the one-line summary. */
+export default function BasicsStep({ form, errors, idOf, onChange }) {
+  return (
+    <div className="space-y-8">
+      <ChoiceCards
+        id={idOf('type')}
+        name="type"
+        legend={fields.type.legend}
+        options={typeOptions}
+        value={form.type}
+        onChange={(value) => onChange('type', value)}
+        error={errors.type}
+      />
+      <TextField
+        id={idOf('title')}
+        label={fields.title.label}
+        hint={fields.title.hint}
+        error={errors.title}
+        name="title"
+        autoComplete="off"
+        value={form.title}
+        onChange={(event) => onChange('title', event.target.value)}
+      />
+      <SelectField
+        id={idOf('category')}
+        label={fields.category.label}
+        hint={fields.category.hint}
+        error={errors.category}
+        name="category"
+        options={causeOptions}
+        value={form.category}
+        onChange={(event) => onChange('category', event.target.value)}
+      />
+      <TextAreaField
+        id={idOf('summary')}
+        label={fields.summary.label}
+        hint={fields.summary.hint}
+        error={errors.summary}
+        name="summary"
+        rows={2}
+        maxLength={ROLE_LIMITS.summary}
+        value={form.summary}
+        onChange={(event) => onChange('summary', event.target.value)}
+      />
+    </div>
+  )
+}

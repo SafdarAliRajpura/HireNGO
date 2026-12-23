@@ -53,16 +53,16 @@ describe('the filter and page in the address', () => {
 
 describe('what a member may do to a role', () => {
   it('follows the status rules', () => {
-    expect(roleActions(role({ status: 'draft' }), { now: NOW })).toEqual(['delete'])
-    expect(roleActions(role(), { now: NOW })).toEqual(['pause', 'close', 'duplicate'])
-    expect(roleActions(role({ status: 'paused' }), { now: NOW })).toEqual(['resume', 'close', 'duplicate'])
+    expect(roleActions(role({ status: 'draft' }), { now: NOW })).toEqual(['edit', 'delete'])
+    expect(roleActions(role(), { now: NOW })).toEqual(['edit', 'pause', 'close', 'duplicate'])
+    expect(roleActions(role({ status: 'paused' }), { now: NOW })).toEqual(['edit', 'resume', 'close', 'duplicate'])
     expect(roleActions(role({ status: 'closed' }), { now: NOW })).toEqual(['duplicate'])
     expect(roleActions(role({ status: 'in_review' }), { now: NOW })).toEqual([])
   })
 
   it('does not offer to resume a role past its deadline', () => {
     const late = role({ status: 'paused', deadline: new Date(NOW - DAY_MS).toISOString() })
-    expect(roleActions(late, { now: NOW })).toEqual(['close', 'duplicate'])
+    expect(roleActions(late, { now: NOW })).toEqual(['edit', 'close', 'duplicate'])
   })
 
   it('offers nothing while the organization cannot change', () => {
@@ -76,6 +76,14 @@ describe('describing a role', () => {
     expect(roleMeta(role({ type: 'volunteer', mode: 'remote', location: null, openings: 1 }))).toBe(
       'Education · Volunteer · Remote · 1 opening',
     )
+  })
+
+  it('leaves out what a half-written draft does not have yet', () => {
+    const draft = role({ status: 'draft', category: null, type: null, mode: null, location: null, openings: null })
+    expect(roleMeta(draft)).toBe('')
+    expect(roleMeta({ ...draft, mode: 'on-site', location: { city: '' } })).toBe('')
+    expect(roleMeta({ ...draft, mode: 'on-site', location: { city: 'Pune' } })).toBe('Pune')
+    expect(roleMeta({ ...draft, mode: 'remote' })).toBe('Remote')
   })
 
   it('gives the date that matters for its status', () => {

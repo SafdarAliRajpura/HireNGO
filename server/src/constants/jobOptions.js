@@ -32,8 +32,35 @@ export const NGO_CLOSE_REASONS = ['filled', 'ngo']
 export const ORG_ROLES_PAGE_SIZE = 20
 export const COPY_DEADLINE_DAYS = 30
 
+// Writing a role (docs/MVP_SPEC.md, B6 and 6.7). Pay is in whole rupees.
+export const ROLE_LIMITS = {
+  title: 120,
+  summary: 240,
+  listItems: 20,
+  itemLength: 1000,
+  skills: 15,
+  skillLength: 60,
+  openingsMax: 100,
+  hoursPerWeekMax: 60,
+  payMax: 10_000_000,
+  deadlineMinDays: 1,
+  deadlineMaxDays: 90,
+  questions: 5,
+  promptLength: 200,
+  optionsMin: 2,
+  optionsMax: 6,
+  optionLength: 80,
+}
+
+// Screening questions: a short answer, yes or no, or one choice from a list.
+export const QUESTION_KINDS = ['text', 'yesno', 'choice']
+export const YES_NO = ['yes', 'no']
+
 // How an NGO's changes to its roles are named in the audit log. Each entry's target is the role.
 export const OPPORTUNITY_ACTIONS = {
+  create: 'opportunity.create',
+  edit: 'opportunity.edit',
+  publish: 'opportunity.publish',
   pause: 'opportunity.pause',
   resume: 'opportunity.resume',
   close: 'opportunity.close',

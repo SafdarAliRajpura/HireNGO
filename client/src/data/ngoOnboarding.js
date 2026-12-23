@@ -156,13 +156,13 @@ export const ngoOnboarding = {
       id: 'first-role',
       label: 'First role',
       heading: { lead: 'Your', emphasis: 'first role' },
-      intro: 'Posting roles opens with the next part of HireNGO, and this is where you will start.',
+      intro: 'Once you finish here, Post a role on your roles page opens the posting wizard.',
       points: [
         'Write a role step by step: what the person will do, the skills it needs, and pay or volunteer hours.',
-        'Save it as a draft whenever you like, and publish it once your organization is verified.',
-        'Applicants come straight to your organization, with a message thread for each one.',
+        'It saves as a draft while you write, and goes live once your organization is verified.',
+        'Each role shows an email address for applications, until applying on HireNGO opens.',
       ],
-      soon: 'Coming in Phase 2',
+      soon: 'Ready when you are',
     },
   ],
 }

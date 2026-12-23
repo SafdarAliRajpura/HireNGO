@@ -16,7 +16,7 @@ export const navbar = {
       id: 'post-job',
       label: 'Post a Job',
       to: '/signup?as=ngo',
-      signedIn: { ngo: areaRoots.ngo },
+      signedIn: { ngo: `${areaRoots.ngo}/opportunities/new` },
       variant: 'secondary',
     },
     { id: 'volunteer', label: 'Volunteer', to: '/jobs?type=volunteer', variant: 'primary' },

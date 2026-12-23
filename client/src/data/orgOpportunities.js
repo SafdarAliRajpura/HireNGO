@@ -6,6 +6,7 @@ export const orgOpportunities = {
   heading: { lead: 'Your', emphasis: 'roles' },
   intro:
     'Every role your NGO has written on HireNGO. Pause a role to take it out of search for a while, close it once it is filled, or start a new role from an old one.',
+  post: 'Post a role',
   readOnly: 'Your organization is suspended or closed, so its roles can only be read.',
   // Before NGO onboarding has made the organization.
   none: {
@@ -33,11 +34,11 @@ export const orgOpportunities = {
   empty: {
     all: {
       heading: { lead: 'No roles', emphasis: 'yet' },
-      body: 'The roles you post will show here: drafts, open roles and closed ones. Posting a role is the next part of HireNGO being woven.',
+      body: 'The roles you post will show here: drafts, open roles and closed ones. Post your first role to begin.',
     },
     draft: {
       heading: { lead: 'No', emphasis: 'drafts' },
-      body: 'Roles you start but have not published wait here.',
+      body: 'Roles you start but have not published wait here. They save as you write them.',
     },
     in_review: {
       heading: { lead: 'Nothing in', emphasis: 'review' },
@@ -91,8 +92,11 @@ export const orgOpportunities = {
     // The link to the role's public page; viewFor is read out after it.
     view: 'Public page',
     viewFor: (title) => ` for ${title}`,
+    // Read out after Edit.
+    editFor: (title) => ` ${title}`,
     actionsLabel: (title) => `Actions for ${title}`,
     actions: {
+      edit: 'Edit',
       pause: 'Pause',
       resume: 'Resume',
       close: 'Close',
@@ -128,6 +132,9 @@ export const orgOpportunities = {
     delete: (title) => `The draft ${title} was deleted.`,
     duplicate: (title) => `A draft copy of ${title} was made.`,
     duplicateElsewhere: (title) => `A draft copy of ${title} was made. It is under Drafts.`,
+    // After the posting wizard.
+    published: (title) => `${title} is live on HireNGO.`,
+    saved: (title) => `Your changes to ${title} are saved.`,
     seeDrafts: 'See drafts',
   },
 }

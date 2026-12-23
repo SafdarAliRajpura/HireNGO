@@ -38,7 +38,7 @@ export default function OnboardingProgress({ steps, current }) {
         {steps.map((step, index) => (
           <li
             key={step.id}
-            className={`truncate px-1 ${index === current ? 'font-semibold text-fg' : 'text-fg-muted'}`}
+            className={`truncate px-0.5 sm:px-1 ${index === current ? 'font-semibold text-fg' : 'text-fg-muted'}`}
           >
             {step.label}
           </li>

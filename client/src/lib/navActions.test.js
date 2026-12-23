@@ -34,6 +34,6 @@ describe('navActions', () => {
   })
 
   it('works with the real navbar actions', () => {
-    expect(targets(navActions(navbar.actions, signedIn('ngo')))[0]).toEqual(['post-job', '/org'])
+    expect(targets(navActions(navbar.actions, signedIn('ngo')))[0]).toEqual(['post-job', '/org/opportunities/new'])
   })
 })
