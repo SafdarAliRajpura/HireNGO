@@ -18,6 +18,8 @@ const NgoRoleEditor = lazy(() => import('../../pages/app/NgoRoleEditor.jsx'))
 const TalentProfile = lazy(() => import('../../pages/app/TalentProfile.jsx'))
 const AdminVerifications = lazy(() => import('../../pages/app/AdminVerifications.jsx'))
 const AdminVerification = lazy(() => import('../../pages/app/AdminVerification.jsx'))
+const AdminOpportunities = lazy(() => import('../../pages/app/AdminOpportunities.jsx'))
+const AdminOpportunity = lazy(() => import('../../pages/app/AdminOpportunity.jsx'))
 const AccountSettings = lazy(() => import('../../pages/app/AccountSettings.jsx'))
 
 // The pages that are built, by area and navigation item. The rest are placeholders (AreaPage).
@@ -31,12 +33,12 @@ const BUILT = {
     team: NgoTeam,
     settings: AccountSettings,
   },
-  staff: { verifications: AdminVerifications, settings: AccountSettings },
+  staff: { verifications: AdminVerifications, opportunities: AdminOpportunities, settings: AccountSettings },
 }
 
 // A page for one record under a navigation item, at its path plus /:id.
 const DETAILS = {
-  staff: { verifications: AdminVerification },
+  staff: { verifications: AdminVerification, opportunities: AdminOpportunity },
 }
 
 // More pages under a navigation item, at its path plus their own. Both of the posting wizard's

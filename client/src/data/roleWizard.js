@@ -161,6 +161,21 @@ export const roleWizard = {
       body: 'Your draft is saved. Publish it as soon as HireNGO has checked your organization’s documents.',
       link: 'See verification',
     },
+    // A reminder of the house rules the scam checks look for (docs/MVP_SPEC.md, 6.6).
+    rules: {
+      title: 'Before it goes live',
+      points: [
+        'Roles never ask applicants for money: no registration fees, deposits or payment IDs.',
+        'Phone numbers, personal email addresses and chat links stay out of the text. People apply through the apply email for now.',
+        'A role that mentions any of these, or offers unusual pay, is checked by our team first, usually within a working day.',
+      ],
+    },
+  },
+  // A draft our team sent back from review, with the moderator's reason and note.
+  sentBack: {
+    title: 'Our team sent this role back',
+    reason: 'Reason',
+    fix: 'Change what the note mentions, then publish it again. Our team checks it once more before it goes live.',
   },
   save: {
     new: 'Your draft saves as you go once it has a title.',

@@ -129,8 +129,11 @@ export async function listCities(req, res) {
 const notFound = () => httpError(404, 'There is no role at this address.')
 
 // A role's page shows while it is listed, and once it has closed, so old links still work. A
-// draft, a role in review and one whose organization is suspended do not show.
-const ON_SHOW = { $or: [{ listed: true }, { status: 'closed', publishedAt: { $ne: null } }] }
+// draft, a role in review, one whose organization is suspended and one a moderator removed do
+// not show.
+const ON_SHOW = {
+  $or: [{ listed: true }, { status: 'closed', publishedAt: { $ne: null }, closedReason: { $ne: 'removed' } }],
+}
 
 /**
  * GET /api/v1/opportunities/:slug

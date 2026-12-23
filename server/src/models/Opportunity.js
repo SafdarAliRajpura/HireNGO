@@ -11,6 +11,12 @@ import {
   WORK_MODES,
 } from '../constants/jobOptions.js'
 import { EMAIL_MAX_LENGTH } from '../constants/organizations.js'
+import {
+  REVIEW_DECISIONS,
+  REVIEW_RULES,
+  ROLE_DECISION_NOTE_MAX_LENGTH,
+  ROLE_DECISION_REASON_IDS,
+} from '../constants/roleReview.js'
 
 const { ObjectId } = mongoose.Schema.Types
 
@@ -52,6 +58,34 @@ const questionSchema = new mongoose.Schema(
     options: { type: [String], default: [] },
     required: { type: Boolean, default: false },
     preferred: { type: String, default: null },
+  },
+  { _id: false },
+)
+
+// What the scam checks found (6.6): the rule, where it matched (such as 'description.2') and the
+// words, which the moderator sees highlighted. The repeat rule has no field or words.
+const reviewFlagSchema = new mongoose.Schema(
+  {
+    rule: { type: String, enum: REVIEW_RULES, required: true },
+    field: { type: String, default: null },
+    match: { type: String, default: null },
+  },
+  { _id: false },
+)
+
+// The latest staff review of the role (7.6 and C4): what held it back, the status it came from
+// (a draft being published, or a live role whose edit matched a rule) and the moderator's
+// decision, with the reason and note the NGO sees when the role is sent back or removed.
+const reviewSchema = new mongoose.Schema(
+  {
+    flags: { type: [reviewFlagSchema], default: [] },
+    from: { type: String, enum: ['draft', 'open', 'paused'], required: true },
+    flaggedAt: { type: Date, required: true },
+    decision: { type: String, enum: [...REVIEW_DECISIONS, null], default: null },
+    decidedBy: { type: ObjectId, default: null },
+    decidedAt: { type: Date, default: null },
+    reasonCode: { type: String, enum: [...ROLE_DECISION_REASON_IDS, null], default: null },
+    reason: { type: String, trim: true, maxlength: ROLE_DECISION_NOTE_MAX_LENGTH, default: null },
   },
   { _id: false },
 )
@@ -108,6 +142,7 @@ const opportunitySchema = new mongoose.Schema(
     pausedAt: { type: Date, default: null },
     closedAt: { type: Date, default: null },
     closedReason: { type: String, enum: [...CLOSED_REASONS, null], default: null },
+    review: { type: reviewSchema, default: undefined },
     createdBy: { type: ObjectId, required: true },
     updatedBy: { type: ObjectId, default: null },
   },
@@ -119,6 +154,9 @@ opportunitySchema.index({ organization: 1, status: 1, updatedAt: -1 })
 opportunitySchema.index({ listed: 1, publishedAt: -1 })
 opportunitySchema.index({ listed: 1, deadline: 1 })
 opportunitySchema.index({ status: 1, deadline: 1 })
+// The staff review queues: waiting oldest first, and each decision latest first.
+opportunitySchema.index({ status: 1, 'review.flaggedAt': 1 })
+opportunitySchema.index({ 'review.decision': 1, 'review.decidedAt': -1 })
 
 // Paid roles need pay; volunteer openings must not have any. On-site and hybrid roles need a city.
 // A draft is checked when it is published instead.

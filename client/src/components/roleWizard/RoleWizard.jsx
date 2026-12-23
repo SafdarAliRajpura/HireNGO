@@ -38,6 +38,7 @@ import LogisticsStep from './LogisticsStep.jsx'
 import PreviewStep from './PreviewStep.jsx'
 import QuestionsStep from './QuestionsStep.jsx'
 import SaveStatus from './SaveStatus.jsx'
+import SentBackNote from './SentBackNote.jsx'
 
 const copy = roleWizard
 const STEPS = copy.steps
@@ -268,7 +269,10 @@ export default function RoleWizard({ org, roleId, base, onCreated }) {
     fail({}, error.code === 'ORG_NOT_VERIFIED' || error.code === 'VALIDATION_FAILED' ? error.message : roleFailure(error))
   }
 
-  /** Saves, then publishes, then opens the roles page, which says the role is live. */
+  /**
+   * Saves, then publishes, then opens the roles page, which says the role is live, or that our
+   * team is checking it when the scam checks held it back.
+   */
   async function publish() {
     const problems = validateAll(form, { today })
     if (Object.keys(problems).length > 0) {
@@ -281,7 +285,8 @@ export default function RoleWizard({ org, roleId, base, onCreated }) {
       const saved = await persist()
       const { opportunity } = await publishRole(org.id, saved.id)
       roleRef.current = { ...saved, status: opportunity.status }
-      navigate(base, { state: { notice: { kind: 'published', id: opportunity.id, title: opportunity.title } } })
+      const kind = opportunity.status === 'in_review' ? 'review' : 'published'
+      navigate(base, { state: { notice: { kind, id: opportunity.id, title: opportunity.title } } })
     } catch (error) {
       if (live.current) refused(error)
     } finally {
@@ -289,7 +294,10 @@ export default function RoleWizard({ org, roleId, base, onCreated }) {
     }
   }
 
-  /** A published role's changes, checked as publishing is, then back to the roles page. */
+  /**
+   * A published role's changes, checked as publishing is, then back to the roles page. An edit
+   * the scam checks match sends the role to our team first.
+   */
   async function saveChanges() {
     const problems = validateAll(form, { today })
     if (Object.keys(problems).length > 0) {
@@ -300,7 +308,8 @@ export default function RoleWizard({ org, roleId, base, onCreated }) {
     setFailure(null)
     try {
       const { opportunity } = await saveRole(org.id, role.id, bodyFrom(form))
-      navigate(base, { state: { notice: { kind: 'saved', id: opportunity.id, title: opportunity.title } } })
+      const kind = opportunity.status === 'in_review' ? 'review' : 'saved'
+      navigate(base, { state: { notice: { kind, id: opportunity.id, title: opportunity.title } } })
     } catch (error) {
       if (live.current) refused(error)
     } finally {
@@ -393,6 +402,12 @@ export default function RoleWizard({ org, roleId, base, onCreated }) {
       <div className="mt-6">
         <OnboardingProgress steps={STEPS} current={index} />
       </div>
+
+      {draft && role?.review?.decision === 'rejected' && (
+        <div className="mt-8">
+          <SentBackNote review={role.review} />
+        </div>
+      )}
 
       <motion.div key={step.id} variants={stagger} initial="hidden" animate="visible" className="mt-8">
         <motion.p

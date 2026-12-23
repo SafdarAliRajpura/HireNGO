@@ -66,6 +66,10 @@ export const OPPORTUNITY_ACTIONS = {
   close: 'opportunity.close',
   delete: 'opportunity.delete',
   duplicate: 'opportunity.duplicate',
+  // A moderator's decisions on a role in review (C4).
+  approve: 'opportunity.approve',
+  reject: 'opportunity.reject',
+  remove: 'opportunity.remove',
 }
 
 // Sort orders the listing accepts, by name.

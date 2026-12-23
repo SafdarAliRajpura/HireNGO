@@ -103,11 +103,19 @@ describe('describing a role', () => {
     expect(roleNote(role({ deadline: new Date(NOW - DAY_MS).toISOString() }), NOW)).toBe(notes.pastDeadline)
   })
 
+  it('says why our team sent a draft back or removed a role', () => {
+    const sentBack = role({ status: 'draft', listed: false, review: { decision: 'rejected', reasonCode: 'fee', note: 'Take out the fee.' } })
+    expect(roleNote(sentBack, NOW)).toBe(notes.sentBack('It asks applicants for money.'))
+    const removed = role({ status: 'closed', listed: false, review: { decision: 'removed', reasonCode: 'nonsense', note: null } })
+    expect(roleNote(removed, NOW)).toBe(notes.removed('Something needs another look.'))
+  })
+
   it('knows when the public page shows it', () => {
     expect(hasPublicPage(role())).toBe(true)
     expect(hasPublicPage(role({ status: 'paused', listed: false }))).toBe(false)
     expect(hasPublicPage(role({ status: 'closed', listed: false }))).toBe(true)
     expect(hasPublicPage(role({ status: 'closed', listed: false, publishedAt: null }))).toBe(false)
+    expect(hasPublicPage(role({ status: 'closed', listed: false, closedReason: 'removed' }))).toBe(false)
   })
 })
 

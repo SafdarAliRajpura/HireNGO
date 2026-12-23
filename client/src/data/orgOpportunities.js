@@ -85,7 +85,10 @@ export const orgOpportunities = {
       removed: 'Removed by HireNGO',
     },
     notes: {
-      review: 'Our team is checking this role, usually within a working day.',
+      review:
+        'Our team is checking this role, usually within a working day. Roles never ask for money, and contact goes through applying.',
+      sentBack: (reason) => `Our team sent this back: ${reason} Open it to read the note and fix it.`,
+      removed: (reason) => `Our team removed this role: ${reason}`,
       hidden: 'Hidden from search until your organization is verified.',
       pastDeadline: 'Its deadline has passed, so it takes no more applications. Close it, or duplicate it with a new deadline.',
     },
@@ -134,6 +137,8 @@ export const orgOpportunities = {
     duplicateElsewhere: (title) => `A draft copy of ${title} was made. It is under Drafts.`,
     // After the posting wizard.
     published: (title) => `${title} is live on HireNGO.`,
+    // When the scam checks held the role back.
+    review: (title) => `${title} is with our team for a quick check, usually within a working day.`,
     saved: (title) => `Your changes to ${title} are saved.`,
     seeDrafts: 'See drafts',
   },

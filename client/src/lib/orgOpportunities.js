@@ -1,4 +1,5 @@
 import { orgOpportunities } from '../data/orgOpportunities.js'
+import { roleReviewReasons } from '../data/roleReviewReasons.js'
 import { requestProblem } from './account.js'
 import { sendJson } from './api.js'
 import { causeOf, formatDate } from './jobFormat.js'
@@ -44,8 +45,12 @@ export const editRolePath = (base, id) => `${base}/${id}/edit`
 /** True once the role's deadline has gone by. A draft may have none yet. */
 export const deadlinePassed = (role, now = Date.now()) => Boolean(role.deadline) && new Date(role.deadline).getTime() < now
 
-/** True when /jobs/:slug shows the role: while it is listed, and once it has closed after publishing. */
-export const hasPublicPage = (role) => role.listed || (role.status === 'closed' && Boolean(role.publishedAt))
+/**
+ * True when /jobs/:slug shows the role: while it is listed, and once it has closed after
+ * publishing, unless our team removed it.
+ */
+export const hasPublicPage = (role) =>
+  role.listed || (role.status === 'closed' && Boolean(role.publishedAt) && role.closedReason !== 'removed')
 
 /**
  * What a member may do to the role, in the order the buttons show: a draft can be edited or
@@ -110,6 +115,9 @@ export function roleDateLine(role, now = Date.now()) {
 /** A note on what the role's status means for it now, or null. */
 export function roleNote(role, now = Date.now()) {
   if (role.status === 'in_review') return copy.notes.review
+  const reason = role.review && (roleReviewReasons[role.review.reasonCode] ?? roleReviewReasons.other)
+  if (role.status === 'draft' && role.review?.decision === 'rejected') return copy.notes.sentBack(reason)
+  if (role.status === 'closed' && role.review?.decision === 'removed') return copy.notes.removed(reason)
   if (role.status === 'open' && deadlinePassed(role, now)) return copy.notes.pastDeadline
   if (role.status === 'paused' && deadlinePassed(role, now)) return copy.notes.pastDeadline
   if (role.status === 'open' && !role.listed) return copy.notes.hidden

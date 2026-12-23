@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, MapPin, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Clock, HandCoins, MapPin, ShieldCheck } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { areaRoots } from '../../data/areaRoots.js'
@@ -21,8 +21,9 @@ const yesNo = Object.fromEntries(roleWizard.questions.preferred.yesno.map((answe
 
 /**
  * Step 5: the role as its page will show it (the same sections, apply card and NGO card), then
- * its screening questions, which the page does not show. A draft of an organization that is not
- * verified yet says why it cannot be published, with a link to verification.
+ * its screening questions, which the page does not show, and a reminder of the house rules the
+ * scam checks look for. A draft of an organization that is not verified yet says why it cannot
+ * be published, with a link to verification.
  */
 export default function PreviewStep({ form, role, org, draft, verified }) {
   const titleId = useId()
@@ -104,6 +105,18 @@ export default function PreviewStep({ form, role, org, draft, verified }) {
           </ol>
         </section>
       )}
+
+      <section aria-label={copy.rules.title} className="rounded-2xl border border-border bg-bg/50 p-5">
+        <p className="flex items-center gap-2 font-semibold text-fg">
+          <HandCoins aria-hidden="true" className="size-5 shrink-0 text-accent-ink" />
+          {copy.rules.title}
+        </p>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-fg-muted marker:text-accent">
+          {copy.rules.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      </section>
 
       {draft && !verified && (
         <div className="rounded-2xl border-2 border-accent/60 bg-accent/10 p-5">

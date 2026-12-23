@@ -9,6 +9,7 @@ import Opportunity from '../models/Opportunity.js'
 import { recordAudit } from '../services/audit.js'
 import { isPublic } from '../services/publicNgos.js'
 import { publishProblems } from '../services/rolePublishing.js'
+import { newFlags, publishFlags, rulesOf, scamFlags } from '../services/roleReview.js'
 import { freeRoleSlug } from '../services/roleSlug.js'
 import httpError from '../utils/httpError.js'
 import { istDateOf } from '../utils/istDate.js'
@@ -17,7 +18,8 @@ import { validationError } from '../utils/validation.js'
 // An organization's own roles, for its members (docs/MVP_SPEC.md, B6, 2 and 8.5): every role by
 // status, writing and publishing a role, and the moves an NGO makes itself. Each change is checked
 // against the role's status as it is in the database, and saved with its audit entry in one
-// transaction. A draft saved as the NGO types gets no audit entry.
+// transaction. A draft saved as the NGO types gets no audit entry. Publishing, and editing a live
+// role, run the scam checks (6.6): a match sends the role to staff review instead.
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -42,7 +44,8 @@ const ROW_FIELDS = [
   'createdAt',
   'updatedAt',
 ]
-const ROW_PROJECTION = ROW_FIELDS.join(' ')
+// The review is read for what the NGO may see of it (reviewNotice), never sent whole.
+const ROW_PROJECTION = [...ROW_FIELDS, 'review'].join(' ')
 
 // What a copy keeps: everything the NGO wrote. Status, dates and the address start afresh.
 const COPIED_FIELDS = [
@@ -84,12 +87,29 @@ function noStore(res) {
   return res
 }
 
+/**
+ * What the NGO sees of a moderator's decision: why a draft was sent back, or a role removed, with
+ * the moderator's note. Which rules matched stays with staff. Null for any other role.
+ */
+function reviewNotice(source) {
+  const review = source.review
+  const shown = (source.status === 'draft' && review?.decision === 'rejected') || (source.status === 'closed' && review?.decision === 'removed')
+  if (!shown) return null
+  return { decision: review.decision, reasonCode: review.reasonCode ?? null, note: review.reason ?? null, decidedAt: review.decidedAt ?? null }
+}
+
 /** A role as the roles page shows it. Fields the role leaves out are null. */
 function toRow(role) {
   const source = typeof role.toObject === 'function' ? role.toObject() : role
   const row = { id: String(source._id) }
   for (const field of ROW_FIELDS) row[field] = source[field] ?? null
+  row.review = reviewNotice(source)
   return row
+}
+
+/** A new review for a role the scam checks held back, coming from the status `from`. */
+function reviewOf(flags, from, now = new Date()) {
+  return { flags, from, flaggedAt: now, decision: null, decidedBy: null, decidedAt: null, reasonCode: null, reason: null }
 }
 
 /** How many roles the organization has in each status, and in all. */
@@ -149,6 +169,7 @@ function toEditable(role) {
   view.deadline = source.deadline ? istDateOf(source.deadline) : null
   view.publishedAt = source.publishedAt ?? null
   view.updatedAt = source.updatedAt ?? null
+  view.review = reviewNotice(source)
   return view
 }
 
@@ -251,11 +272,14 @@ export async function getOrgOpportunity(req, res) {
 /**
  * PATCH /api/v1/orgs/:orgId/opportunities/:id (member) { ...fields }
  * A draft saves whatever it is given. An open or paused role must still be ready to be live
- * afterwards (B6), and its changes are audited; its address stays the same. Returns { opportunity }.
+ * afterwards (B6), and its changes are audited; its address stays the same. If the edit adds
+ * something the scam checks match, the role leaves search and waits for staff review (6.6).
+ * Returns { opportunity }, whose status says which happened.
  */
 export async function updateOpportunity(req, res) {
   const role = await findRole(req)
   if (LOCKED_MESSAGES[role.status]) throw invalidMove(LOCKED_MESSAGES[role.status])
+  const before = role.toObject()
   const changed = applyChanges(role, req.valid.body)
   if (changed.length > 0) {
     role.updatedBy = req.user.id
@@ -263,16 +287,17 @@ export async function updateOpportunity(req, res) {
     if (role.status === 'draft') {
       await saveUnmoved(() => role.save())
     } else {
-      const problems = publishProblems(role.toObject(), { checkDeadline: changed.includes('deadline') })
+      const after = role.toObject()
+      const problems = publishProblems(after, { checkDeadline: changed.includes('deadline') })
       if (Object.keys(problems).length > 0) throw validationError(problems)
+      const from = role.status
+      const flags = newFlags(scamFlags(before), scamFlags(after))
+      if (flags.length > 0) role.set({ status: 'in_review', listed: false, review: reviewOf(flags, from) })
+      const data = { title: role.title, fields: changed, ...(flags.length > 0 && { from, to: 'in_review', flags: rulesOf(flags) }) }
       await saveUnmoved(() =>
         mongoose.connection.transaction(async (session) => {
           await role.save({ session })
-          await recordAudit(
-            req,
-            { action: OPPORTUNITY_ACTIONS.edit, target: roleTarget(role), data: { title: role.title, fields: changed } },
-            { session },
-          )
+          await recordAudit(req, { action: OPPORTUNITY_ACTIONS.edit, target: roleTarget(role), data }, { session })
         }),
       )
     }
@@ -283,8 +308,10 @@ export async function updateOpportunity(req, res) {
 /**
  * POST /api/v1/orgs/:orgId/opportunities/:id/publish (member)
  * A draft goes live, if its organization is verified (403 ORG_NOT_VERIFIED otherwise, spec N-04)
- * and it has everything a live role needs (400 with the fields, N-07). Its address is made afresh
- * from its title. Returns { opportunity, counts } (N-05).
+ * and it has everything a live role needs (400 with the fields, N-07). If the scam checks match,
+ * it waits for staff review instead (N-06). A role never published before gets its address
+ * afresh from its title; one sent back from review keeps its address. Returns { opportunity,
+ * counts }, whose status is 'open' (N-05) or 'in_review'.
  */
 export async function publishOpportunity(req, res) {
   const role = await findRole(req)
@@ -300,14 +327,17 @@ export async function publishOpportunity(req, res) {
   // The model's own checks, as they will apply to the live role.
   await new Opportunity({ ...role.toObject(), status: 'open' }).validate()
 
+  const flags = await publishFlags(role.toObject())
+  const now = new Date()
+  const slug = role.publishedAt ? role.slug : await freeRoleSlug(role.title, org, { except: role._id })
+  const changes =
+    flags.length > 0
+      ? { status: 'in_review', listed: false, slug, review: reviewOf(flags, 'draft', now) }
+      : { status: 'open', listed: true, slug, publishedAt: role.publishedAt ?? now }
   const moved = await moveRole(req, role, {
     action: OPPORTUNITY_ACTIONS.publish,
-    changes: {
-      status: 'open',
-      listed: true,
-      publishedAt: new Date(),
-      slug: await freeRoleSlug(role.title, org, { except: role._id }),
-    },
+    changes,
+    data: flags.length > 0 ? { flags: rulesOf(flags) } : {},
   })
   await sendRole(res, req, moved)
 }

@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DEV_APP_URL as appUrl } from '../config/appUrl.js'
 import * as emails from '../auth/emails.js'
+import * as roleReview from './roleReview.js'
 import * as team from './team.js'
 import * as verification from './verification.js'
 
@@ -22,6 +23,9 @@ const sentBack = {
   },
 }
 
+const role = { _id: 'sample', title: 'Programme Coordinator', slug: 'programme-coordinator-seva-shiksha-trust', status: 'open' }
+const decided = (reasonCode, reason) => ({ ...role, review: { reasonCode, reason } })
+
 const samples = {
   'verify-email': emails.verifyEmail({ user, url: `${api}/verify-email?token=sample&callbackURL=%2Fverify-email`, appUrl }),
   'existing-account': emails.existingAccount({ user, appUrl }),
@@ -30,6 +34,14 @@ const samples = {
   'verification-approved': verification.verificationApproved({ user: owner, org, appUrl }),
   'verification-rejected': verification.verificationRejected({ user: owner, org: sentBack, appUrl }),
   'verification-revoked': verification.verificationRevoked({ user: owner, org: sentBack, appUrl }),
+  'role-approved': roleReview.roleApproved({ user: owner, org, role, appUrl }),
+  'role-sent-back': roleReview.roleSentBack({
+    user: owner,
+    org,
+    role: decided('fee', 'Roles cannot ask for a registration fee.\nTake out the fee and publish again.'),
+    appUrl,
+  }),
+  'role-removed': roleReview.roleRemoved({ user: owner, org, role: decided('unclear', 'This is not a real opening.'), appUrl }),
   'team-invite': team.teamInvite({
     invite: { email: 'ravi@example.org', role: 'recruiter', expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
     org,
