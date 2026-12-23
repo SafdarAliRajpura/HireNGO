@@ -6,6 +6,7 @@ import Layout from './components/layout/Layout.jsx'
 import { areaRoots } from './data/areaRoots.js'
 import { site } from './data/site.js'
 import Home from './pages/Home.jsx'
+import SavedRolesProvider from './saved/SavedRolesProvider.jsx'
 import SessionProvider from './session/SessionProvider.jsx'
 
 // Home loads with the app; the other pages load on first visit.
@@ -38,40 +39,42 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <SessionProvider>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="jobs" element={<Jobs />} />
-            <Route path="jobs/:slug" element={<JobDetail />} />
-            <Route path="ngos" element={<Ngos />} />
-            <Route path="ngos/:slug" element={<NgoProfile />} />
-            <Route path="about" element={<About />} />
-            <Route path="terms" element={<Terms />} />
-            <Route path="privacy" element={<Privacy />} />
-            <Route path="login" element={<Login />} />
-            <Route path="signup" element={<Signup />} />
-            <Route path="verify-email" element={<VerifyEmail />} />
-            <Route path="welcome" element={<Welcome />} />
-            <Route path="invite/:token" element={<Invite />} />
-            <Route path="forgot-password" element={<ForgotPassword />} />
-            <Route path="reset-password" element={<ResetPassword />} />
-            <Route path="onboarding/talent" element={<TalentOnboarding />} />
-            <Route path="onboarding/ngo" element={<NgoOnboarding />} />
-            {FormKit && <Route path="dev/forms" element={<FormKit />} />}
-            <Route path="*" element={<NotFound />} />
-          </Route>
-          {Object.entries(areaRoots).map(([areaId, root]) => (
-            <Route
-              key={areaId}
-              path={`${root}/*`}
-              element={
-                <Suspense fallback={<ShellLoader label={site.loading} />}>
-                  <AppShell areaId={areaId} />
-                </Suspense>
-              }
-            />
-          ))}
-        </Routes>
+        <SavedRolesProvider>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="jobs" element={<Jobs />} />
+              <Route path="jobs/:slug" element={<JobDetail />} />
+              <Route path="ngos" element={<Ngos />} />
+              <Route path="ngos/:slug" element={<NgoProfile />} />
+              <Route path="about" element={<About />} />
+              <Route path="terms" element={<Terms />} />
+              <Route path="privacy" element={<Privacy />} />
+              <Route path="login" element={<Login />} />
+              <Route path="signup" element={<Signup />} />
+              <Route path="verify-email" element={<VerifyEmail />} />
+              <Route path="welcome" element={<Welcome />} />
+              <Route path="invite/:token" element={<Invite />} />
+              <Route path="forgot-password" element={<ForgotPassword />} />
+              <Route path="reset-password" element={<ResetPassword />} />
+              <Route path="onboarding/talent" element={<TalentOnboarding />} />
+              <Route path="onboarding/ngo" element={<NgoOnboarding />} />
+              {FormKit && <Route path="dev/forms" element={<FormKit />} />}
+              <Route path="*" element={<NotFound />} />
+            </Route>
+            {Object.entries(areaRoots).map(([areaId, root]) => (
+              <Route
+                key={areaId}
+                path={`${root}/*`}
+                element={
+                  <Suspense fallback={<ShellLoader label={site.loading} />}>
+                    <AppShell areaId={areaId} />
+                  </Suspense>
+                }
+              />
+            ))}
+          </Routes>
+        </SavedRolesProvider>
       </SessionProvider>
     </MotionConfig>
   )

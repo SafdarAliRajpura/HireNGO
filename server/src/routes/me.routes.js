@@ -4,6 +4,7 @@ import { getSignInOptions, setAccountType } from '../controllers/account.control
 import { getMe, getSession, updateMe } from '../controllers/me.controller.js'
 import { deleteCv, getProfile, putCv, saveProfile, updateProfile } from '../controllers/profile.controller.js'
 import { getRecommendations } from '../controllers/recommendations.controller.js'
+import { listSaved, listSavedIds, saveRole, unsaveRole } from '../controllers/saved.controller.js'
 import { getSecurity, signOutDevice } from '../controllers/security.controller.js'
 import { optionalUser, requireAccountType, requireUser, requireVerifiedEmail } from '../middleware/auth.js'
 import readUpload from '../middleware/upload.js'
@@ -29,5 +30,9 @@ router.patch('/me/profile', ...talentOnly, validate({ body: talentProfilePatch }
 router.put('/me/profile/cv', ...talentOnly, readUpload({ maxBytes: CV_MAX_BYTES, types: CV_TYPES }), putCv)
 router.delete('/me/profile/cv', ...talentOnly, deleteCv)
 router.get('/me/recommendations', ...talentOnly, getRecommendations)
+router.get('/me/saved', ...talentOnly, listSaved)
+router.get('/me/saved/ids', ...talentOnly, listSavedIds)
+router.put('/me/saved/:opportunityId', ...talentOnly, saveRole)
+router.delete('/me/saved/:opportunityId', ...talentOnly, unsaveRole)
 
 export default router

@@ -249,7 +249,7 @@ When they finish they reach `/app`, which shows:
 - Each card and the role page have a save button. Guests are asked to log in first.
 - "Save this search" opens a small dialog with a name and a frequency: daily or weekly.
 
-As built so far: `/jobs` has its filters in a sidebar beside the results (cause, city, type and work mode); on phones and tablets a "Filters" button opens them above the results. The city filter offers the cities that have open roles. The sort sits beside the result count. Each role's page has "Apply now", which, until applying on HireNGO (A5) is built, shows how to apply by email (the role's apply address with a copy button, the subject, what to include, and links that start the email in Gmail, Outlook or the device's email app), and buttons to share the role. Saving roles and searches comes later.
+As built so far: `/jobs` has its filters in a sidebar beside the results (cause, city, type and work mode); on phones and tablets a "Filters" button opens them above the results. The city filter offers the cities that have open roles. The sort sits beside the result count. Each role's page has "Apply now", which, until applying on HireNGO (A5) is built, shows how to apply by email (the role's apply address with a copy button, the subject, what to include, and links that start the email in Gmail, Outlook or the device's email app), and buttons to share the role. As built (Phase 2, step 5): each card has a bookmark and each role's page "Save role" (on a closed role only while it is saved, to unsave it). Visitors who press it are sent to log in and come back to the page; NGO and staff accounts see no button. A short notice says what happened, with a link to `/app/saved`. Saved searches wait for Phase 3.
 
 ### A5. Apply
 
@@ -320,6 +320,8 @@ It is a dialog on larger screens and a full-screen sheet on phones.
 - **T-12** Given a role page, when a signed-in talent presses Save, then:
   - the role appears in `/app/saved`;
   - pressing it again removes the role.
+
+  As built: T-12 holds (Phase 2, step 5), from the role's page and from every card. `/app/saved` lists the open roles as cards, the latest saved first, and below them the roles that closed (with the date they closed) or have no page right now (paused, in review, removed, or the NGO suspended; shown by title only), each with Remove. A role unsaved there leaves the list at once.
 - **T-13** Every step of this journey works at 360 px with no sideways scrolling, and by keyboard alone.
 
 ---
@@ -626,6 +628,8 @@ Add, rename or hide causes, skills and cities. Items are hidden, never deleted, 
 ### 6.2 Saved roles and searches
 
 - **Saved roles:** up to 200. Closed roles stay in the list, marked closed.
+
+  As built (Phase 2, step 5): only an open role can be saved; one already saved stays saved however it changes. A role past its closing date counts as closed. Saving the 201st gets `409 SAVED_LIMIT`. Saved searches wait for Phase 3.
 - **Saved searches:** up to 10. Each keeps the `/jobs` filters and a frequency: daily, weekly or off.
 - **Digests:**
   - Sent at 08:00 IST, and only when there are new matching roles.
@@ -965,6 +969,8 @@ Notes are a separate collection so that no query built for the talent can includ
 
 **savedOpportunities:** user and opportunity.
 
+As built (Phase 2, step 5): the model is `SavedOpportunity` in the `savedOpportunities` collection, with `user`, `opportunity` and `createdAt`, and both indexes below. A saved role whose opportunity is deleted drops out of the list. Deleting the account (6.5) will need to delete these too.
+
 **Indexes:**
 - `{ user, opportunity }` (unique)
 - `{ user, createdAt }`
@@ -1206,6 +1212,8 @@ As built, `/ngos` and `/ngos/:slug`: the directory lists organizations whose ver
 | GET | `/me/saved` | Talent | Saved roles |
 | PUT | `/me/saved/:opportunityId` | Talent | Saves a role; safe to repeat |
 | DELETE | `/me/saved/:opportunityId` | Talent | Unsaves it |
+
+As built (Phase 2, step 5): `GET /me/saved` returns `{ items, total, limit }`, each item with `state` (`open`, `closed` or `unavailable`) and `savedAt`; an open or closed role comes as a card with `closedAt`, an unavailable one with only its title and NGO name, since it has no page. `GET /me/saved/ids` returns `{ ids, total, limit }` for the save buttons, which read it once per visit rather than every saved role in full. `PUT` gets `404` for a role that is not open (unless it is already saved) and `409 SAVED_LIMIT` at 200; `PUT` and `DELETE` return `{ saved, id, total }` and are safe to repeat. NGO and staff accounts get `403 WRONG_ACCOUNT_TYPE`.
 
 As built so far: the listing is `GET /opportunities` and `GET /opportunities/:slug`. It takes `q`, `category`, `city`, `type`, `mode`, `sort`, `page` and `limit`, and `GET /opportunities/cities` lists the cities with open roles in place of facet counts. A role's page shows while it is listed and, once published, after it closes (with no 90-day limit yet); drafts, roles in review and roles of a suspended organization answer 404. The roles page (`/org/opportunities`) uses `GET /orgs/:orgId/opportunities` (`status` and `page`, 20 to a page, the latest change first, with `counts` for each status and `all`), `pause`, `resume`, `close`, `duplicate` and `DELETE`. Any member may use them, as the table in section 2 allows Recruiters to close roles. A move the status table forbids, a resume past the deadline, or a role another request moved first gets `409 INVALID_TRANSITION`; a role of another organization gets `404` (N-16). `close` takes only `reason` until applications arrive. Creating, reading, editing and publishing (`POST /orgs/:orgId/opportunities`, `GET` and `PATCH /orgs/:orgId/opportunities/:id`, and `publish`) are built as B6 describes: creating needs only a title; `PATCH` changes the fields sent and gets `409 INVALID_TRANSITION` for a role in review or closed; `publish` answers `403 ORG_NOT_VERIFIED` for an unverified organization and `400 VALIDATION_FAILED` with a message for each field, and saves an `opportunity.create`, `.edit` or `.publish` audit entry. A copy keeps everything the NGO wrote, gets a new slug, and keeps the deadline while it is ahead (otherwise 30 days from now). Each change is saved in one transaction with an audit entry (`opportunity.pause`, `.resume`, `.close`, `.delete` or `.duplicate`).
 

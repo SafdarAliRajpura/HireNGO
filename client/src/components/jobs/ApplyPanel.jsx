@@ -5,6 +5,7 @@ import { formatDate, formatDeadline, isOpen, payParts } from '../../lib/jobForma
 import StitchLine from '../thread/StitchLine.jsx'
 import WovenPattern from '../thread/WovenPattern.jsx'
 import HowToApply from './HowToApply.jsx'
+import SaveRoleButton from './SaveRoleButton.jsx'
 import ShareRole from './ShareRole.jsx'
 
 const copy = pages.jobDetail
@@ -14,8 +15,9 @@ const FOCUS_RING =
 /**
  * The apply card: pay, closing date and an "Apply now" button that opens "How to apply" below it:
  * the role's apply address and ways to write the email, until applying on HireNGO arrives. Once a
- * role closes, the button gives way to a notice. Below, the buttons to share the role, except in
- * the posting wizard's preview (preview), where the role has no public page yet.
+ * role closes, the button gives way to a notice. Then "Save role" for job seekers, and below, the
+ * buttons to share the role; neither shows in the posting wizard's preview (preview), where the
+ * role has no public page yet.
  */
 export default function ApplyPanel({ job, headingId, preview = false }) {
   const open = isOpen(job)
@@ -105,6 +107,8 @@ export default function ApplyPanel({ job, headingId, preview = false }) {
           {copy.apply.closed}
         </p>
       )}
+
+      {!preview && <SaveRoleButton role={job} variant="full" className="mt-3" />}
 
       {!preview && (
         <>

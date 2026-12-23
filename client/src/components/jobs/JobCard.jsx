@@ -12,6 +12,7 @@ import StitchBorder from '../thread/StitchBorder.jsx'
 import StitchLine from '../thread/StitchLine.jsx'
 import ThreadLink from '../transitions/ThreadLink.jsx'
 import CauseTag from './CauseTag.jsx'
+import SaveRoleButton from './SaveRoleButton.jsx'
 import TypeBadge from './TypeBadge.jsx'
 
 const card = pages.jobCard
@@ -20,7 +21,8 @@ const card = pages.jobCard
  * One opportunity in a grid. The whole card links to the role (the title's link stretches
  * over it). A thread in the cause's dye runs along the top edge and pulls taut on hover,
  * while the card lifts 4px and a marigold stitch appears. `from` is the listing's query
- * string, so the role's back link returns to the same results.
+ * string, so the role's back link returns to the same results. The bookmark beside the type saves
+ * the role for job seekers and sits above the link.
  */
 export default function JobCard({ job, from = '' }) {
   const cause = causeOf(job.category)
@@ -41,8 +43,11 @@ export default function JobCard({ job, from = '' }) {
       />
 
       <div className="flex items-center justify-between gap-3">
-        <CauseTag category={job.category} />
-        <TypeBadge type={job.type} />
+        <CauseTag category={job.category} className="min-w-0" />
+        <div className="flex shrink-0 items-center gap-2">
+          <TypeBadge type={job.type} />
+          <SaveRoleButton role={job} />
+        </div>
       </div>
 
       <h3 className="mt-4 text-xl text-balance sm:text-[1.375rem]">

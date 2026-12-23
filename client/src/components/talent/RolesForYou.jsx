@@ -14,7 +14,8 @@ import ThreadLink from '../transitions/ThreadLink.jsx'
 
 const copy = talentHome.roles
 const SKELETONS = [0, 1, 2]
-const GRID = 'grid gap-6 sm:grid-cols-2 lg:grid-cols-3'
+// The workroom's side rail leaves less room than /jobs, so three cards fit only from xl.
+const GRID = 'grid gap-6 sm:grid-cols-2 xl:grid-cols-3'
 const LINK =
   'inline-flex items-center gap-1.5 rounded-full font-semibold text-accent-ink underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
 
@@ -46,7 +47,7 @@ export default function RolesForYou() {
     body = (
       <ul className={GRID}>
         {SKELETONS.map((key) => (
-          <li key={key} className={key === 2 ? 'sm:max-lg:hidden' : undefined}>
+          <li key={key} className={key === 2 ? 'sm:max-xl:hidden' : undefined}>
             <JobCardSkeleton />
           </li>
         ))}
