@@ -178,6 +178,22 @@ describe('roles that change after they were saved', () => {
     expect((await client.put(one(filled._id))).body).toMatchObject({ saved: true, total: 2 })
   })
 
+  it('shows a role closed over 90 days ago by its title alone, since its page is gone', async () => {
+    const client = await talent()
+    const old = await addRole('saaksharta-sangam', { title: 'Old Tutor' })
+    await client.put(one(old._id))
+    const longAgo = new Date(Date.now() - 91 * DAY_MS)
+    await Opportunity.updateOne(
+      { _id: old._id },
+      { status: 'closed', listed: false, closedAt: longAgo, closedReason: 'deadline', deadline: longAgo },
+    )
+
+    const { body } = await client.get(SAVED)
+    expect(body.items).toHaveLength(1)
+    expect(body.items[0]).toMatchObject({ title: 'Old Tutor', state: 'unavailable' })
+    expect(body.items[0]).not.toHaveProperty('slug')
+  })
+
   it('shows a paused, held, removed or suspended role by its title alone, since it has no page now', async () => {
     const client = await talent()
     const paused = await addRole('ujjwal-path', { title: 'Paused Mentor' })

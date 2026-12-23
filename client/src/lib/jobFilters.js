@@ -1,12 +1,15 @@
-// The listing keeps its filters in the URL (?q=&category=&city=&type=&mode=&sort=&page=), so a
-// search can be shared, bookmarked and restored with the back button. Several causes repeat
-// the category param (?category=education&category=healthcare).
+// The listing keeps its filters in the URL (?q=&category=&state=&city=&type=&commitment=&mode=
+// &sort=&page=), so a search can be shared, bookmarked and restored with the back button. Several
+// causes repeat the category param (?category=education&category=healthcare).
 import { categories } from '../data/categories.js'
-import { JOBS_PER_PAGE, jobSorts, jobTypes, workModes } from '../data/jobOptions.js'
+import { JOBS_PER_PAGE, commitments, jobSorts, jobTypes, workModes } from '../data/jobOptions.js'
+import { indianStates } from '../data/places.js'
 
 const ALLOWED = {
   category: categories.map((category) => category.id),
+  state: indianStates,
   type: jobTypes.map((type) => type.id),
+  commitment: Object.keys(commitments),
   mode: workModes.map((mode) => mode.id),
   sort: jobSorts.map((sort) => sort.id),
 }
@@ -30,8 +33,10 @@ export function readFilters(searchParams) {
   return {
     q: (searchParams.get('q') ?? '').trim().slice(0, MAX_QUERY_LENGTH),
     category: pickCauses(searchParams.getAll('category')),
+    state: pick(searchParams.get('state'), ALLOWED.state),
     city: (searchParams.get('city') ?? '').trim().slice(0, MAX_CITY_LENGTH),
     type: pick(searchParams.get('type'), ALLOWED.type),
+    commitment: pick(searchParams.get('commitment'), ALLOWED.commitment),
     mode: pick(searchParams.get('mode'), ALLOWED.mode),
     sort: pick(searchParams.get('sort'), ALLOWED.sort) || DEFAULT_SORT,
     page: Number.isInteger(page) && page > 1 ? page : 1,
@@ -43,8 +48,10 @@ export function toSearchParams(filters) {
   const params = new URLSearchParams()
   if (filters.q) params.set('q', filters.q)
   for (const id of filters.category ?? []) params.append('category', id)
+  if (filters.state) params.set('state', filters.state)
   if (filters.city) params.set('city', filters.city)
   if (filters.type) params.set('type', filters.type)
+  if (filters.commitment) params.set('commitment', filters.commitment)
   if (filters.mode) params.set('mode', filters.mode)
   if (filters.sort && filters.sort !== DEFAULT_SORT) params.set('sort', filters.sort)
   if (filters.page > 1) params.set('page', String(filters.page))
@@ -63,9 +70,18 @@ export function hasActiveFilters(filters) {
   return Boolean(filters.q || activeFilterCount(filters))
 }
 
-/** How many of the sidebar's filters are set: each cause, the city, the type and the work mode. */
+/**
+ * How many of the sidebar's filters are set: each cause, the state, the city, the type, the
+ * commitment and the work mode.
+ */
 export function activeFilterCount(filters) {
-  return (filters.category?.length ?? 0) + [filters.city, filters.type, filters.mode].filter(Boolean).length
+  const single = [filters.state, filters.city, filters.type, filters.commitment, filters.mode]
+  return (filters.category?.length ?? 0) + single.filter(Boolean).length
+}
+
+/** The API path for the city filter's list: every city with open roles, or one state's. */
+export function citiesApiPath(state) {
+  return state ? `/opportunities/cities?${new URLSearchParams({ state })}` : '/opportunities/cities'
 }
 
 /** Adds the cause to the list, or takes it out if it is there, keeping the listed order. */

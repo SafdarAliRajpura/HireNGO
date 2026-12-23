@@ -33,3 +33,6 @@ export const payPeriods = {
 
 // Results per page on the listing (the API allows up to 48).
 export const JOBS_PER_PAGE = 12
+
+// A closed role's page shows for this many days after it closed (CLOSED_PAGE_DAYS on the server).
+export const CLOSED_PAGE_DAYS = 90

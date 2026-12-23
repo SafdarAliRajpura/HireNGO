@@ -203,7 +203,7 @@ describe('a role page and its NGO', () => {
 
     expect(await ngoOfRole()).toMatchObject({ slug: 'rahat', profile: true })
     // A closed role of an NGO that has closed too still shows, without the profile link.
-    await Opportunity.updateOne({ _id: role._id }, { status: 'closed', listed: false })
+    await Opportunity.updateOne({ _id: role._id }, { status: 'closed', listed: false, closedAt: new Date(), closedReason: 'ngo' })
     await Organization.updateOne({ slug: 'rahat' }, { status: 'closed' })
     expect((await ngoOfRole()).profile).toBe(false)
     await Organization.updateOne({ slug: 'rahat' }, { status: 'active' })

@@ -1,6 +1,13 @@
 import { DEFAULT_LIMIT } from '../constants/paging.js'
 import Opportunity from '../models/Opportunity.js'
-import { CARD_FIELDS, categoryFilter, findRoleCards, openFilter, organizationCard } from '../services/openRoles.js'
+import {
+  CARD_FIELDS,
+  categoryFilter,
+  closedPageSince,
+  findRoleCards,
+  openFilter,
+  organizationCard,
+} from '../services/openRoles.js'
 import { isPublic } from '../services/publicNgos.js'
 import httpError from '../utils/httpError.js'
 
@@ -74,22 +81,39 @@ function searchFilter(q) {
   return { $and: clauses }
 }
 
+/** The whole city name, ignoring case: "pune" finds Pune but "Pun" does not. */
+const cityPattern = (city) => new RegExp(`^${escapeRegExp(city)}$`, 'i')
+
 /**
  * GET /api/v1/opportunities
  * Query (checked by listOpportunitiesQuery): q (search words), category (one or more causes, repeated:
- * ?category=education&category=healthcare), city (one city, any case), type (job | volunteer),
- * mode (on-site | hybrid | remote), sort (newest | closing), page (1 to 1000), limit (1 to 48, default 12).
+ * ?category=education&category=healthcare), state (a state or union territory, as written in
+ * constants/places.js), city (one city, any case), type (job | volunteer), commitment (full-time |
+ * part-time | contract | internship | flexible), mode (on-site | hybrid | remote), sort (newest |
+ * closing, the nearest deadline first), page (1 to 1000), limit (1 to 48, default 12).
  * Returns { items, total, page, pages, limit }; each role carries a short organization object.
  */
 export async function listOpportunities(req, res) {
-  const { q, category, city, type, mode, sort = 'newest', page: pageNumber = 1, limit: pageSize = DEFAULT_LIMIT } =
-    req.valid.query
+  const {
+    q,
+    category,
+    state,
+    city,
+    type,
+    commitment,
+    mode,
+    sort = 'newest',
+    page: pageNumber = 1,
+    limit: pageSize = DEFAULT_LIMIT,
+  } = req.valid.query
 
   const filter = openFilter()
   if (category?.length) filter.category = categoryFilter(category)
-  // The whole name, ignoring case: "pune" finds Pune but "Pun" does not.
-  if (city) filter['location.city'] = new RegExp(`^${escapeRegExp(city)}$`, 'i')
+  // Remote roles may have no place, so a state or a city leaves them out.
+  if (state) filter['location.state'] = state
+  if (city) filter['location.city'] = cityPattern(city)
   if (type) filter.type = type
+  if (commitment) filter.commitment = commitment
   if (mode) filter.mode = mode
   const search = searchFilter(q)
   if (search) Object.assign(filter, search)
@@ -105,15 +129,10 @@ export async function listOpportunities(req, res) {
   })
 }
 
-/**
- * GET /api/v1/opportunities/cities
- * Returns { cities }: the cities that have open roles, A to Z, each once whatever its case.
- * The listing's city filter offers these. Remote roles have no city, so they add none.
- */
-export async function listCities(req, res) {
-  const names = await Opportunity.distinct('location.city', openFilter())
+/** The places in `names` A to Z, each once whatever its case, without blanks. */
+function placeList(names) {
   const seen = new Set()
-  const cities = names
+  return names
     .filter((name) => typeof name === 'string' && name.trim())
     .map((name) => name.trim())
     .sort((a, b) => a.localeCompare(b, 'en-IN'))
@@ -123,29 +142,61 @@ export async function listCities(req, res) {
       seen.add(key)
       return true
     })
-  res.json({ cities })
+}
+
+/**
+ * GET /api/v1/opportunities/cities?state=
+ * Returns { cities }: the cities that have open roles, A to Z, each once whatever its case; with
+ * state, only that state's. The listing's city filter offers these. Remote roles have no city, so
+ * they add none.
+ */
+export async function listCities(req, res) {
+  const filter = openFilter()
+  if (req.valid.query.state) filter['location.state'] = req.valid.query.state
+  res.json({ cities: placeList(await Opportunity.distinct('location.city', filter)) })
+}
+
+/**
+ * GET /api/v1/opportunities/states
+ * Returns { states }: the states and union territories that have open roles, A to Z, for the
+ * listing's state filter.
+ */
+export async function listStates(req, res) {
+  res.json({ states: placeList(await Opportunity.distinct('location.state', openFilter())) })
 }
 
 const notFound = () => httpError(404, 'There is no role at this address.')
 
-// A role's page shows while it is listed, and once it has closed, so old links still work. A
-// draft, a role in review, one whose organization is suspended and one a moderator removed do
-// not show.
-const ON_SHOW = {
-  $or: [{ listed: true }, { status: 'closed', publishedAt: { $ne: null }, closedReason: { $ne: 'removed' } }],
+/**
+ * A role's page shows while it is listed, and for 90 days after it closed, so old links still work
+ * and lead on to similar roles. A draft, a role in review, one whose organization is suspended and
+ * one a moderator removed do not show.
+ */
+function onShow() {
+  return {
+    $or: [
+      { listed: true },
+      {
+        status: 'closed',
+        publishedAt: { $ne: null },
+        closedReason: { $ne: 'removed' },
+        closedAt: { $gte: closedPageSince() },
+      },
+    ],
+  }
 }
 
 /**
  * GET /api/v1/opportunities/:slug
  * Returns { opportunity, related }: the full role with its organization and up to three other
  * open roles in the same cause. opportunity.organization.profile is true when the NGO has a
- * public profile at /ngos/:slug.
+ * public profile at /ngos/:slug. A closed role comes with status 'closed', closedAt and closedReason.
  */
 export async function getOpportunity(req, res) {
   const { slug } = req.params
   if (!SLUG.test(slug)) throw notFound()
 
-  const role = await Opportunity.findOne({ slug, ...ON_SHOW })
+  const role = await Opportunity.findOne({ slug, ...onShow() })
     .select(DETAIL_FIELDS)
     .populate('organization', ORG_DETAIL_FIELDS)
     .lean()

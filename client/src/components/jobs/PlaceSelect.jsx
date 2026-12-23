@@ -6,16 +6,18 @@ const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
 
 /**
- * The city filter: "Any city", then the cities that have open roles (GET /api/v1/opportunities/cities).
- * A city from the URL that is not in the list (its roles may have closed) stays picked, so the
- * select always shows the filter in use. If the list cannot load, only that choice is offered.
+ * A place filter, the state or the city: "Any …", then the places that have open roles, read from
+ * path (GET /api/v1/opportunities/states, or /cities with an optional ?state=) under listKey
+ * ('states' or 'cities'). A place from the URL that is not in the list (its roles may have closed)
+ * stays picked, so the select always shows the filter in use. If the list cannot load, only that
+ * choice is offered.
  */
-export default function CitySelect({ label, anyLabel, value, onChange }) {
+export default function PlaceSelect({ label, anyLabel, value, onChange, path, listKey }) {
   const selectId = useId()
-  const { data } = useApi('/opportunities/cities')
-  const cities = data?.cities ?? []
-  const known = !value || cities.some((city) => city.toLowerCase() === value.toLowerCase())
-  const options = known ? cities : [value, ...cities]
+  const { data } = useApi(path)
+  const places = data?.[listKey] ?? []
+  const known = !value || places.some((place) => place.toLowerCase() === value.toLowerCase())
+  const options = known ? places : [value, ...places]
 
   return (
     <div>
@@ -25,14 +27,14 @@ export default function CitySelect({ label, anyLabel, value, onChange }) {
       <div className="relative">
         <select
           id={selectId}
-          value={options.find((city) => city.toLowerCase() === value.toLowerCase()) ?? ''}
+          value={options.find((place) => place.toLowerCase() === value.toLowerCase()) ?? ''}
           onChange={(event) => onChange(event.target.value)}
           className={`h-11 w-full appearance-none rounded-full border border-border bg-bg/70 pr-10 pl-4 text-sm font-semibold text-fg ${FOCUS_RING}`}
         >
           <option value="">{anyLabel}</option>
-          {options.map((city) => (
-            <option key={city} value={city}>
-              {city}
+          {options.map((place) => (
+            <option key={place} value={place}>
+              {place}
             </option>
           ))}
         </select>

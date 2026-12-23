@@ -466,8 +466,8 @@ Then open **http://localhost:5000**: the API serves the built app with the produ
 | :-- | :-- |
 | `/` | Home: hero, partner ribbon, impact metrics, How it works |
 | `/#search`, `/#partners`, `/#how-it-works` | Sections of the home page, used by the navbar, footer and buttons |
-| `/jobs` | Jobs and volunteering: search, filter by cause, city, type and work mode, sort and page through open roles. The filters sit in a sidebar beside the results; on phones and tablets a "Filters" button, showing how many are on, opens them above the results. Filters live in the URL, e.g. `/jobs?q=teacher&city=Pune&type=volunteer`; several causes repeat `category`, e.g. `/jobs?category=education&category=healthcare`. Each card has a bookmark that saves the role for job seekers and volunteers; visitors are sent to log in first and come back, and NGO and staff accounts see none |
-| `/jobs/:slug` | One role: the full description, an "Apply now" panel (until applying on HireNGO arrives, "Apply now" shows how to apply by email: the role's apply address with a copy button, the subject, what to include, and links that start the email in Gmail, Outlook or the device's email app) with "Save role" for job seekers and volunteers (on a closed role only while it is saved, to unsave it) and buttons to share the role (copy link, WhatsApp, LinkedIn, X, email, and the device's own share sheet where the browser has one), the NGO (with "See their profile" when it is in the NGO directory) and more roles in the same cause |
+| `/jobs` | Jobs and volunteering: search, filter by cause, state, city, type, commitment and work mode, sort (newest first, or closing soon) and page through open roles. The filters sit in a sidebar beside the results; on phones and tablets a "Filters" button, showing how many are on, opens them above the results. Once a state is picked, the city filter offers only its cities. Filters live in the URL, e.g. `/jobs?q=teacher&city=Pune&type=volunteer` or `/jobs?state=Maharashtra&commitment=part-time`; several causes repeat `category`, e.g. `/jobs?category=education&category=healthcare`. Each card has a bookmark that saves the role for job seekers and volunteers; visitors are sent to log in first and come back, and NGO and staff accounts see none |
+| `/jobs/:slug` | One role: the full description, an "Apply now" panel (until applying on HireNGO arrives, "Apply now" shows how to apply by email: the role's apply address with a copy button, the subject, what to include, and links that start the email in Gmail, Outlook or the device's email app) with "Save role" for job seekers and volunteers (on a closed role only while it is saved, to unsave it) and buttons to share the role (copy link, WhatsApp, LinkedIn, X, email, and the device's own share sheet where the browser has one), the NGO (with "See their profile" when it is in the NGO directory) and more roles in the same cause. A closed role's page stays for 90 days after it closed, with a "This role has closed" notice under the title that says how and when it closed and leads to the similar open roles; after that the address shows the 404 page |
 | `/ngos` | NGO directory: every verified NGO from A to Z, with search, filters for cause and state, and pages. Filters live in the URL, e.g. `/ngos?q=pune&category=education&state=Maharashtra`; the state filter also finds NGOs that work there |
 | `/ngos/:slug` | One NGO's public profile: logo, mission, about, impact figures, causes, the states it works in, what HireNGO checked (with its badges), website and social pages, and its open roles. An NGO that is not verified, or is suspended or closed, gets a "This NGO is not listed" page |
 | `/about` | About Us, "The Weave" |
@@ -503,8 +503,9 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | :-- | :-- | :-- |
 | `GET` | `/api/health` | Service and database status |
 | `GET` | `/api/v1/opportunities` | Open roles, newest first, with search, filters and pages |
-| `GET` | `/api/v1/opportunities/cities` | `{ cities }`: the cities that have open roles, A to Z, for the listing's city filter |
-| `GET` | `/api/v1/opportunities/:slug` | One role with its NGO, plus up to three open roles in the same cause |
+| `GET` | `/api/v1/opportunities/states` | `{ states }`: the states and union territories that have open roles, A to Z, for the listing's state filter |
+| `GET` | `/api/v1/opportunities/cities` | `{ cities }`: the cities that have open roles, A to Z, for the listing's city filter; `?state=Maharashtra` gives one state's |
+| `GET` | `/api/v1/opportunities/:slug` | One role with its NGO, plus up to three open roles in the same cause. A closed role shows, with `status: "closed"`, `closedAt` and `closedReason`, for 90 days after it closed |
 | `GET` | `/api/v1/ngos` | Public. Verified, active NGOs by name, with search, filters and pages |
 | `GET` | `/api/v1/ngos/:slug` | Public. One NGO's profile and its open roles, newest first. `404 NGO_NOT_FOUND` unless it is verified and active |
 | `GET` | `/api/v1/ngos/:slug/logo` | Public. Redirects to a five-minute link to a listed NGO's logo, or `404` |
@@ -582,10 +583,12 @@ The API is versioned: everything lives under `/api/v1`, except the health check,
 | :-- | :-- | :-- |
 | `q` | Search words. Each word must match the start of a word in the title, summary, skills, cause, type, work mode, commitment, city, state or NGO name, so `teacher pune` finds teaching roles in Pune | none |
 | `category` | `education`, `healthcare`, `environment`, `women-empowerment`, `child-welfare`, `disaster-relief`, `animal-welfare`, `rural-development`. Repeat it for several causes: `category=education&category=healthcare` | all causes |
+| `state` | One state or union territory, written as in the list of states: `state=Tamil%20Nadu`. Remote roles with no place are left out | any state |
 | `city` | One city, the whole name in any case: `city=pune` finds roles in Pune. Up to 60 characters | any city |
 | `type` | `job` (paid) or `volunteer` | both |
+| `commitment` | `full-time`, `part-time`, `contract`, `internship` or `flexible` | any |
 | `mode` | `on-site`, `hybrid` or `remote` | any |
-| `sort` | `newest` or `closing` | `newest` |
+| `sort` | `newest`, or `closing` for the nearest closing date first | `newest` |
 | `page` | 1 to 1000 | `1` |
 | `limit` | 1 to 48 | `12` |
 
@@ -877,6 +880,7 @@ The road from here to a full application is written up in two documents:
 - [x] Phase 2, step 3: the posting wizard at `/org/opportunities/new`, in five steps with screening questions. Drafts save as they are written and any draft, open or paused role can be edited from the roles page. Only verified NGOs publish, and a published role goes live on `/jobs` and the NGO's profile straight away
 - [x] Phase 2, step 4: scam checks on publishing and on changes to live roles (fees, payment IDs, contact details, unusual pay, a recent rejection) that send a role to review instead of rejecting it, and the review at `/admin/opportunities` with every match marked, where moderators approve, send back with a reason and a note, or remove a role. The NGO sees roles in review on its roles page, the team's note in the wizard, and the rules on the Preview
 - [x] Phase 2, step 5: saved roles. Job seekers and volunteers save a role from its card or its page and find it at `/app/saved`, up to 200; a role that closes stays there, marked closed, until they remove it. Visitors are asked to log in first
+- [x] Phase 2, step 6: state and commitment filters on `/jobs` beside "Closing soon", closed role pages that stay up for 90 days with a "This role has closed" notice and similar open roles, and an hourly job that closes roles past their deadline (reason `deadline`) and emails whoever posted them
 
 Later in the plan:
 

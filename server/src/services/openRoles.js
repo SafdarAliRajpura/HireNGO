@@ -1,3 +1,4 @@
+import { CLOSED_PAGE_DAYS } from '../constants/jobOptions.js'
 import Opportunity from '../models/Opportunity.js'
 
 // Listing open roles, shared by the jobs listing, the related roles on a role's page, the NGO
@@ -17,6 +18,13 @@ export const SORTS = {
 /** Listed roles whose deadline has not passed. */
 export function openFilter() {
   return { listed: true, deadline: { $gte: new Date() } }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** A closed role keeps its public page while it closed after this moment: 90 days before now. */
+export function closedPageSince(now = Date.now()) {
+  return new Date(Number(now) - CLOSED_PAGE_DAYS * DAY_MS)
 }
 
 /** One cause as it is, several as $in, so a single cause keeps its simple query. */

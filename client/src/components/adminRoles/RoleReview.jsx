@@ -6,6 +6,7 @@ import { adminRoles } from '../../data/adminRoles.js'
 import { isReviewOverdue, matchesByField } from '../../lib/adminRoles.js'
 import { whenLabel } from '../../lib/adminVerifications.js'
 import { causeOf } from '../../lib/jobFormat.js'
+import { hasPublicPage } from '../../lib/orgOpportunities.js'
 import { fadeUp, stagger } from '../../lib/motion.js'
 import RoleStatusPill from '../orgRoles/RoleStatusPill.jsx'
 import MarkedText from './MarkedText.jsx'
@@ -36,7 +37,7 @@ export default function RoleReview({ initialReview, base }) {
   const when = waiting
     ? review?.flaggedAt && copy.held(whenLabel(review.flaggedAt, now))
     : review?.decision && copy.decided(copy.decisions[review.decision], whenLabel(review.decidedAt, now), review.decidedBy)
-  const showsPublicPage = role.listed || (role.status === 'closed' && role.publishedAt && role.closedReason !== 'removed')
+  const showsPublicPage = hasPublicPage(role, now.getTime())
 
   const section = (id, title, children) => (
     <motion.section variants={fadeUp} aria-labelledby={`${baseId}-${id}`} className={CARD}>

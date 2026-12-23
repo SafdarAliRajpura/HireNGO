@@ -8,6 +8,7 @@ import { closeHttpServer, tuneHttpServer } from './config/httpServer.js'
 import { closeMonitoring, reportError } from './config/monitoring.js'
 import { readClientBuild } from './middleware/serveClient.js'
 import { emailDelivery } from './services/mailer.js'
+import { startRoleExpiry } from './services/roleExpiry.js'
 import { storageMode } from './services/storage.js'
 
 const PORT = process.env.PORT || 5000
@@ -81,9 +82,12 @@ async function start() {
     console.log(`Server listening on http://localhost:${PORT}`)
   })
   tuneHttpServer(server)
+  // Every hour, roles whose deadline passed close (reason `deadline`) and their creators hear.
+  const stopRoleExpiry = startRoleExpiry()
 
   async function shutdown(signal) {
     console.log(`${signal} received, shutting down...`)
+    stopRoleExpiry()
     try {
       await closeHttpServer(server)
       await mongoose.connection.close()

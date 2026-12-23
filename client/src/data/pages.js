@@ -65,10 +65,14 @@ export const pages = {
       active: (count) => `${count} on`,
       causes: 'Cause',
       allCauses: 'All causes',
+      state: 'State',
+      anyState: 'Any state',
       city: 'City',
       anyCity: 'Any city',
       type: 'Type',
       allTypes: 'All',
+      commitment: 'Commitment',
+      anyCommitment: 'Any',
       mode: 'Work mode',
       anyMode: 'Any',
       sort: 'Sort by',
@@ -181,6 +185,19 @@ export const pages = {
       eyebrow: 'Keep exploring',
       lead: 'More in',
       all: (cause) => `See all ${cause} roles`,
+    },
+    // Above a closed role, whose page stays up for 90 days after it closed.
+    closedNotice: {
+      heading: 'This role has closed',
+      reasons: {
+        filled: (ngo) => `${ngo} has filled it.`,
+        ngo: (ngo) => `${ngo} closed it.`,
+        deadline: () => 'Its closing date passed.',
+      },
+      when: (date) => `Closed on ${date}.`,
+      related: 'Similar open roles are below.',
+      toRelated: 'See similar roles',
+      browse: 'Browse open roles',
     },
     notFound: {
       meta: {

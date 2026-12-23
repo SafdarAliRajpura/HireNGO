@@ -1,34 +1,52 @@
+import { useLenis } from 'lenis/react'
 import { ArrowRight, BadgeCheck, Clock, MapPin } from 'lucide-react'
 import { motion } from 'motion/react'
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 import { pages } from '../../data/pages.js'
 import useLoaderDone from '../../hooks/useLoaderDone.js'
-import { causeOf, formatCommitment, formatPlace } from '../../lib/jobFormat.js'
+import { causeOf, formatCommitment, formatPlace, isOpen } from '../../lib/jobFormat.js'
 import { fadeUp, reveal, stagger } from '../../lib/motion.js'
 import ThreadLink from '../transitions/ThreadLink.jsx'
 import ApplyPanel from './ApplyPanel.jsx'
 import CauseTag from './CauseTag.jsx'
+import ClosedRoleNotice from './ClosedRoleNotice.jsx'
 import DetailSection from './DetailSection.jsx'
 import JobCard from './JobCard.jsx'
 import NgoPanel from './NgoPanel.jsx'
 import TypeBadge from './TypeBadge.jsx'
 
 const copy = pages.jobDetail
+// With no similar roles, the cause has no open roles, so the closed notice opens the whole listing.
+const JOBS_PATH = '/jobs'
 const WRAPPER = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
 const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
 
 /**
  * A role's page body: header, how to apply, the full description, the NGO and similar roles.
+ * A closed role gets a notice under its header that leads on to the similar roles.
  * JobDetail keys it by slug, so its entrance plays again when another role opens.
  */
 export default function JobView({ job, related, backLink }) {
   const loaderDone = useLoaderDone()
+  const lenis = useLenis()
   const headingId = useId()
   const applyId = useId()
   const ngoId = useId()
   const relatedId = useId()
+  const relatedRef = useRef(null)
+  const relatedHeadingRef = useRef(null)
   const cause = causeOf(job.category)
+  const causeRoles = `/jobs?category=${cause.id}`
+
+  // From the closed notice: down to the similar roles, and focus moves there with the reader.
+  function seeRelated() {
+    const section = relatedRef.current
+    if (!section) return
+    if (lenis) lenis.scrollTo(section)
+    else section.scrollIntoView({ block: 'start' })
+    relatedHeadingRef.current?.focus({ preventScroll: true })
+  }
 
   const facts = [
     { id: 'place', Icon: MapPin, text: formatPlace(job) },
@@ -79,6 +97,16 @@ export default function JobView({ job, related, backLink }) {
           </motion.ul>
         </motion.header>
 
+        {!isOpen(job) && (
+          <motion.div variants={fadeUp} initial="hidden" animate={loaderDone ? 'visible' : 'hidden'} className="mt-8">
+            <ClosedRoleNotice
+              job={job}
+              onSeeRelated={related.length > 0 ? seeRelated : null}
+              browseTo={JOBS_PATH}
+            />
+          </motion.div>
+        )}
+
         {/* Phones read apply, then the role, then the NGO. From lg the panels sit in a side column. */}
         <div className="mt-10 grid gap-8 md:mt-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8">
           <div className="lg:col-start-2 lg:row-start-1">
@@ -100,7 +128,7 @@ export default function JobView({ job, related, backLink }) {
       </article>
 
       {related.length > 0 && (
-        <section aria-labelledby={relatedId} className="bg-band py-20 md:py-28">
+        <section ref={relatedRef} aria-labelledby={relatedId} className="bg-band py-20 md:py-28">
           <div className={WRAPPER}>
             <motion.div
               variants={stagger}
@@ -114,13 +142,19 @@ export default function JobView({ job, related, backLink }) {
                 >
                   {copy.related.eyebrow}
                 </motion.p>
-                <motion.h2 variants={fadeUp} id={relatedId} className="mt-4 text-balance">
+                <motion.h2
+                  ref={relatedHeadingRef}
+                  variants={fadeUp}
+                  id={relatedId}
+                  tabIndex={-1}
+                  className="mt-4 text-balance focus:outline-none"
+                >
                   {copy.related.lead} <em>{cause.label}</em>
                 </motion.h2>
               </div>
               <motion.div variants={fadeUp}>
                 <ThreadLink
-                  to={`/jobs?category=${cause.id}`}
+                  to={causeRoles}
                   className={`group inline-flex items-center gap-2 rounded-full py-1 font-semibold text-accent-ink ${FOCUS_RING}`}
                 >
                   {copy.related.all(cause.label)}

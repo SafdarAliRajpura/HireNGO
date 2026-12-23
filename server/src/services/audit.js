@@ -24,6 +24,18 @@ export async function recordAudit(req, { action, target, data = {} }, { session 
   return entry
 }
 
+/**
+ * Saves an audit entry for something HireNGO does on its own, with no person behind it, such as
+ * the hourly job closing a role at its deadline. Its actor is empty and its actorRole 'system'.
+ */
+export async function recordSystemAudit({ action, target, data = {} }, { session } = {}) {
+  const [entry] = await AuditLog.create(
+    [{ actor: null, actorRole: 'system', action, target, data, ip: null, at: new Date() }],
+    { session },
+  )
+  return entry
+}
+
 /** The names of users by id, as a Map from the id's string to { name, email }. */
 export async function usersById(ids) {
   const unique = [...new Set(ids.filter(Boolean).map(String))]

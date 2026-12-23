@@ -1,3 +1,4 @@
+import { CLOSED_PAGE_DAYS } from '../data/jobOptions.js'
 import { orgOpportunities } from '../data/orgOpportunities.js'
 import { roleReviewReasons } from '../data/roleReviewReasons.js'
 import { requestProblem } from './account.js'
@@ -45,12 +46,19 @@ export const editRolePath = (base, id) => `${base}/${id}/edit`
 /** True once the role's deadline has gone by. A draft may have none yet. */
 export const deadlinePassed = (role, now = Date.now()) => Boolean(role.deadline) && new Date(role.deadline).getTime() < now
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** True while a closed role is in the 90 days after it closed, when its page still shows. */
+const closedRecently = (role, now) =>
+  Boolean(role.closedAt) && new Date(role.closedAt).getTime() >= now - CLOSED_PAGE_DAYS * DAY_MS
+
 /**
- * True when /jobs/:slug shows the role: while it is listed, and once it has closed after
- * publishing, unless our team removed it.
+ * True when /jobs/:slug shows the role: while it is listed, and for 90 days after it closed once
+ * published, unless our team removed it.
  */
-export const hasPublicPage = (role) =>
-  role.listed || (role.status === 'closed' && Boolean(role.publishedAt) && role.closedReason !== 'removed')
+export const hasPublicPage = (role, now = Date.now()) =>
+  role.listed ||
+  (role.status === 'closed' && Boolean(role.publishedAt) && role.closedReason !== 'removed' && closedRecently(role, now))
 
 /**
  * What a member may do to the role, in the order the buttons show: a draft can be edited or

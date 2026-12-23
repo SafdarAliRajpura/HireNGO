@@ -70,7 +70,12 @@ export const OPPORTUNITY_ACTIONS = {
   approve: 'opportunity.approve',
   reject: 'opportunity.reject',
   remove: 'opportunity.remove',
+  // The hourly job closes a role whose deadline has passed; it has no person as its actor.
+  expire: 'opportunity.expire',
 }
+
+// A closed role's page shows for this many days after it closed, then answers 404.
+export const CLOSED_PAGE_DAYS = 90
 
 // Sort orders the listing accepts, by name.
 export const JOB_SORTS = ['newest', 'closing']

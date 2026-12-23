@@ -24,7 +24,7 @@ const WRAPPER = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
 const EYEBROW = 'text-xs font-semibold tracking-[0.2em] text-accent-ink uppercase'
 const SKELETONS = Array.from({ length: 6 }, (_, i) => i)
 const GRID = 'grid gap-6 sm:grid-cols-2'
-const NO_FILTERS = { category: [], city: '', type: '', mode: '' }
+const NO_FILTERS = { category: [], state: '', city: '', type: '', commitment: '', mode: '' }
 
 /**
  * Jobs and volunteering: search, filter and browse open roles. The search sits above the results

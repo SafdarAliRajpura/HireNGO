@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { JOBS_PER_PAGE } from '../data/jobOptions.js'
 import {
   activeFilterCount,
+  citiesApiPath,
   hasActiveFilters,
   jobsQuery,
   readFilters,
@@ -10,7 +11,7 @@ import {
   toggleCause,
 } from './jobFilters.js'
 
-const DEFAULTS = { q: '', category: [], city: '', type: '', mode: '', sort: 'newest', page: 1 }
+const DEFAULTS = { q: '', category: [], state: '', city: '', type: '', commitment: '', mode: '', sort: 'newest', page: 1 }
 
 describe('readFilters', () => {
   it('gives the defaults for an empty URL', () => {
@@ -19,13 +20,15 @@ describe('readFilters', () => {
 
   it('reads known values', () => {
     const params = new URLSearchParams(
-      'q= teacher &category=education&city= Pune &type=job&mode=remote&sort=closing&page=3',
+      'q= teacher &category=education&state=Maharashtra&city= Pune &type=job&commitment=part-time&mode=remote&sort=closing&page=3',
     )
     expect(readFilters(params)).toEqual({
       q: 'teacher',
       category: ['education'],
+      state: 'Maharashtra',
       city: 'Pune',
       type: 'job',
+      commitment: 'part-time',
       mode: 'remote',
       sort: 'closing',
       page: 3,
@@ -33,8 +36,15 @@ describe('readFilters', () => {
   })
 
   it('drops unknown values and bad pages', () => {
-    const params = new URLSearchParams('category=space&type=intern&mode=moon&sort=random&page=-2')
+    const params = new URLSearchParams(
+      'category=space&state=Bombay&type=intern&commitment=weekends&mode=moon&sort=random&page=-2',
+    )
     expect(readFilters(params)).toEqual(DEFAULTS)
+  })
+
+  it('takes a state only as the API writes it', () => {
+    expect(readFilters(new URLSearchParams('state=Tamil+Nadu')).state).toBe('Tamil Nadu')
+    expect(readFilters(new URLSearchParams('state=tamil+nadu')).state).toBe('')
   })
 
   it('reads several causes, once each, in the listed order', () => {
@@ -68,8 +78,10 @@ describe('toSearchParams', () => {
     const filters = {
       q: 'health',
       category: ['education', 'healthcare'],
+      state: 'Delhi',
       city: 'New Delhi',
       type: 'volunteer',
+      commitment: 'internship',
       mode: 'hybrid',
       sort: 'closing',
       page: 2,
@@ -89,7 +101,7 @@ describe('hasActiveFilters', () => {
     expect(hasActiveFilters({ ...DEFAULTS, sort: 'closing', page: 4 })).toBe(false)
   })
 
-  it.each(['q', 'city', 'type', 'mode'])('is true when %s is set', (key) => {
+  it.each(['q', 'state', 'city', 'type', 'commitment', 'mode'])('is true when %s is set', (key) => {
     expect(hasActiveFilters({ ...DEFAULTS, [key]: 'x' })).toBe(true)
   })
 
@@ -103,9 +115,24 @@ describe('activeFilterCount', () => {
     expect(activeFilterCount({ ...DEFAULTS, q: 'teacher', sort: 'closing', page: 2 })).toBe(0)
   })
 
-  it('counts each cause, the city, the type and the work mode', () => {
-    const filters = { ...DEFAULTS, category: ['education', 'healthcare'], city: 'Pune', type: 'job', mode: 'remote' }
-    expect(activeFilterCount(filters)).toBe(5)
+  it('counts each cause, the state, the city, the type, the commitment and the work mode', () => {
+    const filters = {
+      ...DEFAULTS,
+      category: ['education', 'healthcare'],
+      state: 'Maharashtra',
+      city: 'Pune',
+      type: 'job',
+      commitment: 'full-time',
+      mode: 'remote',
+    }
+    expect(activeFilterCount(filters)).toBe(7)
+  })
+})
+
+describe('citiesApiPath', () => {
+  it('asks for every city, or for one state’s', () => {
+    expect(citiesApiPath('')).toBe('/opportunities/cities')
+    expect(citiesApiPath('Tamil Nadu')).toBe('/opportunities/cities?state=Tamil+Nadu')
   })
 })
 

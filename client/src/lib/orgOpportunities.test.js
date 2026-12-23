@@ -111,11 +111,18 @@ describe('describing a role', () => {
   })
 
   it('knows when the public page shows it', () => {
-    expect(hasPublicPage(role())).toBe(true)
-    expect(hasPublicPage(role({ status: 'paused', listed: false }))).toBe(false)
-    expect(hasPublicPage(role({ status: 'closed', listed: false }))).toBe(true)
-    expect(hasPublicPage(role({ status: 'closed', listed: false, publishedAt: null }))).toBe(false)
-    expect(hasPublicPage(role({ status: 'closed', listed: false, closedReason: 'removed' }))).toBe(false)
+    const closed = { status: 'closed', listed: false, closedAt: new Date(NOW - DAY_MS).toISOString() }
+    expect(hasPublicPage(role(), NOW)).toBe(true)
+    expect(hasPublicPage(role({ status: 'paused', listed: false }), NOW)).toBe(false)
+    expect(hasPublicPage(role(closed), NOW)).toBe(true)
+    expect(hasPublicPage(role({ ...closed, publishedAt: null }), NOW)).toBe(false)
+    expect(hasPublicPage(role({ ...closed, closedReason: 'removed' }), NOW)).toBe(false)
+  })
+
+  it('keeps a closed role’s page for 90 days after it closed', () => {
+    const closedDaysAgo = (days) => role({ status: 'closed', listed: false, closedAt: new Date(NOW - days * DAY_MS).toISOString() })
+    expect(hasPublicPage(closedDaysAgo(89), NOW)).toBe(true)
+    expect(hasPublicPage(closedDaysAgo(91), NOW)).toBe(false)
   })
 })
 

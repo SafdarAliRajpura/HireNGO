@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { CATEGORIES, JOB_SORTS, JOB_TYPES, WORK_MODES } from '../constants/jobOptions.js'
+import { CATEGORIES, COMMITMENTS, JOB_SORTS, JOB_TYPES, WORK_MODES } from '../constants/jobOptions.js'
 import { MAX_LIMIT, MAX_PAGE } from '../constants/paging.js'
+import { INDIAN_STATES } from '../constants/places.js'
 
 // An empty query value (?category=) means the same as leaving it out.
 const blankToUndefined = (value) => (value === '' ? undefined : value)
@@ -35,14 +36,24 @@ export const categories = optional(
 export const CITY_MAX_LENGTH = 60
 const cityMessage = `city must be a single city name of up to ${CITY_MAX_LENGTH} characters.`
 
+// A role's state is always one of these names, as written here (?state=Tamil%20Nadu).
+const state = optional(
+  z.enum(INDIAN_STATES, { error: 'Unknown state. Use a state or union territory of India, as in ?state=Tamil%20Nadu.' }),
+)
+
 /** GET /api/v1/opportunities. Unknown parameters are refused. */
 export const listOpportunitiesQuery = z.strictObject({
   q: optional(z.string({ error: 'q must be a single search term.' })),
   category: categories,
+  state,
   city: optional(z.string({ error: cityMessage }).trim().max(CITY_MAX_LENGTH, cityMessage)),
   type: choice(JOB_TYPES, 'type'),
+  commitment: choice(COMMITMENTS, 'commitment'),
   mode: choice(WORK_MODES, 'mode'),
   sort: choice(JOB_SORTS, 'sort'),
   page: wholeNumber('page', MAX_PAGE),
   limit: wholeNumber('limit', MAX_LIMIT),
 })
+
+/** GET /api/v1/opportunities/cities: the cities of one state, or of all of them. */
+export const listCitiesQuery = z.strictObject({ state })

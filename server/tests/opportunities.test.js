@@ -174,6 +174,81 @@ describe('GET /api/v1/opportunities/cities', () => {
     const res = await request(app).get('/api/v1/opportunities/cities')
     expect(res.body.cities).not.toContain('Shillong')
   })
+
+  it("lists one state's cities with ?state=", async () => {
+    const res = await request(app).get('/api/v1/opportunities/cities?state=Maharashtra')
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ cities: ['Nashik', 'Pune'] })
+  })
+
+  it.each(['?state=Bombay', '?city=Pune'])('refuses %s with 400', async (query) => {
+    const res = await request(app).get(`/api/v1/opportunities/cities${query}`)
+    expect(res.status).toBe(400)
+    expect(res.body.code).toBe('VALIDATION_FAILED')
+  })
+})
+
+describe('GET /api/v1/opportunities/states', () => {
+  it('lists each state with an open role once, A to Z', async () => {
+    const res = await request(app).get('/api/v1/opportunities/states')
+    expect(res.status).toBe(200)
+    const expected = [...new Set(sampleRoles.map((job) => job.location?.state).filter(Boolean))].sort()
+    expect(res.body).toEqual({ states: expected })
+  })
+
+  it('leaves out states that only closed or expired roles are in', async () => {
+    const res = await request(app).get('/api/v1/opportunities/states')
+    expect(res.body.states).not.toContain('Meghalaya')
+  })
+})
+
+describe('GET /api/v1/opportunities commitment and state filters', () => {
+  it.each(['full-time', 'part-time', 'contract', 'internship', 'flexible'])('finds the %s roles', async (commitment) => {
+    const res = await list(`?commitment=${commitment}&limit=48`)
+    expect(res.status).toBe(200)
+    const expected = sampleRoles.filter((job) => job.commitment === commitment)
+    expect(expected.length).toBeGreaterThan(0)
+    expect(res.body.total).toBe(expected.length)
+    expect(res.body.items.every((job) => job.commitment === commitment)).toBe(true)
+  })
+
+  it("finds a state's roles, leaving out remote roles with no place", async () => {
+    const res = await list(`?state=${encodeURIComponent('Uttar Pradesh')}&limit=48`)
+    expect(res.status).toBe(200)
+    const expected = sampleRoles.filter((job) => job.location?.state === 'Uttar Pradesh')
+    expect(expected.length).toBeGreaterThan(0)
+    expect(res.body.items.map((job) => job.title).sort()).toEqual(expected.map((job) => job.title).sort())
+  })
+
+  it('works with the other filters', async () => {
+    const res = await list('?state=Maharashtra&city=Nashik&commitment=full-time&limit=48')
+    const expected = sampleRoles.filter(
+      (job) => job.location?.state === 'Maharashtra' && job.location.city === 'Nashik' && job.commitment === 'full-time',
+    )
+    expect(res.body.items.map((job) => job.title).sort()).toEqual(expected.map((job) => job.title).sort())
+  })
+
+  it('never lists a closed role in its state', async () => {
+    const res = await list('?state=Meghalaya')
+    expect(res.status).toBe(200)
+    expect(res.body.total).toBe(0)
+  })
+
+  it('treats empty values as no filter', async () => {
+    const res = await list('?state=&commitment=')
+    expect(res.body.total).toBe(sampleRoles.length)
+  })
+
+  it.each([
+    ['commitment', '?commitment=weekends', /Unknown commitment/],
+    ['state', '?state=Bombay', /Unknown state/],
+    ['state', '?state=maharashtra', /Unknown state/],
+  ])('refuses an unknown %s with 400', async (field, query, message) => {
+    const res = await list(query)
+    expect(res.status).toBe(400)
+    expect(res.body.code).toBe('VALIDATION_FAILED')
+    expect(res.body.fields[field]).toMatch(message)
+  })
 })
 
 describe('GET /api/v1/opportunities search', () => {
@@ -269,6 +344,26 @@ describe('GET /api/v1/opportunities/:slug', () => {
     const res = await page('closed-reading-buddy-vidya-deep')
     expect(res.status).toBe(200)
     expect(res.body.opportunity).toMatchObject({ status: 'closed', closedReason: 'filled' })
+  })
+
+  it('shows a closed role for 90 days after it closed, then answers 404', async () => {
+    const closedDaysAgo = (days, title) =>
+      addRole('vidya-deep', {
+        title,
+        status: 'closed',
+        listed: false,
+        closedReason: 'deadline',
+        closedAt: new Date(Date.now() - days * DAY_MS),
+        deadline: new Date(Date.now() - days * DAY_MS),
+      })
+    const recent = await closedDaysAgo(89, 'Recently Closed Buddy')
+    const old = await closedDaysAgo(91, 'Long Closed Buddy')
+
+    const shown = await page(recent.slug)
+    expect(shown.status).toBe(200)
+    expect(shown.body.opportunity).toMatchObject({ status: 'closed', closedReason: 'deadline' })
+    expect(shown.body.related.length).toBeGreaterThan(0)
+    expect((await page(old.slug)).status).toBe(404)
   })
 
   it('shows a listed role past its deadline, which the page marks as closed', async () => {

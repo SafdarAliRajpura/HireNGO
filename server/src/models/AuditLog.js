@@ -10,8 +10,9 @@ const KEPT_FOR_SECONDS = 2 * 365 * 24 * 60 * 60
 const auditLogSchema = new mongoose.Schema(
   {
     // The users collection belongs to the sign-in service, so this holds its _id without a ref.
-    actor: { type: ObjectId, required: true },
-    // Such as 'moderator' or 'owner'.
+    // Empty for what HireNGO does on its own, such as closing a role at its deadline.
+    actor: { type: ObjectId, default: null },
+    // Such as 'moderator' or 'owner', or 'system' when actor is empty.
     actorRole: { type: String, required: true },
     // Such as 'organization.verify'.
     action: { type: String, required: true },

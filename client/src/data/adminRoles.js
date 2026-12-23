@@ -156,6 +156,8 @@ export const adminRoles = {
         approve: 'Approved',
         reject: 'Sent back',
         remove: 'Removed',
+        // By the hourly job, so no one is named.
+        expire: 'Closed at its deadline',
       },
       toReview: 'and held back for review',
       by: (name) => `by ${name}`,

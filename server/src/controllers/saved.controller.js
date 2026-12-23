@@ -2,7 +2,7 @@ import mongoose from 'mongoose'
 import { SAVED_ROLES_LIMIT } from '../constants/savedRoles.js'
 import Opportunity from '../models/Opportunity.js'
 import SavedOpportunity from '../models/SavedOpportunity.js'
-import { CARD_FIELDS, openFilter, organizationCard } from '../services/openRoles.js'
+import { CARD_FIELDS, closedPageSince, openFilter, organizationCard } from '../services/openRoles.js'
 import httpError from '../utils/httpError.js'
 
 // Saved roles for job seekers and volunteers (docs/MVP_SPEC.md, A4, T-12, 6.2 and 8.5).
@@ -15,15 +15,16 @@ const noSuchRole = () => httpError(404, 'There is no open role with this id.')
 /**
  * How a saved role stands now, as its public page would show it:
  * - open: listed and before its closing date;
- * - closed: listed but past its closing date, or closed after it was published;
- * - unavailable: paused, in review, removed by a moderator, or its NGO is suspended. It has no
- *   page right now, so the list shows only its title.
+ * - closed: listed but past its closing date, or closed after it was published, in the last 90 days;
+ * - unavailable: paused, in review, removed by a moderator, closed over 90 days ago, or its NGO is
+ *   suspended. It has no page right now, so the list shows only its title.
  */
 export function savedState(role, now = new Date()) {
   const org = role.organization
   if (!org || org.status === 'suspended') return 'unavailable'
   if (role.listed) return role.deadline >= now ? 'open' : 'closed'
-  if (role.status === 'closed' && role.publishedAt && role.closedReason !== 'removed') return 'closed'
+  const closedRecently = role.closedAt && role.closedAt >= closedPageSince(now)
+  if (role.status === 'closed' && role.publishedAt && role.closedReason !== 'removed' && closedRecently) return 'closed'
   return 'unavailable'
 }
 
