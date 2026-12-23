@@ -338,6 +338,21 @@ describe('removing', () => {
     expect(queue.body.items.map((item) => item.id)).toContain(id)
   })
 
+  it('keeps the moderator’s reason apart from an NGO’s reason for closing, in the history', async () => {
+    const { client } = await staffAccount()
+    const owner = await ngo()
+    const closed = (await publish(owner)).body.opportunity
+    expect((await owner.client.post(`${owner.base}/${closed.id}/close`, { reason: 'filled' })).status).toBe(200)
+    const removed = (await publish(owner)).body.opportunity
+    await client.post(`${ADMIN}/${removed.id}/remove`, { reason: 'fee', note: 'It asks for a fee.' })
+
+    const entryOf = async (id, action) =>
+      (await client.get(`${ADMIN}/${id}`)).body.history.find((entry) => entry.action === action)
+    expect(await entryOf(closed.id, 'close')).toMatchObject({ closedReason: 'filled', reasonCode: null, by: 'Meera Iyer' })
+    expect(await entryOf(removed.id, 'remove')).toMatchObject({ reasonCode: 'fee', closedReason: null, note: 'It asks for a fee.' })
+    expect(await entryOf(removed.id, 'publish')).toMatchObject({ reasonCode: null, closedReason: null })
+  })
+
   it('refuses a draft or a closed role', async () => {
     const owner = await ngo()
     const created = await owner.client.post(owner.base, { title: 'Tutor' })

@@ -123,7 +123,14 @@ const ROLE_FIELDS = [
   'updatedAt',
 ]
 
-/** An earlier step in the role's life, from its audit entry. */
+// The steps whose audit entry holds a moderator's reason (fee, contact, pay, unclear or other).
+const DECIDED_WITH_REASON = [OPPORTUNITY_ACTIONS.reject, OPPORTUNITY_ACTIONS.remove]
+
+/**
+ * An earlier step in the role's life, from its audit entry. reasonCode is a moderator's reason for
+ * sending it back or removing it; closedReason is the NGO's for closing it (filled or ngo). Both
+ * are saved as data.reason, but they come from different lists.
+ */
 function historyItem(entry, names) {
   const data = entry.data ?? {}
   return {
@@ -133,7 +140,8 @@ function historyItem(entry, names) {
     actorRole: entry.actorRole,
     to: data.to ?? null,
     rules: data.flags ?? [],
-    reasonCode: data.reason ?? null,
+    reasonCode: DECIDED_WITH_REASON.includes(entry.action) ? (data.reason ?? null) : null,
+    closedReason: entry.action === OPPORTUNITY_ACTIONS.close ? (data.reason ?? null) : null,
     note: data.note ?? null,
   }
 }

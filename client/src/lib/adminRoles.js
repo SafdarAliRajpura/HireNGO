@@ -1,4 +1,5 @@
 import { adminRoles } from '../data/adminRoles.js'
+import { roleReviewReasons } from '../data/roleReviewReasons.js'
 import { requestProblem } from './account.js'
 import { workingDaysBetween } from './adminVerifications.js'
 import { sendJson } from './api.js'
@@ -151,4 +152,15 @@ export function roleDecisionFailure(error) {
   }
   if (SHOWN_AS_SENT.includes(error.code)) return { fields: {}, message: error.message }
   return { fields: {}, message: requestProblem(error) }
+}
+
+/**
+ * Why a step in a role's history happened, for the line after "Reason:", or null: a moderator's
+ * reason for sending the role back or removing it (reasonCode), or the NGO's for closing it
+ * (closedReason).
+ */
+export function historyReason(entry) {
+  if (entry.reasonCode) return roleReviewReasons[entry.reasonCode] ?? roleReviewReasons.other
+  if (entry.closedReason) return adminRoles.review.history.closeReasons[entry.closedReason] ?? null
+  return null
 }

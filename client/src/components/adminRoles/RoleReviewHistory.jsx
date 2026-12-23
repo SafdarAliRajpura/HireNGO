@@ -1,5 +1,5 @@
 import { adminRoles } from '../../data/adminRoles.js'
-import { roleReviewReasons } from '../../data/roleReviewReasons.js'
+import { historyReason } from '../../lib/adminRoles.js'
 import { formatDate } from '../../lib/jobFormat.js'
 
 const copy = adminRoles.review.history
@@ -8,7 +8,7 @@ const KNOTS = { approve: 'bg-leaf', publish: 'bg-accent', reject: 'bg-madder', r
 
 /**
  * The role's life so far, newest first, on a thread: each step, when and by whom, the checks it
- * matched when it was held back, and a moderator's reason and note.
+ * matched when it was held back, a moderator's reason and note, and why the NGO closed it.
  */
 export default function RoleReviewHistory({ history }) {
   if (history.length === 0) return <p className="text-sm text-fg-muted">{copy.none}</p>
@@ -17,6 +17,7 @@ export default function RoleReviewHistory({ history }) {
     <ol className="relative space-y-6 border-l-2 border-dashed border-border pl-6">
       {history.map((entry) => {
         const held = entry.to === 'in_review'
+        const reason = historyReason(entry)
         return (
           <li key={`${entry.action}-${entry.at}`} className="relative">
             <span
@@ -37,9 +38,9 @@ export default function RoleReviewHistory({ history }) {
                 {copy.matched(entry.rules.map((rule) => adminRoles.rules[rule]?.label ?? rule).join(', '))}
               </p>
             )}
-            {entry.reasonCode && (
+            {reason && (
               <p className="mt-1 text-sm text-fg">
-                <span className="font-semibold">{copy.reason}:</span> {roleReviewReasons[entry.reasonCode] ?? roleReviewReasons.other}
+                <span className="font-semibold">{copy.reason}:</span> {reason}
               </p>
             )}
             {entry.note && (

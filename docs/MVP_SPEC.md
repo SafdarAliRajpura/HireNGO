@@ -1327,7 +1327,7 @@ In development, files are stored on local disk behind the same endpoints.
 
 Every admin change writes its audit entry in the same database transaction.
 
-As built (Phase 2, step 4): `GET /admin/opportunities` takes `?queue=` (`waiting`, the default, oldest first; or `approved`, `rejected` or `removed`, latest decision first) and `?page=`, 20 a page, with `counts` for each queue. `GET /admin/opportunities/:id` returns the role, what the checks found, the organization, the author, its history and `canDecide`. Reject and remove take `{ reason, note }`: the reason is `fee`, `contact`, `pay`, `unclear` or `other`, and the note up to 1,000 characters. Remove also takes an open or paused role. A decision on a role whose status changed meanwhile gets `409 ROLE_CHANGED`.
+As built (Phase 2, step 4): `GET /admin/opportunities` takes `?queue=` (`waiting`, the default, oldest first; or `approved`, `rejected` or `removed`, latest decision first) and `?page=`, 20 a page, with `counts` for each queue. `GET /admin/opportunities/:id` returns the role, what the checks found, the organization, the author, its history and `canDecide`. Each history entry has `reasonCode` for a moderator's send-back or removal and `closedReason` (`filled` or `ngo`) for an NGO's close, so the two lists of reasons never mix. Reject and remove take `{ reason, note }`: the reason is `fee`, `contact`, `pay`, `unclear` or `other`, and the note up to 1,000 characters. Remove also takes an open or paused role. A decision on a role whose status changed meanwhile gets `409 ROLE_CHANGED`.
 
 ### 8.10 Rate limits
 

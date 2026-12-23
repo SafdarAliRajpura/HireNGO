@@ -3,6 +3,7 @@ import {
   decisionsFor,
   emptyRoleDecision,
   fieldLabel,
+  historyReason,
   isReviewOverdue,
   markParts,
   matchesByField,
@@ -116,5 +117,22 @@ describe('decisions', () => {
     const changed = new ApiError('This role is not waiting for review any more.', 409, { code: 'ROLE_CHANGED' })
     expect(roleDecisionFailure(changed)).toEqual({ fields: {}, message: 'This role is not waiting for review any more.' })
     expect(roleDecisionFailure(new ApiError('Could not reach the server.', 0)).message).toMatch(/connection/i)
+  })
+})
+
+describe('historyReason', () => {
+  it('reads a moderator’s reason, and any it does not know as “other”', () => {
+    expect(historyReason({ action: 'remove', reasonCode: 'fee', closedReason: null })).toBe('It asks applicants for money.')
+    expect(historyReason({ action: 'reject', reasonCode: 'nonsense', closedReason: null })).toBe('Something needs another look.')
+  })
+
+  it('reads the NGO’s reason for closing, never as a moderator’s', () => {
+    expect(historyReason({ action: 'close', reasonCode: null, closedReason: 'filled' })).toBe('The role was filled.')
+    expect(historyReason({ action: 'close', reasonCode: null, closedReason: 'ngo' })).toBe('The NGO is no longer hiring for it.')
+  })
+
+  it('is null for a step with no reason', () => {
+    expect(historyReason({ action: 'publish', reasonCode: null, closedReason: null })).toBeNull()
+    expect(historyReason({ action: 'expire' })).toBeNull()
   })
 })

@@ -163,6 +163,11 @@ export const adminRoles = {
       by: (name) => `by ${name}`,
       matched: (labels) => `Matched: ${labels}`,
       reason: 'Reason',
+      // Why the NGO closed a role, from its close dialog.
+      closeReasons: {
+        filled: 'The role was filled.',
+        ngo: 'The NGO is no longer hiring for it.',
+      },
     },
     decision: {
       heading: 'Decision',
