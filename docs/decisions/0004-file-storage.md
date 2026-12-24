@@ -49,4 +49,4 @@ The spec says every file is private and the API hands out links that are valid f
 - **No virus scan yet.** Files are checked for type and size only, and only members of the uploading organization (and, later, HireNGO staff) can fetch them. The spec's `scanning` status stays unused until a scanner is added; that belongs to the [go-live checklist](../PRODUCT_PLAN.md#9-go-live-checklist).
 - **Content Security Policy:** the bucket's address is added to `img-src`, so a logo can be shown from its signed link.
 - **Space:** 10 GB holds about a thousand NGOs' documents at the upper limits. Old files are deleted from the bucket when an NGO replaces or removes them.
-- **Setting it up:** create a Backblaze account, a private bucket and an application key limited to that bucket, then add the five settings on Render. The steps are in the README, under [Deploy the demo](../../README.md#deploy-the-demo).
+- **Setting it up:** create a Backblaze account, a private bucket and an application key limited to that bucket, then add the five settings on Render. The steps are in [docs/DEPLOYMENT.md](../DEPLOYMENT.md).

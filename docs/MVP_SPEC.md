@@ -1441,7 +1441,7 @@ As built so far: the seed loads the 12 sample NGOs as organizations, all verifie
 - **Content and states:**
   - Its copy lives in `client/src/data`.
   - Error, empty and loading states are designed, not left as defaults.
-- **Housekeeping:** lint and `npm run build` are clean, and the README's route and API tables are updated.
+- **Housekeeping:** lint and `npm run build` are clean, and the route and API tables in docs/API.md are updated.
 
 **The MVP is done when:**
 - Journeys A, B and C run end to end on the hosted demo with the demo accounts.
