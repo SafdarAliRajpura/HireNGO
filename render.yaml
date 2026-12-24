@@ -1,5 +1,5 @@
 # Render Blueprint for the HireNGO demo: one web service that builds the React app and serves it
-# with the API from one address. The steps are in "Deploy the demo" in README.md.
+# with the API from one address. The steps are in docs/DEPLOYMENT.md.
 services:
   - type: web
     name: hirengo
