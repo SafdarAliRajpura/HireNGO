@@ -26,6 +26,8 @@ import {
   WEBSITE_MAX_LENGTH,
 } from '../constants/organizations.js'
 import { CITY_MAX_LENGTH, INDIAN_STATES } from '../constants/places.js'
+import { ORG_SDGS_MAX, ORG_SDGS_MIN } from '../constants/sdgs.js'
+import { sdgList } from './sdgs.schemas.js'
 
 // Inner spaces collapse to one.
 const tidy = (value) => value.trim().replace(/\s+/g, ' ')
@@ -162,6 +164,12 @@ const fields = {
         .min(ORG_CAUSES_MIN, 'Pick at least one cause.')
         .max(ORG_CAUSES_MAX, `Pick up to ${ORG_CAUSES_MAX} causes.`),
     ),
+  sdgs: sdgList({
+    min: ORG_SDGS_MIN,
+    max: ORG_SDGS_MAX,
+    tooFew: 'Pick at least one goal.',
+    tooMany: `Pick up to ${ORG_SDGS_MAX} goals.`,
+  }),
   mission: text('Mission')
     .transform(tidy)
     .pipe(z.string().max(ORG_MISSION_MAX_LENGTH, `Keep the mission to ${ORG_MISSION_MAX_LENGTH} characters.`))
@@ -189,11 +197,13 @@ const fields = {
 }
 
 /**
- * POST /api/v1/orgs: a new organization. The website, the founding year and the richer profile
- * (mission, impact, states served, social pages) may be left out; onboarding does not ask for them.
+ * POST /api/v1/orgs: a new organization. The website, the founding year, the goals and the richer
+ * profile (mission, impact, states served, social pages) may be left out; onboarding does not ask
+ * for them. Without goals it starts with the ones its causes work towards.
  */
 export const organizationBody = z.strictObject({
   ...fields,
+  sdgs: fields.sdgs.optional(),
   website: fields.website.default(null),
   foundedYear: fields.foundedYear.default(null),
   mission: fields.mission.default(null),

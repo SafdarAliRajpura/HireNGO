@@ -25,6 +25,29 @@ function contrastWithWhite(rgb) {
   return 1.05 / (luminance(rgb) + 0.05)
 }
 
+/** WCAG contrast ratio between two [r, g, b] colours. */
+function contrastBetween(a, b) {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (light + 0.05) / (dark + 0.05)
+}
+
+// The deepest ink in the palette: indigo night.
+const DARK_INK = '#0f1230'
+
+/**
+ * White or deep indigo, whichever reads better on the colour, for a number or word printed on
+ * a coloured badge (each UN goal colour gets at least 4.5:1 this way).
+ */
+export function readableInk(hex) {
+  const rgb = parseHex(hex)
+  return contrastWithWhite(rgb) >= contrastBetween(rgb, parseHex(DARK_INK)) ? '#ffffff' : DARK_INK
+}
+
+/** The WCAG contrast ratio between two hex colours, such as 4.52. */
+export function contrastRatio(a, b) {
+  return contrastBetween(parseHex(a), parseHex(b))
+}
+
 /**
  * Returns the colour unchanged when white text on it passes WCAG AA (4.5:1). Otherwise it
  * deepens the colour toward `deep` (indigo by default) just far enough to pass.

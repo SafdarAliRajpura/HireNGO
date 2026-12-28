@@ -8,6 +8,7 @@ import {
   formatPlace,
   formatPosted,
 } from '../../lib/jobFormat.js'
+import SdgBadges from '../sdg/SdgBadges.jsx'
 import StitchBorder from '../thread/StitchBorder.jsx'
 import StitchLine from '../thread/StitchLine.jsx'
 import ThreadLink from '../transitions/ThreadLink.jsx'
@@ -89,6 +90,7 @@ export default function JobCard({ job, from = '' }) {
           {pay ?? card.volunteer}
         </li>
       </ul>
+      <SdgBadges ids={job.sdgs} className="mt-4" />
 
       <div className="mt-auto pt-6">
         <StitchLine className="text-border" />

@@ -85,6 +85,7 @@ Not built yet, and marked with a `TODO` in the code:
 - [x] Phase 2, step 4: scam checks on publishing and on changes to live roles (fees, payment IDs, contact details, unusual pay, a recent rejection) that send a role to review instead of rejecting it, and the review at `/admin/opportunities` with every match marked, where moderators approve, send back with a reason and a note, or remove a role. The NGO sees roles in review on its roles page, the team's note in the wizard, and the rules on the Preview
 - [x] Phase 2, step 5: saved roles. Job seekers and volunteers save a role from its card or its page and find it at `/app/saved`, up to 200; a role that closes stays there, marked closed, until they remove it. Visitors are asked to log in first
 - [x] Phase 2, step 6: state and commitment filters on `/jobs` beside "Closing soon", closed role pages that stay up for 90 days with a "This role has closed" notice and similar open roles, and an hourly job that closes roles past their deadline (reason `deadline`) and emails whoever posted them
+- [x] Week 2, step 1: the UN Sustainable Development Goals (SDGs). NGOs pick 1 to 5 in the profile editor, starting from the goals their causes work towards, and each role picks up to 3 in the posting wizard, starting from its NGO's. They show as numbered chips in each goal's colour on role and NGO cards and pages, and `/jobs` and `/ngos` filter by one (`?sdg=4`). NGOs and roles from before get their causes' goals when the server starts
 
 Later in the plan:
 

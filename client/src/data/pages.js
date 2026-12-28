@@ -65,6 +65,7 @@ export const pages = {
       active: (count) => `${count} on`,
       causes: 'Cause',
       allCauses: 'All causes',
+      sdg: 'UN goal (SDG)',
       state: 'State',
       anyState: 'Any state',
       city: 'City',
@@ -124,6 +125,7 @@ export const pages = {
       requirements: 'What you will bring',
       skills: 'Skills',
       benefits: 'What you will gain',
+      sdgs: 'UN goals it works towards',
     },
     apply: {
       heading: 'Apply for this role',

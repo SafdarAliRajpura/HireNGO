@@ -4,12 +4,14 @@ import { orgProfile } from '../../data/orgProfile.js'
 import { indianStates } from '../../data/places.js'
 import { ORG_DESCRIPTION_MAX_LENGTH } from '../../lib/ngoOrganization.js'
 import { ORG_MISSION_MAX_LENGTH, SOCIAL_NETWORK_IDS } from '../../lib/orgProfile.js'
+import { ORG_SDGS_MAX } from '../../lib/sdgs.js'
 import ChoiceCards from '../forms/ChoiceCards.jsx'
 import SelectField from '../forms/SelectField.jsx'
 import TextAreaField from '../forms/TextAreaField.jsx'
 import TextField from '../forms/TextField.jsx'
 import LogoField from '../ngoOnboarding/LogoField.jsx'
 import CausesStep from '../onboarding/CausesStep.jsx'
+import SdgPicker from '../sdg/SdgPicker.jsx'
 import ImpactField from './ImpactField.jsx'
 import StatesField from './StatesField.jsx'
 
@@ -100,6 +102,15 @@ export default function ProfileSectionFields({ sectionId, draft, org, errors, id
             value={draft.causes}
             onChange={(causes) => onChange({ causes })}
             error={errors.causes}
+          />
+          <SdgPicker
+            id={idFor('sdgs')}
+            legend={copy.sdgs.legend}
+            hint={copy.sdgs.hint}
+            value={draft.sdgs}
+            onChange={(sdgs) => onChange({ sdgs })}
+            error={errors.sdgs}
+            max={ORG_SDGS_MAX}
           />
           <StatesField
             copy={copy.statesServed}

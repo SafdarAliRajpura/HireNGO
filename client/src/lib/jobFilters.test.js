@@ -11,7 +11,18 @@ import {
   toggleCause,
 } from './jobFilters.js'
 
-const DEFAULTS = { q: '', category: [], state: '', city: '', type: '', commitment: '', mode: '', sort: 'newest', page: 1 }
+const DEFAULTS = {
+  q: '',
+  category: [],
+  sdg: '',
+  state: '',
+  city: '',
+  type: '',
+  commitment: '',
+  mode: '',
+  sort: 'newest',
+  page: 1,
+}
 
 describe('readFilters', () => {
   it('gives the defaults for an empty URL', () => {
@@ -20,11 +31,12 @@ describe('readFilters', () => {
 
   it('reads known values', () => {
     const params = new URLSearchParams(
-      'q= teacher &category=education&state=Maharashtra&city= Pune &type=job&commitment=part-time&mode=remote&sort=closing&page=3',
+      'q= teacher &category=education&sdg=4&state=Maharashtra&city= Pune &type=job&commitment=part-time&mode=remote&sort=closing&page=3',
     )
     expect(readFilters(params)).toEqual({
       q: 'teacher',
       category: ['education'],
+      sdg: 4,
       state: 'Maharashtra',
       city: 'Pune',
       type: 'job',
@@ -37,9 +49,13 @@ describe('readFilters', () => {
 
   it('drops unknown values and bad pages', () => {
     const params = new URLSearchParams(
-      'category=space&state=Bombay&type=intern&commitment=weekends&mode=moon&sort=random&page=-2',
+      'category=space&sdg=18&state=Bombay&type=intern&commitment=weekends&mode=moon&sort=random&page=-2',
     )
     expect(readFilters(params)).toEqual(DEFAULTS)
+  })
+
+  it.each(['0', '18', '4.5', 'four', '04x', ''])('drops the UN goal %j', (value) => {
+    expect(readFilters(new URLSearchParams({ sdg: value })).sdg).toBe('')
   })
 
   it('takes a state only as the API writes it', () => {
@@ -78,6 +94,7 @@ describe('toSearchParams', () => {
     const filters = {
       q: 'health',
       category: ['education', 'healthcare'],
+      sdg: 17,
       state: 'Delhi',
       city: 'New Delhi',
       type: 'volunteer',
@@ -101,7 +118,7 @@ describe('hasActiveFilters', () => {
     expect(hasActiveFilters({ ...DEFAULTS, sort: 'closing', page: 4 })).toBe(false)
   })
 
-  it.each(['q', 'state', 'city', 'type', 'commitment', 'mode'])('is true when %s is set', (key) => {
+  it.each(['q', 'sdg', 'state', 'city', 'type', 'commitment', 'mode'])('is true when %s is set', (key) => {
     expect(hasActiveFilters({ ...DEFAULTS, [key]: 'x' })).toBe(true)
   })
 
@@ -115,17 +132,18 @@ describe('activeFilterCount', () => {
     expect(activeFilterCount({ ...DEFAULTS, q: 'teacher', sort: 'closing', page: 2 })).toBe(0)
   })
 
-  it('counts each cause, the state, the city, the type, the commitment and the work mode', () => {
+  it('counts each cause, the UN goal, the state, the city, the type, the commitment and the work mode', () => {
     const filters = {
       ...DEFAULTS,
       category: ['education', 'healthcare'],
+      sdg: 4,
       state: 'Maharashtra',
       city: 'Pune',
       type: 'job',
       commitment: 'full-time',
       mode: 'remote',
     }
-    expect(activeFilterCount(filters)).toBe(7)
+    expect(activeFilterCount(filters)).toBe(8)
   })
 })
 

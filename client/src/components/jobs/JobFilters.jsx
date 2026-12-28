@@ -1,6 +1,7 @@
 import { commitments, jobTypes, workModes } from '../../data/jobOptions.js'
 import { pages } from '../../data/pages.js'
 import { citiesApiPath } from '../../lib/jobFilters.js'
+import SdgSelect from '../sdg/SdgSelect.jsx'
 import CauseChips from './CauseChips.jsx'
 import ChoiceChips from './ChoiceChips.jsx'
 import PlaceSelect from './PlaceSelect.jsx'
@@ -15,10 +16,10 @@ const COMMITMENTS = [
 const MODES = [{ id: '', label: copy.anyMode }, ...workModes]
 
 /**
- * The sidebar's filters, one under another: cause chips, the state, the city (only the state's
- * cities once a state is picked), the type, the commitment and the work mode. Every change calls
- * onChange({ key: value }); an empty value clears that filter. category is a list of cause ids.
- * Picking another state clears the city, which may be in a different state.
+ * The sidebar's filters, one under another: cause chips, the UN goal, the state, the city (only
+ * the state's cities once a state is picked), the type, the commitment and the work mode. Every
+ * change calls onChange({ key: value }); an empty value clears that filter. category is a list
+ * of cause ids. Picking another state clears the city, which may be in a different state.
  */
 export default function JobFilters({ filters, onChange }) {
   return (
@@ -30,6 +31,7 @@ export default function JobFilters({ filters, onChange }) {
         allLabel={copy.allCauses}
       />
       <div className="space-y-4">
+        <SdgSelect label={copy.sdg} value={filters.sdg} onChange={(sdg) => onChange({ sdg })} />
         <PlaceSelect
           label={copy.state}
           anyLabel={copy.anyState}

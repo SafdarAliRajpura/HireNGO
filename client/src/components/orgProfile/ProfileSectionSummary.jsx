@@ -5,6 +5,7 @@ import { orgProfile } from '../../data/orgProfile.js'
 import { SOCIAL_NETWORK_IDS, displayUrl } from '../../lib/orgProfile.js'
 import CauseTag from '../jobs/CauseTag.jsx'
 import OrgLogo from '../org/OrgLogo.jsx'
+import SdgTag from '../sdg/SdgTag.jsx'
 import ImpactFigures from './ImpactFigures.jsx'
 import SummaryList from './SummaryList.jsx'
 
@@ -65,6 +66,19 @@ export default function ProfileSectionSummary({ sectionId, org }) {
                   {org.causes.map((cause) => (
                     <li key={cause}>
                       <CauseTag category={cause} />
+                    </li>
+                  ))}
+                </ul>
+              ),
+              wide: true,
+            },
+            {
+              label: labels.sdgs,
+              value: org.sdgs?.length > 0 && (
+                <ul className="flex flex-wrap gap-2">
+                  {org.sdgs.map((id) => (
+                    <li key={id}>
+                      <SdgTag id={id} />
                     </li>
                   ))}
                 </ul>

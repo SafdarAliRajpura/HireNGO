@@ -1,6 +1,7 @@
 import { orgProfile } from '../data/orgProfile.js'
 import { indianStates } from '../data/places.js'
 import { sendJson } from './api.js'
+import { sortSdgs } from './sdgs.js'
 import {
   ORGS_API,
   ORG_VERIFICATION_PATH,
@@ -38,7 +39,7 @@ export const SECTION_FIELDS = {
   basics: ['name', 'legalType', 'city', 'state', 'foundedYear'],
   logo: ['logo'],
   story: ['mission', 'description'],
-  reach: ['causes', 'statesServed'],
+  reach: ['causes', 'sdgs', 'statesServed'],
   impact: ['impact'],
   links: ['website', 'social'],
   contact: ['email', 'phone'],
@@ -114,7 +115,11 @@ export function sectionDraft(sectionId, org) {
     case 'story':
       return { mission: org.mission ?? '', description: org.description ?? '' }
     case 'reach':
-      return { causes: draft.causes, statesServed: indianStates.filter((state) => org.statesServed?.includes(state)) }
+      return {
+        causes: draft.causes,
+        sdgs: sortSdgs(org.sdgs ?? []),
+        statesServed: indianStates.filter((state) => org.statesServed?.includes(state)),
+      }
     case 'impact':
       return { impact: (org.impact ?? []).map(({ value, label }) => impactRow(value, label)) }
     case 'links':
@@ -173,6 +178,7 @@ export function validateSection(sectionId, draft, org, now = new Date()) {
   const shared = validateOrganization({ ...orgDraftFrom(org), ...pick(draft, own.filter((field) => field in draft)) }, now)
   const problems = Object.fromEntries(Object.entries(shared).filter(([field]) => own.includes(field)))
 
+  if (sectionId === 'reach' && draft.sdgs.length === 0) problems.sdgs = errors.sdgsMissing
   if (sectionId === 'story' && [...tidy(draft.mission)].length > ORG_MISSION_MAX_LENGTH) {
     problems.mission = errors.missionTooLong
   }
@@ -233,7 +239,7 @@ function previewChanges(sectionId, draft, org) {
     case 'story':
       return { mission: tidy(draft.mission), description: draft.description.trim() }
     case 'reach':
-      return { causes: draft.causes, statesServed: draft.statesServed }
+      return { causes: draft.causes, sdgs: draft.sdgs, statesServed: draft.statesServed }
     case 'impact':
       return {
         impact: draft.impact

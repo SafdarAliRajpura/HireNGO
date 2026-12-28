@@ -6,6 +6,7 @@ import { pages } from '../../data/pages.js'
 import useLoaderDone from '../../hooks/useLoaderDone.js'
 import { causeOf, formatCommitment, formatPlace, isOpen } from '../../lib/jobFormat.js'
 import { fadeUp, reveal, stagger } from '../../lib/motion.js'
+import SdgSection from '../sdg/SdgSection.jsx'
 import ThreadLink from '../transitions/ThreadLink.jsx'
 import ApplyPanel from './ApplyPanel.jsx'
 import CauseTag from './CauseTag.jsx'
@@ -118,6 +119,7 @@ export default function JobView({ job, related, backLink }) {
             <DetailSection title={copy.sections.responsibilities} items={job.responsibilities} />
             <DetailSection title={copy.sections.requirements} items={job.requirements} />
             <DetailSection title={copy.sections.skills} chips={job.skills} />
+            <SdgSection title={copy.sections.sdgs} ids={job.sdgs} />
             <DetailSection title={copy.sections.benefits} items={job.benefits} />
           </div>
 

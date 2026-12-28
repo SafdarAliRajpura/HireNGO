@@ -98,7 +98,7 @@ export default function RoleWizard({ org, roleId, base, onCreated }) {
   const [load, setLoad] = useState(roleId ? 'loading' : 'ready') // loading, ready, missing or error
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [role, setRole] = useState(null)
-  const [form, setForm] = useState(() => emptyForm(today))
+  const [form, setForm] = useState(() => emptyForm(today, org.sdgs))
   const [index, setIndex] = useState(0)
   const [errors, setErrors] = useState({})
   const [failure, setFailure] = useState(null) // a message about no field in particular

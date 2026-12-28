@@ -9,6 +9,7 @@ import { closeMonitoring, reportError } from './config/monitoring.js'
 import { readClientBuild } from './middleware/serveClient.js'
 import { emailDelivery } from './services/mailer.js'
 import { startRoleExpiry } from './services/roleExpiry.js'
+import { backfillSdgs } from './services/sdgBackfill.js'
 import { storageMode } from './services/storage.js'
 
 const PORT = process.env.PORT || 5000
@@ -55,6 +56,18 @@ async function start() {
     await connectDB()
   } catch (error) {
     return fail('Failed to connect to MongoDB', error)
+  }
+
+  // NGOs and roles from before UN goals existed get the ones their causes work towards. A failure
+  // is reported but does not stop the server; the next start tries again.
+  try {
+    const filled = await backfillSdgs()
+    if (filled.organizations || filled.roles) {
+      console.log(`UN goals: gave ${filled.organizations} organizations and ${filled.roles} roles their causes' goals`)
+    }
+  } catch (error) {
+    console.error(`Could not fill in UN goals: ${error.message}`)
+    reportError(error)
   }
 
   let app

@@ -17,6 +17,7 @@ import {
   ROLE_DECISION_NOTE_MAX_LENGTH,
   ROLE_DECISION_REASON_IDS,
 } from '../constants/roleReview.js'
+import { ROLE_SDGS_MAX, SDG_MAX, SDG_MIN, sdgsForCauses } from '../constants/sdgs.js'
 
 const { ObjectId } = mongoose.Schema.Types
 
@@ -108,6 +109,12 @@ const opportunitySchema = new mongoose.Schema(
     // A copy of the organization's name, so search can match it. Kept in step when it is renamed.
     organizationName: { type: String, required: true, trim: true },
     category: { type: String, enum: CATEGORIES, required: unlessDraft('Choose the cause this role serves.') },
+    // The UN Sustainable Development Goals it works towards, by number, lowest first.
+    sdgs: {
+      type: [{ type: Number, min: SDG_MIN, max: SDG_MAX }],
+      default: [],
+      validate: { validator: (list) => list.length <= ROLE_SDGS_MAX, message: `At most ${ROLE_SDGS_MAX} goals.` },
+    },
     type: { type: String, enum: JOB_TYPES, required: unlessDraft('Choose a paid job or a volunteer role.') },
     commitment: { type: String, enum: COMMITMENTS, required: unlessDraft('Choose the commitment.') },
     hoursPerWeek: { type: Number, min: 1, max: ROLE_LIMITS.hoursPerWeekMax },
@@ -161,6 +168,11 @@ opportunitySchema.index({ 'review.decision': 1, 'review.decidedAt': -1 })
 // Paid roles need pay; volunteer openings must not have any. On-site and hybrid roles need a city.
 // A draft is checked when it is published instead.
 opportunitySchema.pre('validate', function checkOpportunity() {
+  // A live role made without goals (the sample data, say) starts with its cause's. A draft keeps
+  // what it was given, even none: the NGO picks them before publishing.
+  if (this.isNew && this.status !== 'draft' && this.sdgs.length === 0 && this.category) {
+    this.sdgs = sdgsForCauses([this.category], ROLE_SDGS_MAX)
+  }
   if (this.status === 'draft') return
   if (this.type === 'job' && this.pay?.min == null) {
     this.invalidate('pay', 'A paid role needs pay.')

@@ -5,6 +5,7 @@ import {
   OPPORTUNITY_STATUSES,
   ORG_ROLES_PAGE_SIZE,
 } from '../constants/jobOptions.js'
+import { ROLE_SDGS_MAX } from '../constants/sdgs.js'
 import Opportunity from '../models/Opportunity.js'
 import { recordAudit } from '../services/audit.js'
 import { isPublic } from '../services/publicNgos.js'
@@ -51,6 +52,7 @@ const ROW_PROJECTION = [...ROW_FIELDS, 'review'].join(' ')
 const COPIED_FIELDS = [
   'title',
   'category',
+  'sdgs',
   'type',
   'commitment',
   'hoursPerWeek',
@@ -254,6 +256,8 @@ export async function createOpportunity(req, res) {
     status: 'draft',
     listed: false,
     createdBy: req.user.id,
+    // It starts with its organization's goals; the wizard sends its own once the NGO picks them.
+    sdgs: (org.sdgs ?? []).slice(0, ROLE_SDGS_MAX),
   })
   applyChanges(role, fields)
   await mongoose.connection.transaction(async (session) => {

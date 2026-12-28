@@ -23,6 +23,7 @@ export const ngoDirectory = {
     label: 'Filters',
     causes: 'Cause',
     allCauses: 'All causes',
+    sdg: 'UN goal (SDG)',
     state: 'State',
     anyState: 'Anywhere in India',
     clear: 'Clear filters',
@@ -58,6 +59,9 @@ export const ngoProfile = {
     impact: 'Impact',
     causes: 'Causes',
     worksIn: 'Works in',
+    sdgs: 'UN goals',
+    // Under the goals, for anyone who has not met the SDGs.
+    sdgsNote: 'The UN’s 17 Sustainable Development Goals (SDGs) are a shared plan to end poverty, protect the planet and build fairer societies by 2030.',
     online: 'Find them online',
   },
   checks: {

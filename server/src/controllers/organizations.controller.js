@@ -36,6 +36,7 @@ function organizationView(org) {
     state: org.state,
     foundedYear: org.foundedYear ?? null,
     causes: org.causes ?? [],
+    sdgs: org.sdgs ?? [],
     logo: fileView(org.logo),
     status: org.status,
     verification: {

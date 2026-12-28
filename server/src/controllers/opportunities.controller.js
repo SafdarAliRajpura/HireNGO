@@ -87,16 +87,18 @@ const cityPattern = (city) => new RegExp(`^${escapeRegExp(city)}$`, 'i')
 /**
  * GET /api/v1/opportunities
  * Query (checked by listOpportunitiesQuery): q (search words), category (one or more causes, repeated:
- * ?category=education&category=healthcare), state (a state or union territory, as written in
- * constants/places.js), city (one city, any case), type (job | volunteer), commitment (full-time |
- * part-time | contract | internship | flexible), mode (on-site | hybrid | remote), sort (newest |
- * closing, the nearest deadline first), page (1 to 1000), limit (1 to 48, default 12).
- * Returns { items, total, page, pages, limit }; each role carries a short organization object.
+ * ?category=education&category=healthcare), sdg (a UN goal, by number: ?sdg=4), state (a state or
+ * union territory, as written in constants/places.js), city (one city, any case), type (job |
+ * volunteer), commitment (full-time | part-time | contract | internship | flexible), mode (on-site |
+ * hybrid | remote), sort (newest | closing, the nearest deadline first), page (1 to 1000), limit
+ * (1 to 48, default 12). Returns { items, total, page, pages, limit }; each role carries a short
+ * organization object and its UN goals.
  */
 export async function listOpportunities(req, res) {
   const {
     q,
     category,
+    sdg,
     state,
     city,
     type,
@@ -109,6 +111,7 @@ export async function listOpportunities(req, res) {
 
   const filter = openFilter()
   if (category?.length) filter.category = categoryFilter(category)
+  if (sdg) filter.sdgs = sdg
   // Remote roles may have no place, so a state or a city leaves them out.
   if (state) filter['location.state'] = state
   if (city) filter['location.city'] = cityPattern(city)

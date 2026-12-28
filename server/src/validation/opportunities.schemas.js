@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { CATEGORIES, COMMITMENTS, JOB_SORTS, JOB_TYPES, WORK_MODES } from '../constants/jobOptions.js'
 import { MAX_LIMIT, MAX_PAGE } from '../constants/paging.js'
 import { INDIAN_STATES } from '../constants/places.js'
+import { SDG_MAX, SDG_MIN } from '../constants/sdgs.js'
 
 // An empty query value (?category=) means the same as leaving it out.
 const blankToUndefined = (value) => (value === '' ? undefined : value)
@@ -32,6 +33,17 @@ export const categories = optional(
     .refine((list) => list.every((id) => CATEGORIES.includes(id)), { error: categoryMessage }),
 )
 
+const sdgMessage = `Unknown goal. Use a goal number from ${SDG_MIN} to ${SDG_MAX}, as in ?sdg=4.`
+
+// One UN Sustainable Development Goal, by number (?sdg=4). The NGO directory uses it too.
+export const sdg = optional(
+  z
+    .string({ error: sdgMessage })
+    .regex(/^\d{1,2}$/, sdgMessage)
+    .transform(Number)
+    .pipe(z.number().int().min(SDG_MIN, sdgMessage).max(SDG_MAX, sdgMessage)),
+)
+
 // Long enough for any Indian city's name.
 export const CITY_MAX_LENGTH = 60
 const cityMessage = `city must be a single city name of up to ${CITY_MAX_LENGTH} characters.`
@@ -45,6 +57,7 @@ const state = optional(
 export const listOpportunitiesQuery = z.strictObject({
   q: optional(z.string({ error: 'q must be a single search term.' })),
   category: categories,
+  sdg,
   state,
   city: optional(z.string({ error: cityMessage }).trim().max(CITY_MAX_LENGTH, cityMessage)),
   type: choice(JOB_TYPES, 'type'),

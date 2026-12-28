@@ -6,7 +6,7 @@ import Opportunity from '../models/Opportunity.js'
 
 // What a card shows of a role: the long text, the apply address and everything internal stay out.
 export const CARD_FIELDS =
-  'title slug organization category type commitment hoursPerWeek mode location pay summary skills openings publishedAt deadline status'
+  'title slug organization category sdgs type commitment hoursPerWeek mode location pay summary skills openings publishedAt deadline status'
 // What a card shows of the organization. Its staff contact never leaves the server.
 const ORG_CARD_FIELDS = 'name slug city state verification.status'
 

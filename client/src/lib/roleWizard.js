@@ -1,6 +1,7 @@
 import { roleWizard } from '../data/roleWizard.js'
 import { getJson, sendJson } from './api.js'
 import { roleFailure, rolesApi } from './orgOpportunities.js'
+import { ROLE_SDGS_MAX, sortSdgs } from './sdgs.js'
 
 // The posting wizard (docs/MVP_SPEC.md, B6): the form it keeps, the body it sends, the checks it
 // runs before moving on or publishing, and its requests. The server has the final say; these
@@ -44,7 +45,7 @@ const LIST_FIELDS = ['description', 'responsibilities', 'requirements', 'benefit
 
 // The form's fields on each step, in page order: the error summary follows it.
 const STEP_FIELDS = {
-  basics: ['type', 'title', 'category', 'summary'],
+  basics: ['type', 'title', 'category', 'sdgs', 'summary'],
   details: ['description', 'responsibilities', 'requirements', 'skills', 'benefits'],
   logistics: [
     'mode',
@@ -130,15 +131,16 @@ export function withKind(question, kind) {
 }
 
 /**
- * The form for a new role: everything empty but one opening and a closing date 30 days from
- * today. cvChosen turns true once the NGO ticks or unticks the CV box; until then the box
- * follows the role's type (on for paid jobs, off for volunteer roles).
+ * The form for a new role: everything empty but one opening, a closing date 30 days from today
+ * and the organization's UN goals (up to 3). cvChosen turns true once the NGO ticks or unticks
+ * the CV box; until then the box follows the role's type (on for paid jobs, off for volunteer roles).
  */
-export function emptyForm(today) {
+export function emptyForm(today, orgSdgs = []) {
   return {
     type: '',
     title: '',
     category: '',
+    sdgs: sortSdgs(orgSdgs).slice(0, ROLE_SDGS_MAX),
     summary: '',
     description: '',
     responsibilities: '',
@@ -168,6 +170,7 @@ export function formFrom(role) {
     type: role.type ?? '',
     title: role.title ?? '',
     category: role.category ?? '',
+    sdgs: sortSdgs(role.sdgs ?? []),
     summary: role.summary ?? '',
     description: (role.description ?? []).join('\n\n'),
     responsibilities: (role.responsibilities ?? []).join('\n'),
@@ -213,6 +216,7 @@ export function bodyFrom(form) {
     title: tidy(form.title),
     type: form.type || null,
     category: form.category || null,
+    sdgs: form.sdgs,
     summary: tidy(form.summary),
     description: paragraphsOf(form.description),
     responsibilities: linesOf(form.responsibilities),
@@ -267,6 +271,7 @@ const CHECKS = {
     if (!tidy(form.title)) problems.title = errors.title
     else if (tooLong(tidy(form.title), ROLE_LIMITS.title)) problems.title = errors.titleTooLong(ROLE_LIMITS.title)
     if (!form.category) problems.category = errors.category
+    if (form.sdgs.length === 0) problems.sdgs = errors.sdgs
     if (!tidy(form.summary)) problems.summary = errors.summary
     else if (tooLong(tidy(form.summary), ROLE_LIMITS.summary)) problems.summary = errors.summaryTooLong(ROLE_LIMITS.summary)
   },

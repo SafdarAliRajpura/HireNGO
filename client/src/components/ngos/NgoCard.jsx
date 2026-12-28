@@ -4,6 +4,7 @@ import { causeOf } from '../../lib/jobFormat.js'
 import { ngoPath } from '../../lib/ngoDirectory.js'
 import CauseTag from '../jobs/CauseTag.jsx'
 import OrgLogo from '../org/OrgLogo.jsx'
+import SdgBadges from '../sdg/SdgBadges.jsx'
 import StitchBorder from '../thread/StitchBorder.jsx'
 import ThreadLink from '../transitions/ThreadLink.jsx'
 
@@ -59,6 +60,7 @@ export default function NgoCard({ ngo, from = '' }) {
           </li>
         ))}
       </ul>
+      <SdgBadges ids={ngo.sdgs} className="mt-3" />
 
       <div className="mt-auto pt-5">
         <ul className="space-y-2 border-t border-dashed border-border pt-4 text-sm text-fg">

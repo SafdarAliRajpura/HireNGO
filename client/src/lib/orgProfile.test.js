@@ -32,6 +32,7 @@ const ORG = {
   state: 'Maharashtra',
   foundedYear: 2011,
   causes: ['child-welfare', 'education'],
+  sdgs: [16, 4],
   logo: null,
   verification: { status: 'unsubmitted' },
 }
@@ -45,7 +46,11 @@ describe('section drafts and bodies', () => {
       state: 'Maharashtra',
       foundedYear: '2011',
     })
-    expect(sectionDraft('reach', ORG)).toEqual({ causes: ['education', 'child-welfare'], statesServed: ['Goa', 'Maharashtra'] })
+    expect(sectionDraft('reach', ORG)).toEqual({
+      causes: ['education', 'child-welfare'],
+      sdgs: [4, 16],
+      statesServed: ['Goa', 'Maharashtra'],
+    })
     expect(sectionDraft('impact', ORG).impact).toEqual([expect.objectContaining({ value: '1,200', label: 'children taught' })])
     expect(sectionDraft('links', ORG).social.instagram).toBe('https://instagram.com/seva')
     expect(sectionDraft('logo', ORG)).toEqual({ file: null, remove: false })
@@ -86,7 +91,13 @@ describe('validateSection', () => {
       email: expect.any(String),
       phone: expect.any(String),
     })
-    expect(validateSection('reach', { causes: [], statesServed: [] }, ORG, NOW)).toEqual({ causes: expect.any(String) })
+    expect(validateSection('reach', { causes: [], sdgs: [4], statesServed: [] }, ORG, NOW)).toEqual({ causes: expect.any(String) })
+  })
+
+  it('needs at least one UN goal', () => {
+    expect(validateSection('reach', { causes: ['education'], sdgs: [], statesServed: [] }, ORG, NOW)).toEqual({
+      sdgs: errors.sdgsMissing,
+    })
   })
 
   it('limits the mission to 160 characters', () => {

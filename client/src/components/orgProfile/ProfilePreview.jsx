@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { ngoHome } from '../../data/ngoHome.js'
 import { orgProfile } from '../../data/orgProfile.js'
 import CauseTag from '../jobs/CauseTag.jsx'
+import SdgBadges from '../sdg/SdgBadges.jsx'
 import OrgLogo from '../org/OrgLogo.jsx'
 import WovenPattern from '../thread/WovenPattern.jsx'
 import ImpactFigures from './ImpactFigures.jsx'
@@ -68,6 +69,7 @@ export default function ProfilePreview({ org, id }) {
                   </li>
                 ))}
               </ul>
+              <SdgBadges ids={org.sdgs} className="mt-4" />
               {org.statesServed?.length > 0 && (
                 <p className="mt-4 text-sm leading-relaxed text-fg">
                   <span className="font-semibold">{copy.worksIn}:</span> {org.statesServed.join(', ')}

@@ -33,6 +33,7 @@ function ready(fields = {}) {
     type: 'job',
     title: 'Programme Coordinator',
     category: 'education',
+    sdgs: [4],
     summary: 'Run three evening learning centres in Pune.',
     description: 'We teach first-generation learners.\n\nAfter school, five days a week.',
     responsibilities: 'Plan the weekly lessons\nTrain the volunteer tutors',
@@ -61,6 +62,12 @@ describe('dates', () => {
 describe('the form', () => {
   it('starts with one opening and a closing date a month away', () => {
     expect(emptyForm(TODAY)).toMatchObject({ openings: '1', deadline: '2027-02-09', requiresCv: false, questions: [] })
+  })
+
+  it('starts with up to three of the organization’s UN goals, lowest first', () => {
+    expect(emptyForm(TODAY).sdgs).toEqual([])
+    expect(emptyForm(TODAY, [16, 4]).sdgs).toEqual([4, 16])
+    expect(emptyForm(TODAY, [13, 1, 5, 15, 8]).sdgs).toEqual([1, 5, 8])
   })
 
   it('asks for a CV on paid jobs until the box is ticked or unticked by hand', () => {
@@ -96,8 +103,9 @@ describe('the body sent to the API', () => {
       deadline: '2027-02-09',
       pay: { min: 25000, max: 32000, period: 'month' },
       applyEmail: 'jobs@sevashiksha.org',
+      sdgs: [4],
     })
-    expect(bodyFrom(emptyForm(TODAY))).toMatchObject({ type: null, category: null, mode: null, pay: null, applyEmail: null })
+    expect(bodyFrom(emptyForm(TODAY))).toMatchObject({ type: null, category: null, sdgs: [], mode: null, pay: null, applyEmail: null })
   })
 
   it('sends no place for remote work and no pay for volunteer roles', () => {
@@ -133,9 +141,11 @@ describe('checking a step', () => {
       type: errors.type,
       title: errors.title,
       category: errors.category,
+      sdgs: errors.sdgs,
       summary: errors.summary,
     })
     expect(validateStep('basics', ready({ title: 'x'.repeat(121) }), { today: TODAY })).toEqual({ title: errors.titleTooLong(120) })
+    expect(validateStep('basics', emptyForm(TODAY, [4]), { today: TODAY }).sdgs).toBeUndefined()
   })
 
   it('needs a responsibility and keeps lists to size', () => {
@@ -183,6 +193,7 @@ describe('checking a step', () => {
       'type',
       'title',
       'category',
+      'sdgs',
       'summary',
       'responsibilities',
       'mode',

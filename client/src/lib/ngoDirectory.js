@@ -1,9 +1,10 @@
-// The NGO directory keeps its filters in the URL (?q=&category=&state=&page=), as the jobs
+// The NGO directory keeps its filters in the URL (?q=&category=&sdg=&state=&page=), as the jobs
 // listing does, so a search can be shared and restored with the back button. Several causes
 // repeat the category param.
 import { NGOS_PER_PAGE } from '../data/ngos.js'
 import { indianStates } from '../data/places.js'
 import { pickCauses } from './jobFilters.js'
+import { pickSdg } from './sdgs.js'
 
 export const NGOS_PATH = '/ngos'
 const MAX_QUERY_LENGTH = 100
@@ -15,6 +16,7 @@ export function readNgoFilters(searchParams) {
   return {
     q: (searchParams.get('q') ?? '').trim().slice(0, MAX_QUERY_LENGTH),
     category: pickCauses(searchParams.getAll('category')),
+    sdg: pickSdg(searchParams.get('sdg')),
     state: indianStates.includes(state) ? state : '',
     page: Number.isInteger(page) && page > 1 ? page : 1,
   }
@@ -25,6 +27,7 @@ export function toNgoSearchParams(filters) {
   const params = new URLSearchParams()
   if (filters.q) params.set('q', filters.q)
   for (const id of filters.category ?? []) params.append('category', id)
+  if (filters.sdg) params.set('sdg', String(filters.sdg))
   if (filters.state) params.set('state', filters.state)
   if (filters.page > 1) params.set('page', String(filters.page))
   return params
@@ -39,7 +42,7 @@ export function ngosApiPath(filters) {
 
 /** True when any filter is set. */
 export function hasNgoFilters(filters) {
-  return Boolean(filters.q || filters.category?.length || filters.state)
+  return Boolean(filters.q || filters.category?.length || filters.sdg || filters.state)
 }
 
 /** An NGO's public profile page. */

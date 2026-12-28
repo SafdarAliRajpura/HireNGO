@@ -50,6 +50,7 @@ export const orgProfile = {
   summary: {
     basedIn: 'Based in',
     causes: 'Causes',
+    sdgs: 'UN goals',
     worksIn: 'Works in',
     socialPages: 'Social pages',
   },
@@ -83,7 +84,11 @@ export const orgProfile = {
       description: { label: 'About your organization', hint: 'What you do, for whom and where.' },
     },
     reach: {
-      title: 'Causes and reach',
+      title: 'Causes, goals and reach',
+      sdgs: {
+        legend: 'UN goals your work serves',
+        hint: 'Pick 1 to 5 of the UN’s Sustainable Development Goals (SDGs). We started you with the ones that match your causes. People can find you by them in the NGO directory.',
+      },
       statesServed: {
         label: 'States you work in',
         hint: 'Add each state or union territory where you run programmes. Leave this empty if you work only where you are based.',
@@ -123,6 +128,7 @@ export const orgProfile = {
 
   errors: {
     missionTooLong: 'Keep the mission to 160 characters.',
+    sdgsMissing: 'Pick at least one UN goal.',
     impactValueMissing: 'Enter the figure, such as 1,200 or 40+.',
     impactValueTooLong: 'Keep the figure to 12 characters, such as 1,200 or 40+.',
     impactLabelMissing: 'Say what the figure counts, such as children taught.',

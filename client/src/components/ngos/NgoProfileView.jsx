@@ -11,6 +11,7 @@ import DetailSection from '../jobs/DetailSection.jsx'
 import OrgLogo from '../org/OrgLogo.jsx'
 import ImpactFigures from '../orgProfile/ImpactFigures.jsx'
 import OrgOnlineLinks from '../orgProfile/OrgOnlineLinks.jsx'
+import SdgSection from '../sdg/SdgSection.jsx'
 import WovenPattern from '../thread/WovenPattern.jsx'
 import NgoChecks from './NgoChecks.jsx'
 import NgoRoles from './NgoRoles.jsx'
@@ -109,6 +110,8 @@ export default function NgoProfileView({ ngo, roles, backLink }) {
                 </p>
               )}
             </motion.section>
+
+            <SdgSection title={copy.sections.sdgs} ids={ngo.sdgs} note={copy.sections.sdgsNote} />
           </div>
 
           <div className="space-y-8 lg:self-start">

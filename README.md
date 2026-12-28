@@ -54,7 +54,7 @@ This repository is a MERN monorepo: a React single-page app in `client/` and an 
 
 **For job seekers and volunteers**
 
-- Search open roles by cause, state, city, paid or volunteer, commitment and work mode, with the filters kept in the URL
+- Search open roles by cause, UN Sustainable Development Goal (SDG), state, city, paid or volunteer, commitment and work mode, with the filters kept in the URL
 - Sign up with email or Google, then four short onboarding steps: intent, causes, skills and availability
 - A profile editor with a live preview of what NGOs see, a completeness meter and a PDF CV
 - "Roles for you" on the home page, and saved roles at `/app/saved`
@@ -63,7 +63,7 @@ This repository is a MERN monorepo: a React single-page app in `client/` and an 
 **For NGOs**
 
 - Onboarding with a logo, verification details and documents sent for review
-- A public profile in the NGO directory once verified
+- A public profile in the NGO directory once verified, with the UN goals it works towards; the directory filters by cause, UN goal and state
 - Team invites by email, with Owner, Admin and Recruiter roles
 - A five-step posting wizard with screening questions and drafts that save as you type, plus pause, resume, close and duplicate for live roles
 
@@ -429,8 +429,8 @@ Every web route and API endpoint, with parameters, example responses and error c
 
 ## Roadmap
 
-- **Done:** foundations (Phase 0); identity and profiles (Phase 1); opportunities with posting, review, scam checks, saved roles and filters (Phase 2, steps 1 to 6); the NGO profile editor and the public NGO directory
-- **Next:** applying on the site instead of by email, and the newsletter endpoint
+- **Done:** foundations (Phase 0); identity and profiles (Phase 1); opportunities with posting, review, scam checks, saved roles and filters (Phase 2, steps 1 to 6); the NGO profile editor and the public NGO directory; UN goals (SDGs) on NGOs and roles with a filter (Week 2, step 1)
+- **Next:** the rest of Week 2 (internships, fellowships, the FAQ and Contact Us), then applying on the site instead of by email, and the newsletter endpoint
 
 The full plan is in the [product plan](docs/PRODUCT_PLAN.md) and the [MVP spec](docs/MVP_SPEC.md), and everything built so far, week by week, is in the [progress log](docs/PROGRESS.md). Sample content that still needs replacing is listed there too.
 

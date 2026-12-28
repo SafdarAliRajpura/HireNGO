@@ -24,6 +24,7 @@ import {
 import { MAX_DOCUMENTS } from '../constants/files.js'
 import { DECISION_REASON_IDS } from '../constants/verification.js'
 import { CITY_MAX_LENGTH, INDIAN_STATES } from '../constants/places.js'
+import { ORG_SDGS_MAX, ORG_SDGS_MIN, SDG_MAX, SDG_MIN, sdgsForCauses } from '../constants/sdgs.js'
 
 const { ObjectId } = mongoose.Schema.Types
 
@@ -106,6 +107,14 @@ const organizationSchema = new mongoose.Schema(
         message: `Pick ${ORG_CAUSES_MIN} to ${ORG_CAUSES_MAX} causes.`,
       },
     },
+    // The UN Sustainable Development Goals it works towards, by number, lowest first.
+    sdgs: {
+      type: [{ type: Number, min: SDG_MIN, max: SDG_MAX }],
+      validate: {
+        validator: (list) => list.length >= ORG_SDGS_MIN && list.length <= ORG_SDGS_MAX,
+        message: `Pick ${ORG_SDGS_MIN} to ${ORG_SDGS_MAX} goals.`,
+      },
+    },
     status: { type: String, enum: ORGANIZATION_STATUSES, default: 'active' },
     suspension: { reason: String, by: ObjectId, at: Date },
     // Set when the owner closes the organization (POST /orgs/:orgId/close).
@@ -118,6 +127,12 @@ const organizationSchema = new mongoose.Schema(
   },
   { timestamps: true, collection: 'organizations' },
 )
+
+// An organization without goals (a new one that named none, or one from before goals existed)
+// takes the ones its causes work towards.
+organizationSchema.pre('validate', function fillGoals() {
+  if (!this.sdgs?.length) this.sdgs = sdgsForCauses(this.causes)
+})
 
 organizationSchema.index({ 'verification.darpanId': 1 })
 organizationSchema.index({ 'verification.status': 1, 'verification.submittedAt': 1 })

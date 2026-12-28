@@ -53,6 +53,10 @@ export const roleWizard = {
     },
     title: { label: 'Role title', hint: 'Plain and short, such as Programme Coordinator or Weekend Reading Buddy.' },
     category: { label: 'Cause', hint: 'The cause this role works for. People filter search by it.' },
+    sdgs: {
+      legend: 'UN goals',
+      hint: 'Up to 3 of the UN’s Sustainable Development Goals (SDGs) this role works towards. We started with your NGO’s goals. People can filter search by them.',
+    },
     summary: { label: 'One-line summary', hint: 'Shown on the role’s card in search.' },
     description: {
       label: 'About the role',
@@ -219,6 +223,7 @@ export const roleWizard = {
     title: 'Give the role a title.',
     titleTooLong: (max) => `Keep the title to ${max} characters.`,
     category: 'Choose the cause this role serves.',
+    sdgs: 'Pick at least one UN goal the role works towards.',
     summary: 'Write a one-line summary.',
     summaryTooLong: (max) => `Keep the summary to ${max} characters.`,
     responsibilities: 'Add at least one responsibility.',

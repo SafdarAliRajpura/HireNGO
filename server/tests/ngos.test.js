@@ -27,7 +27,7 @@ const BODY = {
   state: 'Maharashtra',
   causes: ['education'],
 }
-const CARD_KEYS = ['badges', 'causes', 'city', 'description', 'logoUrl', 'mission', 'name', 'openRoles', 'slug', 'state']
+const CARD_KEYS = ['badges', 'causes', 'city', 'description', 'logoUrl', 'mission', 'name', 'openRoles', 'sdgs', 'slug', 'state']
 
 let app
 const list = (query = '') => request(app).get(`/api/v1/ngos${query}`)

@@ -1,9 +1,10 @@
-// The listing keeps its filters in the URL (?q=&category=&state=&city=&type=&commitment=&mode=
-// &sort=&page=), so a search can be shared, bookmarked and restored with the back button. Several
+// The listing keeps its filters in the URL (?q=&category=&sdg=&state=&city=&type=&commitment=
+// &mode=&sort=&page=), so a search can be shared, bookmarked and restored with the back button. Several
 // causes repeat the category param (?category=education&category=healthcare).
 import { categories } from '../data/categories.js'
 import { JOBS_PER_PAGE, commitments, jobSorts, jobTypes, workModes } from '../data/jobOptions.js'
 import { indianStates } from '../data/places.js'
+import { pickSdg } from './sdgs.js'
 
 const ALLOWED = {
   category: categories.map((category) => category.id),
@@ -33,6 +34,7 @@ export function readFilters(searchParams) {
   return {
     q: (searchParams.get('q') ?? '').trim().slice(0, MAX_QUERY_LENGTH),
     category: pickCauses(searchParams.getAll('category')),
+    sdg: pickSdg(searchParams.get('sdg')),
     state: pick(searchParams.get('state'), ALLOWED.state),
     city: (searchParams.get('city') ?? '').trim().slice(0, MAX_CITY_LENGTH),
     type: pick(searchParams.get('type'), ALLOWED.type),
@@ -48,6 +50,7 @@ export function toSearchParams(filters) {
   const params = new URLSearchParams()
   if (filters.q) params.set('q', filters.q)
   for (const id of filters.category ?? []) params.append('category', id)
+  if (filters.sdg) params.set('sdg', String(filters.sdg))
   if (filters.state) params.set('state', filters.state)
   if (filters.city) params.set('city', filters.city)
   if (filters.type) params.set('type', filters.type)
@@ -71,11 +74,11 @@ export function hasActiveFilters(filters) {
 }
 
 /**
- * How many of the sidebar's filters are set: each cause, the state, the city, the type, the
- * commitment and the work mode.
+ * How many of the sidebar's filters are set: each cause, the UN goal, the state, the city, the
+ * type, the commitment and the work mode.
  */
 export function activeFilterCount(filters) {
-  const single = [filters.state, filters.city, filters.type, filters.commitment, filters.mode]
+  const single = [filters.sdg, filters.state, filters.city, filters.type, filters.commitment, filters.mode]
   return (filters.category?.length ?? 0) + single.filter(Boolean).length
 }
 

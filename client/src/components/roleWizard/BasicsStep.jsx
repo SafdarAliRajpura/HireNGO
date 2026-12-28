@@ -2,17 +2,19 @@ import { Briefcase, HandHeart } from 'lucide-react'
 import { categories } from '../../data/categories.js'
 import { roleWizard } from '../../data/roleWizard.js'
 import { ROLE_LIMITS } from '../../lib/roleWizard.js'
+import { ROLE_SDGS_MAX } from '../../lib/sdgs.js'
 import ChoiceCards from '../forms/ChoiceCards.jsx'
 import SelectField from '../forms/SelectField.jsx'
 import TextAreaField from '../forms/TextAreaField.jsx'
 import TextField from '../forms/TextField.jsx'
+import SdgPicker from '../sdg/SdgPicker.jsx'
 
 const fields = roleWizard.fields
 const TYPE_ICONS = { job: Briefcase, volunteer: HandHeart }
 const typeOptions = fields.type.options.map((option) => ({ ...option, icon: TYPE_ICONS[option.value] }))
 const causeOptions = categories.map((cause) => ({ value: cause.id, label: cause.label }))
 
-/** Step 1: paid or volunteer, the title, the cause and the one-line summary. */
+/** Step 1: paid or volunteer, the title, the cause, its UN goals and the one-line summary. */
 export default function BasicsStep({ form, errors, idOf, onChange }) {
   return (
     <div className="space-y-8">
@@ -44,6 +46,15 @@ export default function BasicsStep({ form, errors, idOf, onChange }) {
         options={causeOptions}
         value={form.category}
         onChange={(event) => onChange('category', event.target.value)}
+      />
+      <SdgPicker
+        id={idOf('sdgs')}
+        legend={fields.sdgs.legend}
+        hint={fields.sdgs.hint}
+        value={form.sdgs}
+        onChange={(value) => onChange('sdgs', value)}
+        error={errors.sdgs}
+        max={ROLE_SDGS_MAX}
       />
       <TextAreaField
         id={idOf('summary')}

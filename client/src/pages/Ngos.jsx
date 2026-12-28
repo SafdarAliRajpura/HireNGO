@@ -52,7 +52,7 @@ export default function Ngos() {
   }
 
   function clearFilters() {
-    update({ q: '', category: [], state: '' })
+    update({ q: '', category: [], sdg: '', state: '' })
   }
 
   const firstLoad = status === 'loading' && !data

@@ -24,6 +24,7 @@ export function publishProblems(role, { checkDeadline = true, now = new Date() }
   if (!role.title) need('title', 'Give the role a title.')
   if (!role.type) need('type', 'Choose a paid job or a volunteer role.')
   if (!role.category) need('category', 'Choose the cause this role serves.')
+  if (!role.sdgs?.length) need('sdgs', 'Pick at least one UN goal the role works towards.')
   if (!role.summary) need('summary', 'Write a one-line summary.')
   if (!role.responsibilities?.length) need('responsibilities', 'Add at least one responsibility.')
 

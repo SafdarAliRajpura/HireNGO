@@ -14,8 +14,10 @@ import {
 import { EMAIL_MAX_LENGTH } from '../constants/organizations.js'
 import { MAX_PAGE } from '../constants/paging.js'
 import { CITY_MAX_LENGTH, INDIAN_STATES } from '../constants/places.js'
+import { ROLE_SDGS_MAX } from '../constants/sdgs.js'
 import { endOfIstDay, isCalendarDate } from '../utils/istDate.js'
 import { optional, wholeNumber } from './opportunities.schemas.js'
+import { sdgList } from './sdgs.schemas.js'
 
 const statusMessage = `Unknown status. Use one of: ${OPPORTUNITY_STATUSES.join(', ')}.`
 
@@ -108,6 +110,8 @@ const roleFields = {
     .pipe(z.string().min(1, 'Give the role a title.').max(LIMITS.title, `Keep the title to ${LIMITS.title} characters.`)),
   type: choice(JOB_TYPES, 'Choose a paid job or a volunteer role.'),
   category: choice(CATEGORIES, 'Choose the cause this role serves.'),
+  // A draft may have none; publishing needs one.
+  sdgs: sdgList({ min: 0, max: ROLE_SDGS_MAX, tooMany: `Pick up to ${ROLE_SDGS_MAX} goals.` }),
   summary: line('Summary', LIMITS.summary, `Keep the summary to ${LIMITS.summary} characters.`),
   description: itemList('Description', {
     max: LIMITS.listItems,

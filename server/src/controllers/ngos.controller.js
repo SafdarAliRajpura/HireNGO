@@ -50,6 +50,7 @@ function cardView(org, openRoles) {
     city: org.city,
     state: org.state,
     causes: org.causes ?? [],
+    sdgs: org.sdgs ?? [],
     mission: org.mission ?? '',
     description: org.description,
     badges: org.badges ?? [],
@@ -74,14 +75,16 @@ function profileView(org, openRoles) {
 /**
  * GET /api/v1/ngos (public)
  * Query (checked by listNgosQuery): q (search words), category (one or more causes, repeated),
- * state (where it is based or works), page, limit (default 12).
+ * sdg (a UN goal it works towards, by number), state (where it is based or works), page, limit
+ * (default 12).
  * Returns { items, total, page, pages, limit }: verified, active NGOs by name.
  */
 export async function listNgos(req, res) {
-  const { q, category, state, page = 1, limit = DEFAULT_LIMIT } = req.valid.query
+  const { q, category, sdg, state, page = 1, limit = DEFAULT_LIMIT } = req.valid.query
 
   const and = searchClauses(q)
   if (category?.length) and.push({ causes: { $in: category } })
+  if (sdg) and.push({ sdgs: sdg })
   if (state) and.push({ $or: [{ state }, { statesServed: state }] })
   const filter = { ...publicFilter(), ...(and.length > 0 && { $and: and }) }
 

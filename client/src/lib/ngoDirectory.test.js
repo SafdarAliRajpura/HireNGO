@@ -13,17 +13,24 @@ import {
 const read = (query) => readNgoFilters(new URLSearchParams(query))
 
 describe('readNgoFilters', () => {
-  it('reads the search, causes, state and page', () => {
-    expect(read('q=+pune+&category=environment&category=education&state=Kerala&page=3')).toEqual({
+  it('reads the search, causes, UN goal, state and page', () => {
+    expect(read('q=+pune+&category=environment&category=education&sdg=13&state=Kerala&page=3')).toEqual({
       q: 'pune',
       category: ['education', 'environment'],
+      sdg: 13,
       state: 'Kerala',
       page: 3,
     })
   })
 
   it('drops what it does not know', () => {
-    expect(read('category=space&state=Narnia&page=-2&sort=name')).toEqual({ q: '', category: [], state: '', page: 1 })
+    expect(read('category=space&sdg=0&state=Narnia&page=-2&sort=name')).toEqual({
+      q: '',
+      category: [],
+      sdg: '',
+      state: '',
+      page: 1,
+    })
     expect(read('q=' + 'a'.repeat(150)).q).toHaveLength(100)
   })
 })
@@ -41,7 +48,7 @@ describe('toNgoSearchParams and ngosApiPath', () => {
   })
 
   it('round-trips through the URL', () => {
-    const filters = { q: 'clinic', category: ['healthcare'], state: 'Uttar Pradesh', page: 4 }
+    const filters = { q: 'clinic', category: ['healthcare'], sdg: 3, state: 'Uttar Pradesh', page: 4 }
     expect(readNgoFilters(toNgoSearchParams(filters))).toEqual(filters)
   })
 })
@@ -51,6 +58,7 @@ describe('hasNgoFilters', () => {
     expect(hasNgoFilters({ q: '', category: [], state: '', page: 2 })).toBe(false)
     expect(hasNgoFilters({ q: '', category: [], state: 'Goa', page: 1 })).toBe(true)
     expect(hasNgoFilters({ q: '', category: ['education'], state: '', page: 1 })).toBe(true)
+    expect(hasNgoFilters({ q: '', category: [], sdg: 5, state: '', page: 1 })).toBe(true)
   })
 })
 
