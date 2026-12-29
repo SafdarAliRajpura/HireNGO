@@ -1,12 +1,17 @@
-import { BadgeCheck, Clock, HandHeart, Hourglass, IndianRupee, MapPin } from 'lucide-react'
+import { BadgeCheck, CalendarRange, Clock, GraduationCap, HandHeart, Hourglass, IndianRupee, MapPin } from 'lucide-react'
+import { internshipTerms } from '../../data/internships.js'
 import { pages } from '../../data/pages.js'
 import {
   causeOf,
   formatCommitment,
+  formatCredit,
   formatDeadline,
+  formatDuration,
   formatPay,
   formatPlace,
   formatPosted,
+  formatStipend,
+  rolePath,
 } from '../../lib/jobFormat.js'
 import SdgBadges from '../sdg/SdgBadges.jsx'
 import StitchBorder from '../thread/StitchBorder.jsx'
@@ -18,17 +23,28 @@ import TypeBadge from './TypeBadge.jsx'
 
 const card = pages.jobCard
 
+/** "₹8,000 a month stipend", or "Unpaid internship". */
+function stipendLine(terms) {
+  const stipend = terms?.paid ? formatStipend(terms) : null
+  return stipend ? internshipTerms.stipendLine(stipend) : internshipTerms.unpaidLong
+}
+
 /**
  * One opportunity in a grid. The whole card links to the role (the title's link stretches
  * over it). A thread in the cause's dye runs along the top edge and pulls taut on hover,
  * while the card lifts 4px and a marigold stitch appears. `from` is the listing's query
  * string, so the role's back link returns to the same results. The bookmark beside the type saves
- * the role for job seekers and sits above the link.
+ * the role for job seekers and sits above the link. An internship shows its stipend, length and
+ * academic credit, and links to its page under /internships.
  */
 export default function JobCard({ job, from = '' }) {
   const cause = causeOf(job.category)
   const deadline = formatDeadline(job)
-  const pay = formatPay(job.pay)
+  const internship = job.type === 'internship'
+  const pay = internship ? stipendLine(job.internship) : (formatPay(job.pay) ?? card.volunteer)
+  const paid = internship ? Boolean(job.internship?.paid) : Boolean(job.pay)
+  const duration = internship ? formatDuration(job.internship) : null
+  const credit = internship ? formatCredit(job.internship) : null
 
   return (
     <article className="group relative flex h-full flex-col rounded-3xl border border-border bg-surface p-6 shadow-soft transition-[translate,box-shadow] duration-300 ease-thread hover:-translate-y-1 hover:shadow-lift has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent-ink has-[a:focus-visible]:ring-offset-2 has-[a:focus-visible]:ring-offset-bg motion-reduce:transition-none motion-reduce:hover:translate-y-0">
@@ -53,7 +69,7 @@ export default function JobCard({ job, from = '' }) {
 
       <h3 className="mt-4 text-xl text-balance sm:text-[1.375rem]">
         <ThreadLink
-          to={`/jobs/${job.slug}`}
+          to={rolePath(job)}
           state={{ from }}
           className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none"
         >
@@ -81,14 +97,26 @@ export default function JobCard({ job, from = '' }) {
           <Clock className="mt-0.5 size-4 shrink-0 text-fg-muted" />
           {formatCommitment(job)}
         </li>
+        {duration && (
+          <li className="flex items-start gap-2.5">
+            <CalendarRange className="mt-0.5 size-4 shrink-0 text-fg-muted" />
+            {duration}
+          </li>
+        )}
         <li className="flex items-start gap-2.5">
-          {pay ? (
+          {paid ? (
             <IndianRupee className="mt-0.5 size-4 shrink-0 text-fg-muted" />
           ) : (
             <HandHeart className="mt-0.5 size-4 shrink-0 text-fg-muted" />
           )}
-          {pay ?? card.volunteer}
+          {pay}
         </li>
+        {credit && (
+          <li className="flex items-start gap-2.5">
+            <GraduationCap className="mt-0.5 size-4 shrink-0 text-fg-muted" />
+            {credit}
+          </li>
+        )}
       </ul>
       <SdgBadges ids={job.sdgs} className="mt-4" />
 

@@ -129,6 +129,45 @@ describe('the body sent to the API', () => {
     expect(bodyFrom(formFrom(role))).toEqual(body)
   })
 
+  it('sends an internship its terms and no pay, and other roles no terms', () => {
+    const intern = ready({
+      type: 'internship',
+      internPaid: 'paid',
+      stipend: '8,000',
+      duration: '6',
+      durationUnit: 'weeks',
+      credit: true,
+      credits: '4',
+    })
+    expect(bodyFrom(intern)).toMatchObject({
+      pay: null,
+      internship: { paid: true, stipend: 8000, credit: true, credits: 4, duration: 6, durationUnit: 'weeks' },
+    })
+    expect(bodyFrom({ ...intern, internPaid: 'unpaid', credit: false }).internship).toEqual({
+      paid: false,
+      stipend: null,
+      credit: false,
+      credits: null,
+      duration: 6,
+      durationUnit: 'weeks',
+    })
+    expect(bodyFrom({ ...intern, internPaid: '' }).internship.paid).toBeNull()
+    expect(bodyFrom(ready()).internship).toBeNull()
+  })
+
+  it('gives back the same terms for an internship it was loaded from', () => {
+    const body = bodyFrom(ready({ type: 'internship', internPaid: 'unpaid', duration: '3', credit: true, credits: '' }))
+    expect(bodyFrom(formFrom({ id: 'r2', status: 'draft', ...body }))).toEqual(body)
+    expect(formFrom({ internship: { paid: true, stipend: 9000, duration: 2, durationUnit: 'months' } })).toMatchObject({
+      internPaid: 'paid',
+      stipend: '9000',
+      duration: '2',
+      durationUnit: 'months',
+      credit: false,
+      credits: '',
+    })
+  })
+
   it('keeps two choices when a question becomes a choice question, and drops its preferred answer', () => {
     const question = withKind({ ...newQuestion('yesno'), preferred: 'yes' }, 'choice')
     expect(question).toMatchObject({ kind: 'choice', options: ['', ''], preferred: '' })
@@ -176,6 +215,20 @@ describe('checking a step', () => {
     expect(validateStep('logistics', ready({ payMin: '0' }), { today: TODAY }).payMin).toBe(errors.payZero)
     expect(validateStep('logistics', ready({ type: 'volunteer', payMin: '' }), { today: TODAY })).toEqual({})
     expect(validateStep('logistics', ready({ mode: 'remote', city: '', state: '' }), { today: TODAY })).toEqual({})
+  })
+
+  it('checks an internship’s stipend, length and credits', () => {
+    const intern = (fields) => validateStep('logistics', ready({ type: 'internship', ...fields }), { today: TODAY })
+    expect(intern({})).toMatchObject({ internPaid: errors.internPaid, duration: errors.duration(52, 12) })
+    expect(intern({})).not.toHaveProperty('payMin')
+    expect(intern({ internPaid: 'paid', duration: '3' })).toEqual({ stipend: errors.stipend })
+    expect(intern({ internPaid: 'paid', stipend: '0', duration: '3' })).toEqual({ stipend: errors.stipendZero })
+    expect(intern({ internPaid: 'paid', stipend: 'lots', duration: '3' })).toEqual({ stipend: errors.rupees })
+    expect(intern({ internPaid: 'unpaid', duration: '13' })).toEqual({ duration: errors.duration(52, 12) })
+    expect(intern({ internPaid: 'unpaid', duration: '13', durationUnit: 'weeks' })).toEqual({})
+    expect(intern({ internPaid: 'unpaid', duration: '53', durationUnit: 'weeks' })).toEqual({ duration: errors.duration(52, 12) })
+    expect(intern({ internPaid: 'unpaid', duration: '2', credit: true, credits: '' })).toEqual({})
+    expect(intern({ internPaid: 'unpaid', duration: '2', credit: true, credits: '31' })).toEqual({ credits: errors.credits(30) })
   })
 
   it('needs each question written, and two different choices', () => {
@@ -234,6 +287,13 @@ describe('problems from the server', () => {
       'applyEmail',
       `questions.${question.id}.options`,
     ])
+  })
+
+  it('names an internship’s terms as the form does, on the logistics step', () => {
+    const fields = { 'internship.paid': 'a', 'internship.stipend': 'b', 'internship.duration': 'c', 'internship.credits': 'd' }
+    const problems = formErrors(fields, ready())
+    expect(problems).toEqual({ internPaid: 'a', stipend: 'b', duration: 'c', credits: 'd' })
+    expect(firstStepWith(problems)).toBe(2)
   })
 
   it('says why a draft did not save', () => {

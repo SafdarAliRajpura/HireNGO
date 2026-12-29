@@ -9,6 +9,7 @@ import { closeMonitoring, reportError } from './config/monitoring.js'
 import { readClientBuild } from './middleware/serveClient.js'
 import { emailDelivery } from './services/mailer.js'
 import { startRoleExpiry } from './services/roleExpiry.js'
+import { moveInternshipCommitments } from './services/internshipBackfill.js'
 import { backfillSdgs } from './services/sdgBackfill.js'
 import { storageMode } from './services/storage.js'
 
@@ -67,6 +68,16 @@ async function start() {
     }
   } catch (error) {
     console.error(`Could not fill in UN goals: ${error.message}`)
+    reportError(error)
+  }
+
+  // Roles posted as an 'internship' commitment, before internships were their own kind, become
+  // internships. As above, a failure is reported and tried again at the next start.
+  try {
+    const moved = await moveInternshipCommitments()
+    if (moved) console.log(`Internships: moved ${moved} roles from the internship commitment to the internship type`)
+  } catch (error) {
+    console.error(`Could not move internship roles: ${error.message}`)
     reportError(error)
   }
 

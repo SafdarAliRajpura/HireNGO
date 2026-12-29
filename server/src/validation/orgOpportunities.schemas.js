@@ -11,6 +11,7 @@ import {
   WORK_MODES,
   YES_NO,
 } from '../constants/jobOptions.js'
+import { DURATION_UNITS, INTERNSHIP_LIMITS } from '../constants/internships.js'
 import { EMAIL_MAX_LENGTH } from '../constants/organizations.js'
 import { MAX_PAGE } from '../constants/paging.js'
 import { CITY_MAX_LENGTH, INDIAN_STATES } from '../constants/places.js'
@@ -78,6 +79,30 @@ const rupees = (label) => {
   return z.number({ error: message }).int(message).min(0, message).max(LIMITS.payMax, message).nullable().default(null)
 }
 
+// An internship's terms. Whether the stipend, credits and length are needed is checked on publish.
+const stipendMessage = `Enter the stipend in whole rupees, more than ₹0 and up to ${LIMITS.payMax.toLocaleString('en-IN')}. For no stipend, choose unpaid.`
+const { weeks, months, creditsMax } = INTERNSHIP_LIMITS
+const durationMessage = `An internship lasts ${weeks.min} to ${weeks.max} weeks, or ${months.min} to ${months.max} months.`
+const internship = z
+  .strictObject({
+    paid: z.boolean({ error: 'paid must be true or false.' }).nullable().default(null),
+    stipend: z
+      .number({ error: stipendMessage })
+      .int(stipendMessage)
+      .min(1, stipendMessage)
+      .max(LIMITS.payMax, stipendMessage)
+      .nullable()
+      .default(null),
+    credit: z.boolean({ error: 'credit must be true or false.' }).default(false),
+    credits: wholeIn('Credits', 1, creditsMax).default(null),
+    duration: z.number({ error: durationMessage }).int(durationMessage).min(1, durationMessage).nullable().default(null),
+    durationUnit: z.enum(DURATION_UNITS, { error: 'The length is in weeks or months.' }).default('months'),
+  })
+  .superRefine((terms, ctx) => {
+    const { max } = INTERNSHIP_LIMITS[terms.durationUnit]
+    if (terms.duration != null && terms.duration > max) ctx.addIssue({ code: 'custom', path: ['duration'], message: durationMessage })
+  })
+
 const QUESTION_ID = /^q-[a-z0-9]{4,16}$/
 
 // Text questions have no choices and no preferred answer; a yes-or-no question prefers yes, no or
@@ -108,7 +133,7 @@ const roleFields = {
     .string({ error: (issue) => (issue.input === undefined ? 'Give the role a title.' : 'Title must be text.') })
     .transform(tidy)
     .pipe(z.string().min(1, 'Give the role a title.').max(LIMITS.title, `Keep the title to ${LIMITS.title} characters.`)),
-  type: choice(JOB_TYPES, 'Choose a paid job or a volunteer role.'),
+  type: choice(JOB_TYPES, 'Choose the kind of role: a paid job, a volunteer role or an internship.'),
   category: choice(CATEGORIES, 'Choose the cause this role serves.'),
   // A draft may have none; publishing needs one.
   sdgs: sdgList({ min: 0, max: ROLE_SDGS_MAX, tooMany: `Pick up to ${ROLE_SDGS_MAX} goals.` }),
@@ -154,6 +179,8 @@ const roleFields = {
       period: z.enum(PAY_PERIODS, { error: 'Pay is a month or a year.' }).default('month'),
     })
     .nullable(),
+  // Only an internship has these; null takes them off.
+  internship: internship.nullable(),
   requiresCv: z.boolean({ error: 'requiresCv must be true or false.' }),
   // Checked as an email address on publish; a draft may hold one half typed.
   applyEmail: text('Apply email')

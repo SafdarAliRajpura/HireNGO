@@ -68,5 +68,8 @@ export const listOpportunitiesQuery = z.strictObject({
   limit: wholeNumber('limit', MAX_LIMIT),
 })
 
-/** GET /api/v1/opportunities/cities: the cities of one state, or of all of them. */
-export const listCitiesQuery = z.strictObject({ state })
+/** GET /api/v1/opportunities/cities: the cities of one state, or of all of them; of one type of role, or all. */
+export const listCitiesQuery = z.strictObject({ state, type: choice(JOB_TYPES, 'type') })
+
+/** GET /api/v1/opportunities/states: the states of one type of role, or of all of them. */
+export const listStatesQuery = z.strictObject({ type: choice(JOB_TYPES, 'type') })

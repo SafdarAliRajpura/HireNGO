@@ -1,10 +1,10 @@
-import { ArrowRight, Clock, HandCoins, MapPin, ShieldCheck } from 'lucide-react'
+import { ArrowRight, CalendarRange, Clock, GraduationCap, HandCoins, MapPin, ShieldCheck } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { areaRoots } from '../../data/areaRoots.js'
 import { pages } from '../../data/pages.js'
 import { roleWizard } from '../../data/roleWizard.js'
-import { formatCommitment, formatPlace } from '../../lib/jobFormat.js'
+import { formatCommitment, formatCredit, formatDuration, formatPlace } from '../../lib/jobFormat.js'
 import { previewRole } from '../../lib/roleWizard.js'
 import ApplyPanel from '../jobs/ApplyPanel.jsx'
 import CauseTag from '../jobs/CauseTag.jsx'
@@ -36,6 +36,12 @@ export default function PreviewStep({ form, role, org, draft, verified }) {
     { id: 'place', Icon: MapPin, text: formatPlace(job) },
     { id: 'commitment', Icon: Clock, text: formatCommitment(job) },
   ]
+  if (job.type === 'internship') {
+    const duration = formatDuration(job.internship)
+    const credit = formatCredit(job.internship)
+    if (duration) facts.push({ id: 'duration', Icon: CalendarRange, text: duration })
+    if (credit) facts.push({ id: 'credit', Icon: GraduationCap, text: credit })
+  }
 
   return (
     <div className="space-y-10">

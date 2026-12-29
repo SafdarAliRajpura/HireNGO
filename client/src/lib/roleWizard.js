@@ -1,3 +1,4 @@
+import { INTERNSHIP_LIMITS } from '../data/internships.js'
 import { roleWizard } from '../data/roleWizard.js'
 import { getJson, sendJson } from './api.js'
 import { roleFailure, rolesApi } from './orgOpportunities.js'
@@ -58,6 +59,12 @@ const STEP_FIELDS = {
     'payMin',
     'payMax',
     'payPeriod',
+    'internPaid',
+    'stipend',
+    'duration',
+    'durationUnit',
+    'credit',
+    'credits',
     'requiresCv',
     'applyEmail',
   ],
@@ -133,7 +140,9 @@ export function withKind(question, kind) {
 /**
  * The form for a new role: everything empty but one opening, a closing date 30 days from today
  * and the organization's UN goals (up to 3). cvChosen turns true once the NGO ticks or unticks
- * the CV box; until then the box follows the role's type (on for paid jobs, off for volunteer roles).
+ * the CV box; until then the box follows the role's type (on for paid jobs, off for the others).
+ * An internship's terms: internPaid is '', 'paid' or 'unpaid'; its length is in months unless the
+ * NGO picks weeks.
  */
 export function emptyForm(today, orgSdgs = []) {
   return {
@@ -157,10 +166,31 @@ export function emptyForm(today, orgSdgs = []) {
     payMin: '',
     payMax: '',
     payPeriod: 'month',
+    internPaid: '',
+    stipend: '',
+    duration: '',
+    durationUnit: 'months',
+    credit: false,
+    credits: '',
     requiresCv: false,
     cvChosen: false,
     applyEmail: '',
     questions: [],
+  }
+}
+
+/** The internship fields of the form, from a role's terms (or none). */
+function internshipFormFrom(terms) {
+  let internPaid = ''
+  if (terms?.paid === true) internPaid = 'paid'
+  else if (terms?.paid === false) internPaid = 'unpaid'
+  return {
+    internPaid,
+    stipend: numberText(terms?.stipend),
+    duration: numberText(terms?.duration),
+    durationUnit: terms?.durationUnit ?? 'months',
+    credit: Boolean(terms?.credit),
+    credits: numberText(terms?.credits),
   }
 }
 
@@ -187,6 +217,7 @@ export function formFrom(role) {
     payMin: numberText(role.pay?.min),
     payMax: numberText(role.pay?.max),
     payPeriod: role.pay?.period ?? 'month',
+    ...internshipFormFrom(role.internship),
     requiresCv: Boolean(role.requiresCv),
     cvChosen: true,
     applyEmail: role.applyEmail ?? '',
@@ -208,8 +239,8 @@ export function changeForm(form, field, value) {
 
 /**
  * What the API gets (PATCH or POST /orgs/:orgId/opportunities): every field, with empty ones as
- * null. Description paragraphs are split at blank lines and the other lists at line breaks. A
- * volunteer role has no pay and a remote one no place.
+ * null. Description paragraphs are split at blank lines and the other lists at line breaks. Only a
+ * paid job has pay and only an internship its terms; a remote role has no place.
  */
 export function bodyFrom(form) {
   return {
@@ -233,6 +264,7 @@ export function bodyFrom(form) {
       form.type === 'job'
         ? { min: wholeNumber(form.payMin), max: wholeNumber(form.payMax), period: form.payPeriod }
         : null,
+    internship: form.type === 'internship' ? internshipBody(form) : null,
     requiresCv: form.requiresCv,
     applyEmail: form.applyEmail.trim().toLowerCase() || null,
     questions: form.questions.map((question) => ({
@@ -243,6 +275,19 @@ export function bodyFrom(form) {
       required: question.required,
       preferred: question.kind === 'text' ? null : question.preferred || null,
     })),
+  }
+}
+
+/** An internship's terms as the API takes them. The stipend goes only with paid, credits only with credit. */
+function internshipBody(form) {
+  const paid = form.internPaid === '' ? null : form.internPaid === 'paid'
+  return {
+    paid,
+    stipend: paid ? wholeNumber(form.stipend) : null,
+    credit: form.credit,
+    credits: form.credit ? wholeNumber(form.credits) : null,
+    duration: wholeNumber(form.duration),
+    durationUnit: form.durationUnit,
   }
 }
 
@@ -263,6 +308,32 @@ function checkWhole(problems, field, text, { min, max, required, message }) {
   }
   const value = wholeNumber(text)
   if (value === null || value < min || value > max) problems[field] = message
+}
+
+/** An internship needs paid or unpaid, its stipend when paid and its length; credits are optional. */
+function checkInternship(form, problems) {
+  if (!form.internPaid) problems.internPaid = errors.internPaid
+  else if (form.internPaid === 'paid') {
+    const stipend = wholeNumber(form.stipend)
+    if (tidy(form.stipend) === '') problems.stipend = errors.stipend
+    else if (stipend === null || stipend > ROLE_LIMITS.payMax) problems.stipend = errors.rupees
+    else if (stipend === 0) problems.stipend = errors.stipendZero
+  }
+  const { weeks, months } = INTERNSHIP_LIMITS
+  const range = INTERNSHIP_LIMITS[form.durationUnit] ?? months
+  checkWhole(problems, 'duration', form.duration, {
+    min: range.min,
+    max: range.max,
+    required: true,
+    message: errors.duration(weeks.max, months.max),
+  })
+  if (form.credit) {
+    checkWhole(problems, 'credits', form.credits, {
+      min: 1,
+      max: INTERNSHIP_LIMITS.creditsMax,
+      message: errors.credits(INTERNSHIP_LIMITS.creditsMax),
+    })
+  }
 }
 
 const CHECKS = {
@@ -321,6 +392,7 @@ const CHECKS = {
         else if (min !== null && max < min) problems.payMax = errors.payMax
       }
     }
+    if (form.type === 'internship') checkInternship(form, problems)
     const email = form.applyEmail.trim()
     if (!email) problems.applyEmail = errors.applyEmail
     else if (!EMAIL_PATTERN.test(email) || email.length > 254) problems.applyEmail = errors.applyEmailFormat
@@ -375,6 +447,13 @@ const SERVER_FIELDS = {
   'pay.min': 'payMin',
   'pay.max': 'payMax',
   'pay.period': 'payPeriod',
+  internship: 'internPaid',
+  'internship.paid': 'internPaid',
+  'internship.stipend': 'stipend',
+  'internship.credit': 'credit',
+  'internship.credits': 'credits',
+  'internship.duration': 'duration',
+  'internship.durationUnit': 'durationUnit',
 }
 
 /** The server's field errors ({ "pay.min": "…", "questions.0.prompt": "…" }) by the form's names. */

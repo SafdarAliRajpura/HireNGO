@@ -1,10 +1,11 @@
 import { useLenis } from 'lenis/react'
-import { ArrowRight, BadgeCheck, Clock, MapPin } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CalendarRange, Clock, GraduationCap, MapPin } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useId, useRef } from 'react'
+import { internshipDetail } from '../../data/internships.js'
 import { pages } from '../../data/pages.js'
 import useLoaderDone from '../../hooks/useLoaderDone.js'
-import { causeOf, formatCommitment, formatPlace, isOpen } from '../../lib/jobFormat.js'
+import { causeOf, formatCommitment, formatCredit, formatDuration, formatPlace, isOpen } from '../../lib/jobFormat.js'
 import { fadeUp, reveal, stagger } from '../../lib/motion.js'
 import SdgSection from '../sdg/SdgSection.jsx'
 import ThreadLink from '../transitions/ThreadLink.jsx'
@@ -17,18 +18,24 @@ import NgoPanel from './NgoPanel.jsx'
 import TypeBadge from './TypeBadge.jsx'
 
 const copy = pages.jobDetail
-// With no similar roles, the cause has no open roles, so the closed notice opens the whole listing.
-const JOBS_PATH = '/jobs'
+// With no similar roles, the cause has no open roles, so the closed notice opens the whole listing:
+// the jobs listing, or on an internship's page under /internships, the internships listing.
+const LISTS = {
+  job: { path: '/jobs', related: copy.related },
+  internship: { path: '/internships', related: { ...copy.related, ...internshipDetail.related } },
+}
 const WRAPPER = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
 const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
 
 /**
  * A role's page body: header, how to apply, the full description, the NGO and similar roles.
- * A closed role gets a notice under its header that leads on to the similar roles.
+ * A closed role gets a notice under its header that leads on to the similar roles. An internship
+ * shows its length and academic credit with the other facts. kind is the listing the page belongs
+ * to ('job' under /jobs, 'internship' under /internships), which the similar roles lead back to.
  * JobDetail keys it by slug, so its entrance plays again when another role opens.
  */
-export default function JobView({ job, related, backLink }) {
+export default function JobView({ job, related, backLink, kind = 'job' }) {
   const loaderDone = useLoaderDone()
   const lenis = useLenis()
   const headingId = useId()
@@ -38,7 +45,8 @@ export default function JobView({ job, related, backLink }) {
   const relatedRef = useRef(null)
   const relatedHeadingRef = useRef(null)
   const cause = causeOf(job.category)
-  const causeRoles = `/jobs?category=${cause.id}`
+  const list = LISTS[kind] ?? LISTS.job
+  const causeRoles = `${list.path}?category=${cause.id}`
 
   // From the closed notice: down to the similar roles, and focus moves there with the reader.
   function seeRelated() {
@@ -53,6 +61,12 @@ export default function JobView({ job, related, backLink }) {
     { id: 'place', Icon: MapPin, text: formatPlace(job) },
     { id: 'commitment', Icon: Clock, text: formatCommitment(job) },
   ]
+  if (job.type === 'internship') {
+    const duration = formatDuration(job.internship)
+    const credit = formatCredit(job.internship)
+    if (duration) facts.push({ id: 'duration', Icon: CalendarRange, text: duration })
+    if (credit) facts.push({ id: 'credit', Icon: GraduationCap, text: credit })
+  }
 
   return (
     <>
@@ -103,7 +117,7 @@ export default function JobView({ job, related, backLink }) {
             <ClosedRoleNotice
               job={job}
               onSeeRelated={related.length > 0 ? seeRelated : null}
-              browseTo={JOBS_PATH}
+              browseTo={list.path}
             />
           </motion.div>
         )}
@@ -151,7 +165,7 @@ export default function JobView({ job, related, backLink }) {
                   tabIndex={-1}
                   className="mt-4 text-balance focus:outline-none"
                 >
-                  {copy.related.lead} <em>{cause.label}</em>
+                  {list.related.lead} <em>{cause.label}</em>
                 </motion.h2>
               </div>
               <motion.div variants={fadeUp}>
@@ -159,7 +173,7 @@ export default function JobView({ job, related, backLink }) {
                   to={causeRoles}
                   className={`group inline-flex items-center gap-2 rounded-full py-1 font-semibold text-accent-ink ${FOCUS_RING}`}
                 >
-                  {copy.related.all(cause.label)}
+                  {list.related.all(cause.label)}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                 </ThreadLink>
               </motion.div>

@@ -4,6 +4,7 @@
 export const jobTypes = [
   { id: 'job', label: 'Paid roles', tag: 'Paid' },
   { id: 'volunteer', label: 'Volunteer', tag: 'Volunteer' },
+  { id: 'internship', label: 'Internships', tag: 'Internship' },
 ]
 
 export const workModes = [
@@ -16,7 +17,6 @@ export const commitments = {
   'full-time': 'Full-time',
   'part-time': 'Part-time',
   contract: 'Contract',
-  internship: 'Internship',
   flexible: 'Flexible hours',
 }
 

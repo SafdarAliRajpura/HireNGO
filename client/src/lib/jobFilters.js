@@ -82,9 +82,30 @@ export function activeFilterCount(filters) {
   return (filters.category?.length ?? 0) + single.filter(Boolean).length
 }
 
-/** The API path for the city filter's list: every city with open roles, or one state's. */
-export function citiesApiPath(state) {
-  return state ? `/opportunities/cities?${new URLSearchParams({ state })}` : '/opportunities/cities'
+/** The API path for the city filter's list: every city with open roles, or one state's; of one type with type. */
+export function citiesApiPath(state, type = '') {
+  const params = new URLSearchParams()
+  if (state) params.set('state', state)
+  if (type) params.set('type', type)
+  const query = params.toString()
+  return query ? `/opportunities/cities?${query}` : '/opportunities/cities'
+}
+
+/** The API path for the state filter's list: every state with open roles, or with roles of one type. */
+export function statesApiPath(type = '') {
+  return type ? `/opportunities/states?${new URLSearchParams({ type })}` : '/opportunities/states'
+}
+
+/** Every sidebar filter cleared: what "Clear filters" sets. */
+export const NO_FILTERS = { category: [], sdg: '', state: '', city: '', type: '', commitment: '', mode: '' }
+
+/** The jobs listing at /jobs, as RoleListing takes it. */
+export const jobListing = {
+  read: readFilters,
+  toParams: toSearchParams,
+  apiPath: toApiPath,
+  count: activeFilterCount,
+  none: NO_FILTERS,
 }
 
 /** Adds the cause to the list, or takes it out if it is there, keeping the listed order. */

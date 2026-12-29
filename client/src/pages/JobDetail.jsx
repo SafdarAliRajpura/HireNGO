@@ -4,20 +4,29 @@ import JobsMessage from '../components/jobs/JobsMessage.jsx'
 import JobView from '../components/jobs/JobView.jsx'
 import PageLoader from '../components/layout/PageLoader.jsx'
 import ThreadLink from '../components/transitions/ThreadLink.jsx'
+import { internshipDetail } from '../data/internships.js'
 import { pages } from '../data/pages.js'
 import useApi from '../hooks/useApi.js'
 import usePageMeta from '../hooks/usePageMeta.js'
 
-const copy = pages.jobDetail
+// Each listing's role pages: where the data comes from, where "back" goes and the copy that differs.
+const KINDS = {
+  job: { api: '/opportunities', list: '/jobs', copy: pages.jobDetail },
+  internship: { api: '/internships', list: '/internships', copy: { ...pages.jobDetail, ...internshipDetail } },
+}
 const WRAPPER = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
 const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
 
-/** A single role at /jobs/:slug: what it involves, how to apply, the NGO and similar roles. */
-export default function JobDetail() {
+/**
+ * A single role at /jobs/:slug, or an internship at /internships/:slug (kind 'internship'): what it
+ * involves, how to apply, the NGO and similar roles.
+ */
+export default function JobDetail({ kind = 'job' }) {
+  const { api, list, copy } = KINDS[kind] ?? KINDS.job
   const { slug } = useParams()
   const { state } = useLocation()
-  const { status, data, error, retry } = useApi(`/opportunities/${encodeURIComponent(slug)}`)
+  const { status, data, error, retry } = useApi(`${api}/${encodeURIComponent(slug)}`)
   // While another role loads (say, from "More in"), the last one's data is stale, not current.
   const current = data?.opportunity?.slug === slug && status !== 'error' ? data : null
   const notFound = status === 'error' && error?.status === 404
@@ -28,7 +37,7 @@ export default function JobDetail() {
   usePageMeta(meta)
 
   // Back to the listing with the same search and filters, when the reader came from there.
-  const backTo = `/jobs${typeof state?.from === 'string' && state.from.startsWith('?') ? state.from : ''}`
+  const backTo = `${list}${typeof state?.from === 'string' && state.from.startsWith('?') ? state.from : ''}`
   const backLink = (
     <ThreadLink
       to={backTo}
@@ -48,7 +57,7 @@ export default function JobDetail() {
             as="h1"
             heading={copy.notFound.heading}
             body={copy.notFound.body}
-            action={{ label: copy.notFound.action, to: '/jobs' }}
+            action={{ label: copy.notFound.action, to: list }}
           />
         ) : (
           <JobsMessage
@@ -65,5 +74,7 @@ export default function JobDetail() {
 
   if (!current) return <PageLoader />
 
-  return <JobView key={current.opportunity.slug} job={current.opportunity} related={current.related} backLink={backLink} />
+  return (
+    <JobView key={current.opportunity.slug} job={current.opportunity} related={current.related} backLink={backLink} kind={kind} />
+  )
 }

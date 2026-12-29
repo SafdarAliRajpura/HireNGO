@@ -1,4 +1,4 @@
-import { Briefcase, HandHeart } from 'lucide-react'
+import { Briefcase, GraduationCap, HandHeart } from 'lucide-react'
 import { categories } from '../../data/categories.js'
 import { roleWizard } from '../../data/roleWizard.js'
 import { ROLE_LIMITS } from '../../lib/roleWizard.js'
@@ -10,11 +10,11 @@ import TextField from '../forms/TextField.jsx'
 import SdgPicker from '../sdg/SdgPicker.jsx'
 
 const fields = roleWizard.fields
-const TYPE_ICONS = { job: Briefcase, volunteer: HandHeart }
+const TYPE_ICONS = { job: Briefcase, volunteer: HandHeart, internship: GraduationCap }
 const typeOptions = fields.type.options.map((option) => ({ ...option, icon: TYPE_ICONS[option.value] }))
 const causeOptions = categories.map((cause) => ({ value: cause.id, label: cause.label }))
 
-/** Step 1: paid or volunteer, the title, the cause, its UN goals and the one-line summary. */
+/** Step 1: paid, volunteer or internship, the title, the cause, its UN goals and the one-line summary. */
 export default function BasicsStep({ form, errors, idOf, onChange }) {
   return (
     <div className="space-y-8">
@@ -26,6 +26,7 @@ export default function BasicsStep({ form, errors, idOf, onChange }) {
         value={form.type}
         onChange={(value) => onChange('type', value)}
         error={errors.type}
+        columns={1}
       />
       <TextField
         id={idOf('title')}

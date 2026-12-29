@@ -1,7 +1,18 @@
 import { ExternalLink } from 'lucide-react'
 import { adminRoles } from '../../data/adminRoles.js'
 import { matchesByField } from '../../lib/adminRoles.js'
-import { causeOf, formatCommitment, formatDate, formatPay, formatPlace } from '../../lib/jobFormat.js'
+import { internshipTerms } from '../../data/internships.js'
+import {
+  causeOf,
+  creditAnswer,
+  formatCommitment,
+  formatDate,
+  formatDuration,
+  formatPay,
+  formatPlace,
+  formatStipend,
+  rolePath,
+} from '../../lib/jobFormat.js'
 import DetailRow from '../adminVerifications/DetailRow.jsx'
 import MarkedText from './MarkedText.jsx'
 
@@ -25,6 +36,8 @@ export default function RoleReviewContent({ role, flags, showsPublicPage }) {
   const at = (field) => matches.get(field)
   const payFlagged = flags.some((flag) => flag.field === 'pay')
   const pay = role.type === 'job' && role.pay ? formatPay(role.pay) : null
+  const stipendFlagged = flags.some((flag) => flag.field === 'internship.stipend')
+  const stipend = role.type === 'internship' ? formatStipend(role.internship) : null
 
   const list = (field) =>
     role[field]?.length > 0 && (
@@ -56,6 +69,19 @@ export default function RoleReviewContent({ role, flags, showsPublicPage }) {
             )}
           </DetailRow>
         )}
+        {role.type === 'internship' && (
+          <>
+            <DetailRow label={internshipTerms.stipend}>
+              {stipend && stipendFlagged ? (
+                <mark className="rounded-sm bg-madder/15 px-0.5 text-fg underline decoration-madder decoration-2 underline-offset-2">{stipend}</mark>
+              ) : (
+                (stipend ?? copy.notGiven)
+              )}
+            </DetailRow>
+            <DetailRow label={internshipTerms.duration}>{formatDuration(role.internship) ?? copy.notGiven}</DetailRow>
+            <DetailRow label={internshipTerms.credit}>{creditAnswer(role.internship)}</DetailRow>
+          </>
+        )}
         <DetailRow label={copy.openings}>{role.openings ?? copy.notGiven}</DetailRow>
         <DetailRow label={copy.deadline}>{role.deadline ? dayOf(role.deadline) : copy.notGiven}</DetailRow>
         <DetailRow label={copy.cv}>{role.requiresCv ? copy.cvAsked : copy.cvNotAsked}</DetailRow>
@@ -65,7 +91,7 @@ export default function RoleReviewContent({ role, flags, showsPublicPage }) {
       </dl>
 
       {showsPublicPage && (
-        <a href={`/jobs/${role.slug}`} target="_blank" rel="noreferrer" className={LINK}>
+        <a href={rolePath(role)} target="_blank" rel="noreferrer" className={LINK}>
           {copy.publicPage}
           <ExternalLink className="size-4" />
           <span className="sr-only"> {copy.newTab}</span>

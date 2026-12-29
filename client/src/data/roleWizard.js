@@ -49,6 +49,11 @@ export const roleWizard = {
       options: [
         { value: 'job', label: 'A paid job', description: 'A salary, contract fee or stipend.' },
         { value: 'volunteer', label: 'A volunteer role', description: 'Time given to your cause, unpaid.' },
+        {
+          value: 'internship',
+          label: 'An internship',
+          description: 'A learning role for students and graduates, with or without a stipend.',
+        },
       ],
     },
     title: { label: 'Role title', hint: 'Plain and short, such as Programme Coordinator or Weekend Reading Buddy.' },
@@ -108,7 +113,24 @@ export const roleWizard = {
         { value: 'year', label: 'Year' },
       ],
     },
-    requiresCv: { label: 'Ask applicants for a CV', hint: 'Turned on for paid jobs and off for volunteer roles, until you change it.' },
+    // An internship's terms, in place of pay.
+    internship: {
+      paid: {
+        legend: 'Stipend',
+        options: [
+          { value: 'paid', label: 'Paid', description: 'A monthly stipend.' },
+          { value: 'unpaid', label: 'Unpaid', description: 'No stipend. Say in Benefits what interns get instead.' },
+        ],
+      },
+      stipend: { label: 'Stipend a month (₹)', hint: 'In whole rupees, such as 8000.' },
+      duration: { legend: 'Length', label: 'How long', unit: 'Weeks or months', hint: 'Up to 52 weeks, or 12 months.' },
+      credit: {
+        label: 'Interns can earn academic credit',
+        hint: 'Tick this if you will sign off the internship for their college’s credit.',
+      },
+      credits: { label: 'Credits', hint: 'If you know how many. Leave empty if it depends on the college.' },
+    },
+    requiresCv: { label: 'Ask applicants for a CV', hint: 'Turned on for paid jobs and off for other roles, until you change it.' },
     applyEmail: {
       label: 'Apply email',
       hint: 'Shown on the role’s page. Applications go here until applying on HireNGO opens.',
@@ -219,7 +241,7 @@ export const roleWizard = {
   },
   failedTitle: 'That did not go through',
   errors: {
-    type: 'Choose a paid job or a volunteer role.',
+    type: 'Choose the kind of role: a paid job, a volunteer role or an internship.',
     title: 'Give the role a title.',
     titleTooLong: (max) => `Keep the title to ${max} characters.`,
     category: 'Choose the cause this role serves.',
@@ -243,6 +265,11 @@ export const roleWizard = {
     payZero: 'Pay must be more than ₹0. For an unpaid role, choose a volunteer role.',
     payMax: 'The top of the range cannot be less than the bottom.',
     rupees: 'Enter whole rupees, such as 25000.',
+    internPaid: 'Say whether the internship pays a stipend.',
+    stipend: 'Enter the monthly stipend, in rupees.',
+    stipendZero: 'The stipend must be more than ₹0. For no stipend, choose unpaid.',
+    duration: (weeks, months) => `Enter how long it lasts: 1 to ${weeks} weeks, or 1 to ${months} months.`,
+    credits: (max) => `Enter whole credits from 1 to ${max}, or leave it empty.`,
     applyEmail: 'Enter the email address applications go to.',
     applyEmailFormat: 'Enter an email address such as jobs@example.org.',
     prompt: 'Write the question, or remove it.',

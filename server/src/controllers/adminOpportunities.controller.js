@@ -106,6 +106,7 @@ const ROLE_FIELDS = [
   'mode',
   'location',
   'pay',
+  'internship',
   'summary',
   'description',
   'responsibilities',

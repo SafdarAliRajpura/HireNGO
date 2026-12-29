@@ -1,4 +1,5 @@
-import { Building2, Laptop, Shuffle } from 'lucide-react'
+import { Ban, Building2, IndianRupee, Laptop, Shuffle } from 'lucide-react'
+import { durationUnits } from '../../data/internships.js'
 import { commitments } from '../../data/jobOptions.js'
 import { indianStates } from '../../data/places.js'
 import { roleWizard } from '../../data/roleWizard.js'
@@ -15,12 +16,16 @@ const MODE_ICONS = { 'on-site': Building2, hybrid: Shuffle, remote: Laptop }
 const modeOptions = fields.mode.options.map((option) => ({ ...option, icon: MODE_ICONS[option.value] }))
 const commitmentOptions = Object.entries(commitments).map(([value, label]) => ({ value, label }))
 const stateOptions = indianStates.map((state) => ({ value: state, label: state }))
+const intern = fields.internship
+const PAID_ICONS = { paid: IndianRupee, unpaid: Ban }
+const paidOptions = intern.paid.options.map((option) => ({ ...option, icon: PAID_ICONS[option.value] }))
 // Two fields side by side from sm, their inputs lined up whatever the length of their hints.
 const PAIR = 'grid gap-6 sm:grid-cols-2 sm:items-end'
 
 /**
  * Step 3: where the work happens (a city and state unless it is remote), the commitment and
- * hours, openings, the closing date, pay for a paid job, the CV box and the apply email.
+ * hours, openings, the closing date, pay for a paid job or an internship's stipend, length and
+ * academic credit, the CV box and the apply email.
  */
 export default function LogisticsStep({ form, errors, idOf, today, onChange }) {
   const text = (field) => ({
@@ -31,6 +36,7 @@ export default function LogisticsStep({ form, errors, idOf, today, onChange }) {
     onChange: (event) => onChange(field, event.target.value),
   })
   const payHintId = `${idOf('pay')}-hint`
+  const durationHintId = `${idOf('durationLegend')}-hint`
 
   return (
     <div className="space-y-8">
@@ -86,6 +92,66 @@ export default function LogisticsStep({ form, errors, idOf, today, onChange }) {
             <SelectField {...text('payPeriod')} label={fields.pay.period} options={fields.pay.periods} placeholder={false} />
           </div>
         </fieldset>
+      )}
+
+      {form.type === 'internship' && (
+        <>
+          <ChoiceCards
+            id={idOf('internPaid')}
+            name="internPaid"
+            legend={intern.paid.legend}
+            options={paidOptions}
+            value={form.internPaid}
+            onChange={(value) => onChange('internPaid', value)}
+            error={errors.internPaid}
+          />
+          {form.internPaid === 'paid' && (
+            <TextField
+              {...text('stipend')}
+              label={intern.stipend.label}
+              hint={intern.stipend.hint}
+              inputMode="numeric"
+              autoComplete="off"
+              className="sm:max-w-xs"
+            />
+          )}
+
+          <fieldset aria-describedby={describedBy(durationHintId)}>
+            <legend className="text-sm font-semibold text-fg">{intern.duration.legend}</legend>
+            <FieldMessage id={durationHintId}>{intern.duration.hint}</FieldMessage>
+            <div className={`mt-3 ${PAIR}`}>
+              <TextField {...text('duration')} label={intern.duration.label} inputMode="numeric" autoComplete="off" />
+              <SelectField
+                {...text('durationUnit')}
+                label={intern.duration.unit}
+                options={durationUnits}
+                placeholder={false}
+              />
+            </div>
+          </fieldset>
+
+          <div className="space-y-4">
+            <CheckboxField
+              id={idOf('credit')}
+              name="credit"
+              label={intern.credit.label}
+              hint={intern.credit.hint}
+              checked={form.credit}
+              onChange={(event) => onChange('credit', event.target.checked)}
+            />
+            {form.credit && (
+              <TextField
+                {...text('credits')}
+                label={intern.credits.label}
+                hint={intern.credits.hint}
+                optional
+                inputMode="numeric"
+                autoComplete="off"
+                className="sm:max-w-xs"
+              />
+            )}
+          </div>
+        </>
       )}
 
       <CheckboxField

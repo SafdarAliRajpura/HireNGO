@@ -1,13 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   causeOf,
+  creditAnswer,
   daysUntil,
   formatCommitment,
+  formatCredit,
   formatDeadline,
+  formatDuration,
   formatPay,
   formatPlace,
+  formatStipend,
   isOpen,
   payParts,
+  rolePath,
+  stipendParts,
 } from './jobFormat.js'
 
 // A fixed "now": 10 January 2027, mid-morning local time.
@@ -99,5 +105,40 @@ describe('deadlines', () => {
       soon: false,
       closed: true,
     })
+  })
+})
+
+describe('internship terms', () => {
+  it('links an internship to /internships and any other role to /jobs', () => {
+    expect(rolePath({ type: 'internship', slug: 'shelter-intern' })).toBe('/internships/shelter-intern')
+    expect(rolePath({ type: 'job', slug: 'teacher' })).toBe('/jobs/teacher')
+    expect(rolePath({ type: 'volunteer', slug: 'buddy' })).toBe('/jobs/buddy')
+  })
+
+  it('reads the stipend a month, unpaid, or nothing before the NGO says', () => {
+    expect(stipendParts({ paid: true, stipend: 8000 })).toEqual({ amount: '₹8,000', period: 'a month' })
+    expect(formatStipend({ paid: true, stipend: 12000 })).toBe('₹12,000 a month')
+    expect(formatStipend({ paid: false })).toBe('Unpaid')
+    expect(stipendParts({ paid: false, stipend: 5000 })).toBeNull()
+    expect(formatStipend({ paid: true })).toBeNull()
+    expect(formatStipend(null)).toBeNull()
+  })
+
+  it('reads the length in weeks or months', () => {
+    expect(formatDuration({ duration: 6, durationUnit: 'weeks' })).toBe('6 weeks')
+    expect(formatDuration({ duration: 1, durationUnit: 'months' })).toBe('1 month')
+    expect(formatDuration({ duration: 1, durationUnit: 'weeks' })).toBe('1 week')
+    expect(formatDuration({ duration: 3 })).toBe('3 months')
+    expect(formatDuration({})).toBeNull()
+  })
+
+  it('reads academic credit, with the number when it is known', () => {
+    expect(formatCredit({ credit: true, credits: 4 })).toBe('4 academic credits')
+    expect(formatCredit({ credit: true, credits: 1 })).toBe('1 academic credit')
+    expect(formatCredit({ credit: true })).toBe('Academic credit')
+    expect(formatCredit({ credit: false, credits: 4 })).toBeNull()
+    expect(creditAnswer({ credit: true, credits: 2 })).toBe('2 credits')
+    expect(creditAnswer({ credit: true })).toBe('Offered')
+    expect(creditAnswer({ credit: false })).toBe('Not offered')
   })
 })

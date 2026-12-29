@@ -1,6 +1,6 @@
 import { CircleAlert, Clock } from 'lucide-react'
 import { savedRoles } from '../../data/savedRoles.js'
-import { formatDate } from '../../lib/jobFormat.js'
+import { formatDate, rolePath } from '../../lib/jobFormat.js'
 import { savedStateNote } from '../../lib/savedRoles.js'
 import useSavedRoles from '../../saved/useSavedRoles.js'
 import ThreadLink from '../transitions/ThreadLink.jsx'
@@ -25,7 +25,7 @@ export default function SavedRoleRow({ item }) {
         <h3 className="font-sans text-base font-semibold text-balance text-fg">
           {closed ? (
             <ThreadLink
-              to={`/jobs/${item.slug}`}
+              to={rolePath(item)}
               className={`rounded-sm underline-offset-4 hover:text-accent-ink hover:underline ${FOCUS_RING}`}
             >
               {item.title}

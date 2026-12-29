@@ -877,12 +877,15 @@ Today's Job fields and validation stay. These are the changes:
 | review | New: { flags: [{ rule, match }], decidedBy, decidedAt, reason } |
 | organizationName | New: a copy of the NGO's name for search |
 | sdgs | New in Week 2: up to 3 UN goal numbers, lowest first; publishing needs one. A new draft starts with its organization's first three, a copy keeps them, and a live role made without any (the sample data) takes its cause's |
+| type | Week 2: `job`, `volunteer` or `internship`. `commitment` loses `internship` and keeps `full-time`, `part-time`, `contract` and `flexible`, which an internship has too |
+| internship | New in Week 2, only on an internship: { paid, stipend (rupees a month, when paid), credit (academic credit offered), credits (1 to 30, if known), duration, durationUnit (`weeks`, 1 to 52, or `months`, 1 to 12), months (the length in months, for the filters) }. Its schema lives in `models/Internship.js` |
 | listed | New: true only while the role is `open` and its organization is active and verified |
 | createdBy, updatedBy | New: User |
 | counts | New: { applications, views } |
 
 **Validation at publish:**
 - Today's rules: pay for paid roles, no pay for volunteer roles, maximum at least the minimum, a city unless remote.
+- An internship: no pay, paid or unpaid chosen, the stipend when it is paid, and its length. No other role has internship terms.
 - A deadline 1 to 90 days ahead.
 - At least one responsibility.
 - The limits in [6.7](#67-limits).
@@ -901,6 +904,8 @@ Today's Job fields and validation stay. These are the changes:
 - **Facets:** category, type, mode and state.
 
 As built so far (Phase 2, step 1): the model is `Opportunity` in the `opportunities` collection, with today's fields and checks, `organization`, `organizationName`, `publishedAt`, the five statuses, `closedReason`, `closedAt`, `pausedAt`, `listed`, `requiresCv`, `createdBy` and `updatedBy`, and the indexes above. `counts` arrives with applications. As built (step 3): `questions` holds the screening questions as above, with ids such as `q-k3x9m2pa`; a question that is not a choice keeps no options, and a preferred answer that is not allowed is dropped. A draft needs only its title: the other required fields and the cross-field rules apply once it leaves `draft`. The slug is made from the title and the organization's slug (`reading-buddy-seva-trust`, then `-2` when taken), set when the draft is created and made again from the final title when it is published; after that it never changes. Until applying on HireNGO arrives (A5), each role also has `applyEmail`, a public address "Apply now" opens an email to, since the organization's own email is for staff only. `listed` changes when a moderator approves or revokes the organization (open roles are listed or unlisted in the same transaction) and when its owner closes it; a rename copies the new name to `organizationName`. Search still matches word starts across those fields; the Atlas Search index waits until there are many more roles. As built (step 4): `review` is { flags: [{ rule, field, match }], from (`draft`, `open` or `paused`), flaggedAt, decision (`approved`, `rejected` or `removed`), decidedBy, decidedAt, reasonCode, reason }. It is set when a role goes to review and kept after the decision, and the queue uses the indexes `{ status, review.flaggedAt }` and `{ review.decision, review.decidedAt }`. A role sent back gets its slug again from its title when it is next published, unless it was live before.
+
+As built (Week 2, step 2): internships are roles with `type: 'internship'`, kept in `opportunities` so they share the wizard, review, saving, expiry and the NGO's roles page. `GET /api/v1/internships` lists them with stipend, academic credit and length filters, and `/internships` is their listing page. Roles posted before with the `internship` commitment become internships when the server starts: paid when they had pay (its monthly amount becomes the stipend), part-time under 30 hours a week, and with no length until the NGO adds one. A stipend over ₹3,00,000 a month matches `pay-outlier`; a small one does not, as small stipends are usual.
 
 ### 7.7 applications
 

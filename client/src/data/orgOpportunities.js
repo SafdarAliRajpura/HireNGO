@@ -67,7 +67,7 @@ export const orgOpportunities = {
       paused: 'Paused',
       closed: 'Closed',
     },
-    type: { job: 'Paid', volunteer: 'Volunteer' },
+    type: { job: 'Paid', volunteer: 'Volunteer', internship: 'Internship' },
     remote: 'Remote',
     openings: (count) => `${count} ${count === 1 ? 'opening' : 'openings'}`,
     dates: {

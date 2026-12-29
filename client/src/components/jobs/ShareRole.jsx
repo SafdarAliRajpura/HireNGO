@@ -3,6 +3,7 @@ import { Check, Link as LinkIcon, Mail, Share2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { pages } from '../../data/pages.js'
 import { copyText } from '../../lib/clipboard.js'
+import { rolePath } from '../../lib/jobFormat.js'
 import LinkedInIcon from '../icons/LinkedInIcon.jsx'
 import StitchBorder from '../thread/StitchBorder.jsx'
 
@@ -32,7 +33,7 @@ export default function ShareRole({ job }) {
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  const url = `${window.location.origin}/jobs/${job.slug}`
+  const url = `${window.location.origin}${rolePath(job)}`
   const text = copy.text(job.title, job.organization.name)
   const links = [
     {

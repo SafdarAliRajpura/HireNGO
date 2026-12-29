@@ -1,6 +1,6 @@
 import { commitments, jobTypes, workModes } from '../../data/jobOptions.js'
 import { pages } from '../../data/pages.js'
-import { citiesApiPath } from '../../lib/jobFilters.js'
+import { citiesApiPath, statesApiPath } from '../../lib/jobFilters.js'
 import SdgSelect from '../sdg/SdgSelect.jsx'
 import CauseChips from './CauseChips.jsx'
 import ChoiceChips from './ChoiceChips.jsx'
@@ -37,7 +37,7 @@ export default function JobFilters({ filters, onChange }) {
           anyLabel={copy.anyState}
           value={filters.state}
           onChange={(state) => onChange({ state, city: '' })}
-          path="/opportunities/states"
+          path={statesApiPath()}
           listKey="states"
         />
         <PlaceSelect

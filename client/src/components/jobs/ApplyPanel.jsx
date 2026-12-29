@@ -1,7 +1,8 @@
-import { CalendarDays, CircleAlert, Clock, Hourglass, Mail, Users } from 'lucide-react'
+import { CalendarDays, CalendarRange, CircleAlert, Clock, GraduationCap, Hourglass, Mail, Users } from 'lucide-react'
 import { useId, useState } from 'react'
+import { internshipTerms } from '../../data/internships.js'
 import { pages } from '../../data/pages.js'
-import { formatDate, formatDeadline, isOpen, payParts } from '../../lib/jobFormat.js'
+import { creditAnswer, formatDate, formatDeadline, formatDuration, isOpen, payParts, stipendParts } from '../../lib/jobFormat.js'
 import StitchLine from '../thread/StitchLine.jsx'
 import WovenPattern from '../thread/WovenPattern.jsx'
 import HowToApply from './HowToApply.jsx'
@@ -13,7 +14,7 @@ const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
 
 /**
- * The apply card: pay, closing date and an "Apply now" button that opens "How to apply" below it:
+ * The apply card: pay (an internship's stipend, length and credit), closing date and an "Apply now" button that opens "How to apply" below it:
  * the role's apply address and ways to write the email, until applying on HireNGO arrives. Once a
  * role closes, the button gives way to a notice. Then "Save role" for job seekers, and below, the
  * buttons to share the role; neither shows in the posting wizard's preview (preview), where the
@@ -21,7 +22,10 @@ const FOCUS_RING =
  */
 export default function ApplyPanel({ job, headingId, preview = false }) {
   const open = isOpen(job)
-  const pay = payParts(job.pay)
+  const internship = job.type === 'internship'
+  const pay = internship ? stipendParts(job.internship) : payParts(job.pay)
+  const duration = internship ? (formatDuration(job.internship) ?? internshipTerms.lengthNotGiven) : null
+  const credit = internship ? creditAnswer(job.internship) : null
   const deadline = formatDeadline(job)
   const howId = useId()
   const [showHow, setShowHow] = useState(false)
@@ -41,7 +45,7 @@ export default function ApplyPanel({ job, headingId, preview = false }) {
         {copy.apply.heading}
       </h2>
 
-      <p className="mt-4 text-sm text-fg-muted">{copy.apply.pay}</p>
+      <p className="mt-4 text-sm text-fg-muted">{internship ? internshipTerms.stipend : copy.apply.pay}</p>
       {pay ? (
         <p className="mt-1 text-fg">
           <span className="type-display block text-[1.625rem] leading-tight font-medium whitespace-nowrap">
@@ -50,10 +54,30 @@ export default function ApplyPanel({ job, headingId, preview = false }) {
           <span className="text-sm text-fg-muted">{pay.period}</span>
         </p>
       ) : (
-        <p className="type-display mt-1 text-2xl leading-snug font-medium text-fg">{copy.apply.volunteer}</p>
+        <p className="type-display mt-1 text-2xl leading-snug font-medium text-fg">
+          {internship ? internshipTerms.unpaidLong : copy.apply.volunteer}
+        </p>
       )}
 
       <dl className="mt-6 space-y-3 text-sm">
+        {internship && (
+          <>
+            <div className="flex items-start gap-3">
+              <dt className="flex items-center gap-2 text-fg-muted">
+                <CalendarRange className="size-4 shrink-0" />
+                {internshipTerms.duration}
+              </dt>
+              <dd className="ml-auto text-right font-semibold text-fg">{duration}</dd>
+            </div>
+            <div className="flex items-start gap-3">
+              <dt className="flex items-center gap-2 text-fg-muted">
+                <GraduationCap className="size-4 shrink-0" />
+                {internshipTerms.credit}
+              </dt>
+              <dd className="ml-auto text-right font-semibold text-fg">{credit}</dd>
+            </div>
+          </>
+        )}
         <div className="flex items-start gap-3">
           <dt className="flex items-center gap-2 text-fg-muted">
             <CalendarDays className="size-4 shrink-0" />

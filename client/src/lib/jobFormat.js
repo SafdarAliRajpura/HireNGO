@@ -1,5 +1,7 @@
-// Formatting helpers for jobs: pay, dates and places. Wording comes from data/.
+// Formatting helpers for jobs: pay, dates and places, and an internship's terms. Wording comes
+// from data/.
 import { categories } from '../data/categories.js'
+import { internshipTerms } from '../data/internships.js'
 import { commitments, payPeriods, workModes } from '../data/jobOptions.js'
 import { pages } from '../data/pages.js'
 
@@ -34,6 +36,43 @@ export function payParts(pay) {
 export function formatPay(pay) {
   const parts = payParts(pay)
   return parts ? `${parts.amount} ${parts.period}`.trim() : null
+}
+
+/** A role's own page: /internships/:slug for an internship, /jobs/:slug for any other role. */
+export function rolePath(role) {
+  return `${role.type === 'internship' ? '/internships' : '/jobs'}/${role.slug}`
+}
+
+/** An internship's stipend: { amount: "₹8,000", period: "a month" }, or null when it is unpaid or not set. */
+export function stipendParts(terms) {
+  if (!terms?.paid || terms.stipend == null) return null
+  return { amount: rupees.format(terms.stipend), period: internshipTerms.perMonth }
+}
+
+/** "₹8,000 a month", "Unpaid", or null when the NGO has not said yet. */
+export function formatStipend(terms) {
+  const parts = stipendParts(terms)
+  if (parts) return `${parts.amount} ${parts.period}`
+  return terms?.paid === false ? internshipTerms.unpaid : null
+}
+
+/** "6 weeks" or "3 months", or null without a length. */
+export function formatDuration(terms) {
+  if (!terms?.duration) return null
+  const unit = internshipTerms.units[terms.durationUnit] ?? internshipTerms.units.months
+  return `${terms.duration} ${unit(terms.duration)}`
+}
+
+/** "4 academic credits", "Academic credit" when the number is not given, or null without credit. */
+export function formatCredit(terms) {
+  if (!terms?.credit) return null
+  return terms.credits ? internshipTerms.credits(terms.credits) : internshipTerms.credit
+}
+
+/** Beside the label "Academic credit": "4 credits", "Offered" or "Not offered". */
+export function creditAnswer(terms) {
+  if (!terms?.credit) return internshipTerms.creditNotOffered
+  return terms.credits ? internshipTerms.creditsShort(terms.credits) : internshipTerms.creditOffered
 }
 
 /** "Full-time", or "Flexible hours · 4 hrs a week" when weekly hours are set. */

@@ -22,7 +22,7 @@ export function publishProblems(role, { checkDeadline = true, now = new Date() }
   }
 
   if (!role.title) need('title', 'Give the role a title.')
-  if (!role.type) need('type', 'Choose a paid job or a volunteer role.')
+  if (!role.type) need('type', 'Choose the kind of role: a paid job, a volunteer role or an internship.')
   if (!role.category) need('category', 'Choose the cause this role serves.')
   if (!role.sdgs?.length) need('sdgs', 'Pick at least one UN goal the role works towards.')
   if (!role.summary) need('summary', 'Write a one-line summary.')
@@ -53,6 +53,13 @@ export function publishProblems(role, { checkDeadline = true, now = new Date() }
     }
   }
   if (role.type === 'volunteer' && role.pay) need('pay', 'A volunteer role has no pay.')
+  if (role.type === 'internship') {
+    const terms = role.internship ?? {}
+    if (role.pay) need('pay', 'An internship has a stipend, not pay.')
+    if (terms.paid == null) need('internship.paid', 'Say whether the internship pays a stipend.')
+    else if (terms.paid && terms.stipend == null) need('internship.stipend', 'Enter the monthly stipend, in rupees.')
+    if (!terms.duration) need('internship.duration', 'Say how long the internship lasts.')
+  }
 
   if (!role.applyEmail) need('applyEmail', 'Enter the email address applications go to.')
   else if (!isEmail(role.applyEmail)) need('applyEmail', 'Enter an email address such as jobs@example.org.')

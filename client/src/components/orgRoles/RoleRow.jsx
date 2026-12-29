@@ -1,7 +1,7 @@
 import { Archive, ArrowUpRight, Copy, Info, Pause, PenLine, Play, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
 import { orgOpportunities } from '../../data/orgOpportunities.js'
-import { causeOf } from '../../lib/jobFormat.js'
+import { causeOf, rolePath } from '../../lib/jobFormat.js'
 import { actionKey, deadlinePassed, hasPublicPage, roleDateLine, roleMeta, roleNote } from '../../lib/orgOpportunities.js'
 import Button from '../forms/Button.jsx'
 import RoleConfirm from './RoleConfirm.jsx'
@@ -102,7 +102,7 @@ export default function RoleRow({
                 )
               })}
               {publicPage && (
-                <Link to={`/jobs/${role.slug}`} className={LINK}>
+                <Link to={rolePath(role)} className={LINK}>
                   <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
                   {copy.view}
                   <span className="sr-only">{copy.viewFor(role.title)}</span>

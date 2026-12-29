@@ -2,25 +2,23 @@ import { ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { useId, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { pages } from '../../data/pages.js'
-import { activeFilterCount } from '../../lib/jobFilters.js'
-import JobFilters from './JobFilters.jsx'
 
-const copy = pages.jobs.filters
+const JOB_FILTERS = pages.jobs.filters
 const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
 const FOCUS_RING_SURFACE =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
 
 /**
- * The listing's filters. From lg they sit in a sidebar beside the results. On phones and tablets a
- * "Filters" button, with how many are on, opens them above the results, and "Show …" closes them
- * and goes to the results. count is the number of results, once known.
+ * The listing's filters, given as children (JobFilters or InternshipFilters). From lg they sit in a
+ * sidebar beside the results. On phones and tablets a "Filters" button, with how many are on
+ * (active), opens them above the results, and "Show …" closes them and goes to the results. count
+ * is the number of results, once known. copy is the jobs listing's unless given.
  */
-export default function FilterSidebar({ filters, onChange, onClear, count, onShowResults }) {
+export default function FilterSidebar({ active, onClear, count, onShowResults, copy = JOB_FILTERS, children }) {
   const panelId = useId()
   const headingId = useId()
   const [open, setOpen] = useState(false)
-  const active = activeFilterCount(filters)
 
   // Close first, so the scroll to the results measures the page without the open filters.
   function showResults() {
@@ -69,7 +67,7 @@ export default function FilterSidebar({ filters, onChange, onClear, count, onSho
           )}
         </div>
 
-        <JobFilters filters={filters} onChange={onChange} />
+        {children}
 
         <button
           type="button"

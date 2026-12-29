@@ -45,7 +45,7 @@ describe('GET /api/v1/opportunities', () => {
   it('lists open roles, 12 to a page, newest first', async () => {
     const res = await list()
     expect(res.status).toBe(200)
-    expect(res.body).toMatchObject({ total: sampleRoles.length, page: 1, pages: 2, limit: 12 })
+    expect(res.body).toMatchObject({ total: sampleRoles.length, page: 1, pages: Math.ceil(sampleRoles.length / 12), limit: 12 })
     expect(res.body.items).toHaveLength(12)
 
     const published = res.body.items.map((job) => new Date(job.publishedAt).getTime())
@@ -203,7 +203,7 @@ describe('GET /api/v1/opportunities/states', () => {
 })
 
 describe('GET /api/v1/opportunities commitment and state filters', () => {
-  it.each(['full-time', 'part-time', 'contract', 'internship', 'flexible'])('finds the %s roles', async (commitment) => {
+  it.each(['full-time', 'part-time', 'contract', 'flexible'])('finds the %s roles', async (commitment) => {
     const res = await list(`?commitment=${commitment}&limit=48`)
     expect(res.status).toBe(200)
     const expected = sampleRoles.filter((job) => job.commitment === commitment)

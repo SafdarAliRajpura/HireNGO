@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { pages } from '../../data/pages.js'
 import { composeLinks } from '../../lib/applyLinks.js'
 import { copyText } from '../../lib/clipboard.js'
+import { rolePath } from '../../lib/jobFormat.js'
 
 const copy = pages.jobDetail.apply
 const how = copy.how
@@ -31,7 +32,7 @@ export default function HowToApply({ job }) {
 
   const ngo = job.organization.name
   const subject = copy.subject(job.title)
-  const body = how.body({ ngo, title: job.title, url: `${window.location.origin}/jobs/${job.slug}`, cv: job.requiresCv })
+  const body = how.body({ ngo, title: job.title, url: `${window.location.origin}${rolePath(job)}`, cv: job.requiresCv })
   const links = composeLinks({ to: job.applyEmail, subject, body })
   const webLinks = [
     { id: 'gmail', label: how.gmail, href: links.gmail },

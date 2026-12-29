@@ -5,6 +5,7 @@ import {
   OPPORTUNITY_STATUSES,
   ORG_ROLES_PAGE_SIZE,
 } from '../constants/jobOptions.js'
+import { monthsOf } from '../constants/internships.js'
 import { ROLE_SDGS_MAX } from '../constants/sdgs.js'
 import Opportunity from '../models/Opportunity.js'
 import { recordAudit } from '../services/audit.js'
@@ -59,6 +60,7 @@ const COPIED_FIELDS = [
   'mode',
   'location',
   'pay',
+  'internship',
   'summary',
   'description',
   'responsibilities',
@@ -175,13 +177,27 @@ function toEditable(role) {
   return view
 }
 
-// A place or pay with nothing filled in is left out of the role.
+// A place or pay with nothing filled in is left out of the role. An internship's stipend goes with
+// its being paid and its credits with its giving credit; its length in months is worked out here
+// too, so terms sent again unchanged do not count as a change.
 const CLEANERS = {
   location: (location) =>
     location?.city || location?.state ? { city: location.city || undefined, state: location.state ?? undefined } : undefined,
   pay: (pay) =>
     pay && (pay.min != null || pay.max != null)
       ? { min: pay.min ?? undefined, max: pay.max ?? undefined, period: pay.period }
+      : undefined,
+  internship: (terms) =>
+    terms
+      ? {
+          paid: terms.paid ?? undefined,
+          stipend: terms.paid ? (terms.stipend ?? undefined) : undefined,
+          credit: terms.credit,
+          credits: terms.credit ? (terms.credits ?? undefined) : undefined,
+          duration: terms.duration ?? undefined,
+          durationUnit: terms.durationUnit,
+          months: terms.duration ? monthsOf(terms.duration, terms.durationUnit) : undefined,
+        }
       : undefined,
 }
 

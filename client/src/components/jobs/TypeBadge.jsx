@@ -3,9 +3,10 @@ import { jobTypes } from '../../data/jobOptions.js'
 const LOOKS = {
   job: 'bg-accent/15 text-accent-ink',
   volunteer: 'bg-leaf/15 text-leaf',
+  internship: 'bg-fg/10 text-fg',
 }
 
-/** "Paid" in marigold or "Volunteer" in leaf green. */
+/** "Paid" in marigold, "Volunteer" in leaf green or "Internship" in the text colour. */
 export default function TypeBadge({ type, className = '' }) {
   const option = jobTypes.find((item) => item.id === type)
   return (

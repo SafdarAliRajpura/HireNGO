@@ -11,12 +11,13 @@ export const CATEGORIES = [
   'rural-development',
 ]
 
-// A paid role or an unpaid volunteer opening.
-export const JOB_TYPES = ['job', 'volunteer']
+// A paid role, an unpaid volunteer opening or an internship (constants/internships.js).
+export const JOB_TYPES = ['job', 'volunteer', 'internship']
 
 export const WORK_MODES = ['on-site', 'hybrid', 'remote']
 
-export const COMMITMENTS = ['full-time', 'part-time', 'contract', 'internship', 'flexible']
+// An internship is a kind of role now (JOB_TYPES), not a commitment: it is full-time, part-time or flexible too.
+export const COMMITMENTS = ['full-time', 'part-time', 'contract', 'flexible']
 
 export const PAY_PERIODS = ['month', 'year']
 
