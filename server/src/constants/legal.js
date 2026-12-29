@@ -3,7 +3,7 @@
 // so a new date on a page means a new version here.
 export const LEGAL_VERSIONS = {
   terms: '2026-12-16',
-  privacy: '2026-12-16',
+  privacy: '2026-12-29',
 }
 
 /** The consent records for someone accepting both documents now (docs/MVP_SPEC.md, 7.1). */
