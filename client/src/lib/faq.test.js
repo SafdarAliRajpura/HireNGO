@@ -4,6 +4,7 @@ import {
   faqCounts,
   faqLink,
   markedWords,
+  questionKeyTarget,
   readFaqParams,
   searchFaqs,
   searchWords,
@@ -74,5 +75,25 @@ describe('answers', () => {
   it('split into paragraphs at blank lines', () => {
     expect(answerParagraphs('One.\n\nTwo,\nstill two.\n \nThree.')).toEqual(['One.', 'Two,\nstill two.', 'Three.'])
     expect(answerParagraphs('Just one.')).toEqual(['Just one.'])
+  })
+})
+
+describe('moving between questions with the keys', () => {
+  it('steps down and up, wrapping round at the ends', () => {
+    expect(questionKeyTarget('ArrowDown', 0, 3)).toBe(1)
+    expect(questionKeyTarget('ArrowDown', 2, 3)).toBe(0)
+    expect(questionKeyTarget('ArrowUp', 1, 3)).toBe(0)
+    expect(questionKeyTarget('ArrowUp', 0, 3)).toBe(2)
+  })
+
+  it('jumps to the first and last with Home and End', () => {
+    expect(questionKeyTarget('Home', 2, 3)).toBe(0)
+    expect(questionKeyTarget('End', 0, 3)).toBe(2)
+  })
+
+  it('ignores other keys, and focus outside the questions', () => {
+    expect(questionKeyTarget('Enter', 0, 3)).toBeNull()
+    expect(questionKeyTarget('ArrowDown', -1, 3)).toBeNull()
+    expect(questionKeyTarget('ArrowDown', 0, 0)).toBeNull()
   })
 })

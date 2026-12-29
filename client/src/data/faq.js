@@ -41,6 +41,8 @@ export const faqPage = {
     count: (total) => `${total} ${total === 1 ? 'question' : 'questions'}`,
     found: (total, query) => `${total} ${total === 1 ? 'question matches' : 'questions match'} “${query}”`,
     loading: 'Loading the questions',
+    openAll: 'Open all',
+    closeAll: 'Close all',
   },
   item: {
     copyLink: 'Copy link',

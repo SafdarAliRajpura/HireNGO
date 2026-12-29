@@ -1,11 +1,14 @@
+import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import FaqItem from '../components/faq/FaqItem.jsx'
 import FaqTabs from '../components/faq/FaqTabs.jsx'
 import StillStuck from '../components/faq/StillStuck.jsx'
+import { FOCUS_RING } from '../components/forms/fieldStyles.js'
 import JobSearch from '../components/jobs/JobSearch.jsx'
 import JobsMessage from '../components/jobs/JobsMessage.jsx'
+import StitchBorder from '../components/thread/StitchBorder.jsx'
 import ThreadUnderline from '../components/thread/ThreadUnderline.jsx'
 import WovenPattern from '../components/thread/WovenPattern.jsx'
 import { faqPage as page } from '../data/faq.js'
@@ -16,6 +19,7 @@ import {
   FAQ_API,
   faqCounts,
   markedWords,
+  questionKeyTarget,
   readFaqParams,
   searchFaqs,
   shownAudience,
@@ -30,8 +34,10 @@ const SKELETONS = Array.from({ length: 5 }, (_, i) => i)
 
 /**
  * The FAQ at /faq: the questions from GET /api/v1/faqs in three groups (?for=), a search across
- * all of them (?q=) and an accordion of answers. A link to /faq#slug opens that question, in its
- * group, and the page scrolls to it. "Still stuck?" ends the page with a way to ask us.
+ * all of them (?q=) and an accordion of answers threaded on a stitched line. Open all opens (or
+ * closes) every question shown, and the arrow keys move between them. A link to /faq#slug opens
+ * that question, in its group, and the page scrolls to it. "Still stuck?" ends the page with a way
+ * to ask us.
  */
 export default function Faq() {
   usePageMeta(page.meta)
@@ -45,12 +51,31 @@ export default function Faq() {
   // What the reader opened or closed; until then, only the linked question is open.
   const [toggled, setToggled] = useState({})
   const isOpen = (slug) => toggled[slug] ?? slug === linked
+  // The questions opened during this visit: their knots stay tied after they close.
+  const [seen, setSeen] = useState({})
+  const isSeen = (slug) => Boolean(seen[slug]) || slug === linked
 
   const items = data?.items ?? []
   const searching = params.q !== ''
   const audience = shownAudience(params.audience, items, linked)
   const shown = searching ? searchFaqs(items, params.q) : items.filter((item) => item.audience === audience)
   const words = searching ? markedWords(params.q) : []
+  const allOpen = shown.length > 0 && shown.every((faq) => isOpen(faq.slug))
+
+  function setOpen(slugs, open) {
+    const changes = Object.fromEntries(slugs.map((slug) => [slug, open]))
+    setToggled((current) => ({ ...current, ...changes }))
+    if (open) setSeen((current) => ({ ...current, ...changes }))
+  }
+
+  // Up and Down step through the questions, Home and End jump to the first and last.
+  function moveFocus(event) {
+    const buttons = [...event.currentTarget.closest('ul').querySelectorAll('[data-faq-question]')]
+    const next = questionKeyTarget(event.key, buttons.indexOf(event.currentTarget), buttons.length)
+    if (next === null) return
+    event.preventDefault()
+    buttons[next].focus()
+  }
 
   // keepScroll tells ScrollToTop not to glide back up: the page stays where the reader is.
   function search(q) {
@@ -70,7 +95,10 @@ export default function Faq() {
       <ul aria-hidden="true" className={`${CARD} divide-y divide-border`}>
         {SKELETONS.map((key) => (
           <li key={key} className="flex items-center justify-between gap-4 px-5 py-6 sm:px-8">
-            <span className="h-5 w-3/4 animate-pulse rounded-full bg-fg/10 motion-reduce:animate-none" />
+            <span className="flex flex-1 items-center gap-3 sm:gap-4">
+              <span className="size-3 shrink-0 rounded-full border-2 border-border" />
+              <span className="h-5 w-3/4 animate-pulse rounded-full bg-fg/10 motion-reduce:animate-none" />
+            </span>
             <span className="size-8 shrink-0 animate-pulse rounded-full bg-fg/10 motion-reduce:animate-none" />
           </li>
         ))}
@@ -90,7 +118,9 @@ export default function Faq() {
             key={faq.slug}
             faq={faq}
             open={isOpen(faq.slug)}
-            onToggle={() => setToggled((current) => ({ ...current, [faq.slug]: !isOpen(faq.slug) }))}
+            seen={isSeen(faq.slug)}
+            onToggle={() => setOpen([faq.slug], !isOpen(faq.slug))}
+            onKeyDown={moveFocus}
             words={words}
             showGroup={searching}
           />
@@ -134,20 +164,37 @@ export default function Faq() {
         </section>
 
         <section aria-labelledby="faq-results-heading" aria-busy={status === 'loading'} className="mt-10 md:mt-14">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <h2 id="faq-results-heading" className="text-2xl sm:text-3xl">
               {page.results.label}
             </h2>
-            {/* Announced when a search or group changes the count. */}
-            <p role="status" className="text-sm font-semibold text-fg-muted">
-              {!data || status === 'error' ? (
-                <span className="sr-only">{status === 'error' ? '' : page.results.loading}</span>
-              ) : searching ? (
-                page.results.found(shown.length, params.q)
-              ) : (
-                page.results.count(shown.length)
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {/* Announced when a search or group changes the count. */}
+              <p role="status" className="text-sm font-semibold text-fg-muted">
+                {!data || status === 'error' ? (
+                  <span className="sr-only">{status === 'error' ? '' : page.results.loading}</span>
+                ) : searching ? (
+                  page.results.found(shown.length, params.q)
+                ) : (
+                  page.results.count(shown.length)
+                )}
+              </p>
+              {data && status !== 'error' && shown.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setOpen(shown.map((faq) => faq.slug), !allOpen)}
+                  className={`group relative inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-fg transition-colors duration-150 hover:text-accent-ink motion-reduce:transition-none ${FOCUS_RING}`}
+                >
+                  <StitchBorder className="text-fg-muted transition-colors group-hover:text-accent group-focus-visible:text-accent" />
+                  {allOpen ? (
+                    <ChevronsDownUp aria-hidden="true" className="size-4 shrink-0" />
+                  ) : (
+                    <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0" />
+                  )}
+                  {allOpen ? page.results.closeAll : page.results.openAll}
+                </button>
               )}
-            </p>
+            </div>
           </div>
           {results}
         </section>

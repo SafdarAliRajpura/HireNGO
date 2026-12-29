@@ -88,3 +88,17 @@ export function answerParagraphs(answer) {
 
 /** The full address of one question, for sharing: https://hirengo.onrender.com/faq#slug. */
 export const faqLink = (slug, origin) => `${origin}${FAQ_PATH}#${encodeURIComponent(slug)}`
+
+/**
+ * Where an arrow key moves focus in a list of count questions, from the one at index: Down and Up
+ * step (wrapping round at the ends), Home and End jump to the first and last. Null for any other
+ * key, or when focus is not on a question.
+ */
+export function questionKeyTarget(key, index, count) {
+  if (count < 1 || index < 0 || index >= count) return null
+  if (key === 'ArrowDown') return (index + 1) % count
+  if (key === 'ArrowUp') return (index - 1 + count) % count
+  if (key === 'Home') return 0
+  if (key === 'End') return count - 1
+  return null
+}
