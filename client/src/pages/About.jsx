@@ -152,10 +152,10 @@ export default function About() {
             <ThreadLink to={page.cta.primary.to} className={`${BUTTON} thread-shine bg-accent text-indigo ${FOCUS_RING_INDIGO}`}>
               {page.cta.primary.label}
             </ThreadLink>
-            <a href={page.cta.secondary.href} className={`${BUTTON} group relative text-fg ${FOCUS_RING_INDIGO}`}>
+            <ThreadLink to={page.cta.secondary.to} className={`${BUTTON} group relative text-fg ${FOCUS_RING_INDIGO}`}>
               <StitchBorder className="text-accent" />
               {page.cta.secondary.label}
-            </a>
+            </ThreadLink>
           </motion.div>
         </motion.div>
       </section>

@@ -1,5 +1,3 @@
-import { site } from './site.js'
-
 // Tab titles, meta descriptions and copy for each page. A page without a title
 // uses "HireNGO | <tagline>" (see usePageMeta.js).
 export const pages = {
@@ -39,7 +37,8 @@ export const pages = {
       heading: { lead: 'Ready to add', emphasis: 'your thread', trail: '?' },
       body: 'Find a role that fits your time and skills, or bring your NGO into the weave.',
       primary: { label: 'Find opportunities', to: '/jobs' },
-      secondary: { label: 'Partner with us', href: `mailto:${site.email}` },
+      // Opens Contact us with Partnerships already picked.
+      secondary: { label: 'Partner with us', to: '/contact?topic=partnership' },
     },
   },
   jobs: {
