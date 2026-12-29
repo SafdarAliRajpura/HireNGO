@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import { FELLOWSHIP_LIMITS } from '../constants/fellowships.js'
 import { ROLE_LIMITS } from '../constants/jobOptions.js'
-import { istDaysAhead } from '../utils/istDate.js'
+import { endOfIstDay, istDateOf, istDaysAhead } from '../utils/istDate.js'
 
 // What a role needs before it goes live (docs/MVP_SPEC.md, B6 and N-07). A draft may be saved
 // without any of it; publishing, and saving changes to a published role, may not.
@@ -22,7 +23,7 @@ export function publishProblems(role, { checkDeadline = true, now = new Date() }
   }
 
   if (!role.title) need('title', 'Give the role a title.')
-  if (!role.type) need('type', 'Choose the kind of role: a paid job, a volunteer role or an internship.')
+  if (!role.type) need('type', 'Choose the kind of role: a paid job, a volunteer role, an internship or a fellowship.')
   if (!role.category) need('category', 'Choose the cause this role serves.')
   if (!role.sdgs?.length) need('sdgs', 'Pick at least one UN goal the role works towards.')
   if (!role.summary) need('summary', 'Write a one-line summary.')
@@ -59,6 +60,21 @@ export function publishProblems(role, { checkDeadline = true, now = new Date() }
     if (terms.paid == null) need('internship.paid', 'Say whether the internship pays a stipend.')
     else if (terms.paid && terms.stipend == null) need('internship.stipend', 'Enter the monthly stipend, in rupees.')
     if (!terms.duration) need('internship.duration', 'Say how long the internship lasts.')
+  }
+  if (role.type === 'fellowship') {
+    const terms = role.fellowship ?? {}
+    const { monthsMin, monthsMax, startMaxDays } = FELLOWSHIP_LIMITS
+    if (role.pay) need('pay', 'A fellowship has a stipend, not pay.')
+    if (terms.stipend == null) need('fellowship.stipend', 'Enter the monthly stipend, in rupees.')
+    if (!terms.months) need('fellowship.months', `Say how many months the fellowship lasts, from ${monthsMin} to ${monthsMax}.`)
+    // The cohort starts once applications have closed, and within a year.
+    if (!terms.startDate) need('fellowship.startDate', 'Set the date the cohort starts.')
+    else if (role.deadline && terms.startDate < istDateOf(role.deadline)) {
+      need('fellowship.startDate', 'The cohort must start on or after the closing date.')
+    } else if (istDaysAhead(endOfIstDay(terms.startDate), now) > startMaxDays) {
+      need('fellowship.startDate', 'The cohort must start within a year from today.')
+    }
+    if (!terms.openTo?.length) need('fellowship.openTo', 'Say who can apply.')
   }
 
   if (!role.applyEmail) need('applyEmail', 'Enter the email address applications go to.')

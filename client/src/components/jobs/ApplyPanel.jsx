@@ -1,8 +1,20 @@
-import { CalendarDays, CalendarRange, CircleAlert, Clock, GraduationCap, Hourglass, Mail, Users } from 'lucide-react'
+import { CalendarClock, CalendarDays, CalendarRange, CircleAlert, Clock, GraduationCap, Hourglass, Mail, Users } from 'lucide-react'
 import { useId, useState } from 'react'
+import { fellowshipTerms } from '../../data/fellowships.js'
 import { internshipTerms } from '../../data/internships.js'
 import { pages } from '../../data/pages.js'
-import { creditAnswer, formatDate, formatDeadline, formatDuration, isOpen, payParts, stipendParts } from '../../lib/jobFormat.js'
+import {
+  creditAnswer,
+  fellowshipStipendParts,
+  formatCohortStart,
+  formatDate,
+  formatDeadline,
+  formatDuration,
+  formatMonths,
+  isOpen,
+  payParts,
+  stipendParts,
+} from '../../lib/jobFormat.js'
 import StitchLine from '../thread/StitchLine.jsx'
 import WovenPattern from '../thread/WovenPattern.jsx'
 import HowToApply from './HowToApply.jsx'
@@ -12,9 +24,14 @@ import ShareRole from './ShareRole.jsx'
 const copy = pages.jobDetail
 const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
+// An internship or a fellowship has a stipend in place of pay. Without one, an internship is
+// unpaid; a fellowship's stipend is only missing from a draft's preview.
+const PAY_LABELS = { internship: internshipTerms.stipend, fellowship: fellowshipTerms.stipend }
+const NO_PAY = { internship: internshipTerms.unpaidLong, fellowship: fellowshipTerms.notGiven }
 
 /**
- * The apply card: pay (an internship's stipend, length and credit), closing date and an "Apply now" button that opens "How to apply" below it:
+ * The apply card: pay (an internship's stipend, length and credit, or a fellowship's stipend,
+ * length and cohort start), closing date and an "Apply now" button that opens "How to apply" below it:
  * the role's apply address and ways to write the email, until applying on HireNGO arrives. Once a
  * role closes, the button gives way to a notice. Then "Save role" for job seekers, and below, the
  * buttons to share the role; neither shows in the posting wizard's preview (preview), where the
@@ -23,7 +40,10 @@ const FOCUS_RING =
 export default function ApplyPanel({ job, headingId, preview = false }) {
   const open = isOpen(job)
   const internship = job.type === 'internship'
-  const pay = internship ? stipendParts(job.internship) : payParts(job.pay)
+  const fellowship = job.type === 'fellowship'
+  let pay = payParts(job.pay)
+  if (internship) pay = stipendParts(job.internship)
+  else if (fellowship) pay = fellowshipStipendParts(job.fellowship)
   const duration = internship ? (formatDuration(job.internship) ?? internshipTerms.lengthNotGiven) : null
   const credit = internship ? creditAnswer(job.internship) : null
   const deadline = formatDeadline(job)
@@ -45,7 +65,7 @@ export default function ApplyPanel({ job, headingId, preview = false }) {
         {copy.apply.heading}
       </h2>
 
-      <p className="mt-4 text-sm text-fg-muted">{internship ? internshipTerms.stipend : copy.apply.pay}</p>
+      <p className="mt-4 text-sm text-fg-muted">{PAY_LABELS[job.type] ?? copy.apply.pay}</p>
       {pay ? (
         <p className="mt-1 text-fg">
           <span className="type-display block text-[1.625rem] leading-tight font-medium whitespace-nowrap">
@@ -55,7 +75,7 @@ export default function ApplyPanel({ job, headingId, preview = false }) {
         </p>
       ) : (
         <p className="type-display mt-1 text-2xl leading-snug font-medium text-fg">
-          {internship ? internshipTerms.unpaidLong : copy.apply.volunteer}
+          {NO_PAY[job.type] ?? copy.apply.volunteer}
         </p>
       )}
 
@@ -75,6 +95,28 @@ export default function ApplyPanel({ job, headingId, preview = false }) {
                 {internshipTerms.credit}
               </dt>
               <dd className="ml-auto text-right font-semibold text-fg">{credit}</dd>
+            </div>
+          </>
+        )}
+        {fellowship && (
+          <>
+            <div className="flex items-start gap-3">
+              <dt className="flex items-center gap-2 text-fg-muted">
+                <CalendarRange className="size-4 shrink-0" />
+                {fellowshipTerms.length}
+              </dt>
+              <dd className="ml-auto text-right font-semibold text-fg">
+                {formatMonths(job.fellowship) ?? fellowshipTerms.notGiven}
+              </dd>
+            </div>
+            <div className="flex items-start gap-3">
+              <dt className="flex items-center gap-2 text-fg-muted">
+                <CalendarClock className="size-4 shrink-0" />
+                {fellowshipTerms.starts}
+              </dt>
+              <dd className="ml-auto text-right font-semibold text-fg">
+                {formatCohortStart(job.fellowship) ?? fellowshipTerms.notGiven}
+              </dd>
             </div>
           </>
         )}

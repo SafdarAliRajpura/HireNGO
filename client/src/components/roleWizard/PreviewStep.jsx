@@ -1,10 +1,19 @@
-import { ArrowRight, CalendarRange, Clock, GraduationCap, HandCoins, MapPin, ShieldCheck } from 'lucide-react'
+import { ArrowRight, CalendarClock, CalendarRange, Clock, GraduationCap, HandCoins, MapPin, ShieldCheck } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { areaRoots } from '../../data/areaRoots.js'
+import { fellowshipTerms } from '../../data/fellowships.js'
 import { pages } from '../../data/pages.js'
 import { roleWizard } from '../../data/roleWizard.js'
-import { formatCommitment, formatCredit, formatDuration, formatPlace } from '../../lib/jobFormat.js'
+import {
+  formatCohortStart,
+  formatCommitment,
+  formatCredit,
+  formatDuration,
+  formatMonths,
+  formatPlace,
+  openToLabels,
+} from '../../lib/jobFormat.js'
 import { previewRole } from '../../lib/roleWizard.js'
 import ApplyPanel from '../jobs/ApplyPanel.jsx'
 import CauseTag from '../jobs/CauseTag.jsx'
@@ -42,6 +51,12 @@ export default function PreviewStep({ form, role, org, draft, verified }) {
     if (duration) facts.push({ id: 'duration', Icon: CalendarRange, text: duration })
     if (credit) facts.push({ id: 'credit', Icon: GraduationCap, text: credit })
   }
+  if (job.type === 'fellowship') {
+    const months = formatMonths(job.fellowship)
+    const starts = formatCohortStart(job.fellowship)
+    if (months) facts.push({ id: 'months', Icon: CalendarRange, text: months })
+    if (starts) facts.push({ id: 'starts', Icon: CalendarClock, text: fellowshipTerms.startsOn(starts) })
+  }
 
   return (
     <div className="space-y-10">
@@ -74,6 +89,7 @@ export default function PreviewStep({ form, role, org, draft, verified }) {
           <DetailSection title={sections.about} paragraphs={job.description} />
           <DetailSection title={sections.responsibilities} items={job.responsibilities} />
           <DetailSection title={sections.requirements} items={job.requirements} />
+          {job.type === 'fellowship' && <DetailSection title={fellowshipTerms.openTo} items={openToLabels(job.fellowship)} />}
           <DetailSection title={sections.skills} chips={job.skills} />
           <DetailSection title={sections.benefits} items={job.benefits} />
         </div>

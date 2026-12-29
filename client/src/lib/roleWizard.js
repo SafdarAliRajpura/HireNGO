@@ -1,3 +1,4 @@
+import { FELLOWSHIP_LIMITS } from '../data/fellowships.js'
 import { INTERNSHIP_LIMITS } from '../data/internships.js'
 import { roleWizard } from '../data/roleWizard.js'
 import { getJson, sendJson } from './api.js'
@@ -65,6 +66,10 @@ const STEP_FIELDS = {
     'durationUnit',
     'credit',
     'credits',
+    'fellowStipend',
+    'fellowMonths',
+    'cohortStart',
+    'openTo',
     'requiresCv',
     'applyEmail',
   ],
@@ -140,9 +145,10 @@ export function withKind(question, kind) {
 /**
  * The form for a new role: everything empty but one opening, a closing date 30 days from today
  * and the organization's UN goals (up to 3). cvChosen turns true once the NGO ticks or unticks
- * the CV box; until then the box follows the role's type (on for paid jobs, off for the others).
- * An internship's terms: internPaid is '', 'paid' or 'unpaid'; its length is in months unless the
- * NGO picks weeks.
+ * the CV box; until then the box follows the role's type (on for paid jobs and fellowships, off
+ * for the others). An internship's terms: internPaid is '', 'paid' or 'unpaid'; its length is in
+ * months unless the NGO picks weeks. A fellowship's: its stipend, months, cohortStart (YYYY-MM-DD)
+ * and openTo, the ids of who can apply.
  */
 export function emptyForm(today, orgSdgs = []) {
   return {
@@ -172,6 +178,10 @@ export function emptyForm(today, orgSdgs = []) {
     durationUnit: 'months',
     credit: false,
     credits: '',
+    fellowStipend: '',
+    fellowMonths: '',
+    cohortStart: '',
+    openTo: [],
     requiresCv: false,
     cvChosen: false,
     applyEmail: '',
@@ -191,6 +201,16 @@ function internshipFormFrom(terms) {
     durationUnit: terms?.durationUnit ?? 'months',
     credit: Boolean(terms?.credit),
     credits: numberText(terms?.credits),
+  }
+}
+
+/** The fellowship fields of the form, from a role's terms (or none). */
+function fellowshipFormFrom(terms) {
+  return {
+    fellowStipend: numberText(terms?.stipend),
+    fellowMonths: numberText(terms?.months),
+    cohortStart: terms?.startDate ?? '',
+    openTo: terms?.openTo ?? [],
   }
 }
 
@@ -218,6 +238,7 @@ export function formFrom(role) {
     payMax: numberText(role.pay?.max),
     payPeriod: role.pay?.period ?? 'month',
     ...internshipFormFrom(role.internship),
+    ...fellowshipFormFrom(role.fellowship),
     requiresCv: Boolean(role.requiresCv),
     cvChosen: true,
     applyEmail: role.applyEmail ?? '',
@@ -232,7 +253,7 @@ export function formFrom(role) {
 /** The form after one field changes, keeping the CV box in step with the type until it is chosen. */
 export function changeForm(form, field, value) {
   const next = { ...form, [field]: value }
-  if (field === 'type' && !form.cvChosen) next.requiresCv = value === 'job'
+  if (field === 'type' && !form.cvChosen) next.requiresCv = value === 'job' || value === 'fellowship'
   if (field === 'requiresCv') next.cvChosen = true
   return next
 }
@@ -240,7 +261,7 @@ export function changeForm(form, field, value) {
 /**
  * What the API gets (PATCH or POST /orgs/:orgId/opportunities): every field, with empty ones as
  * null. Description paragraphs are split at blank lines and the other lists at line breaks. Only a
- * paid job has pay and only an internship its terms; a remote role has no place.
+ * paid job has pay, and only an internship or a fellowship its terms; a remote role has no place.
  */
 export function bodyFrom(form) {
   return {
@@ -265,6 +286,7 @@ export function bodyFrom(form) {
         ? { min: wholeNumber(form.payMin), max: wholeNumber(form.payMax), period: form.payPeriod }
         : null,
     internship: form.type === 'internship' ? internshipBody(form) : null,
+    fellowship: form.type === 'fellowship' ? fellowshipBody(form) : null,
     requiresCv: form.requiresCv,
     applyEmail: form.applyEmail.trim().toLowerCase() || null,
     questions: form.questions.map((question) => ({
@@ -288,6 +310,16 @@ function internshipBody(form) {
     credits: form.credit ? wholeNumber(form.credits) : null,
     duration: wholeNumber(form.duration),
     durationUnit: form.durationUnit,
+  }
+}
+
+/** A fellowship's terms as the API takes them. */
+function fellowshipBody(form) {
+  return {
+    stipend: wholeNumber(form.fellowStipend),
+    months: wholeNumber(form.fellowMonths),
+    startDate: isCalendarDate(form.cohortStart) ? form.cohortStart : null,
+    openTo: form.openTo,
   }
 }
 
@@ -334,6 +366,28 @@ function checkInternship(form, problems) {
       message: errors.credits(INTERNSHIP_LIMITS.creditsMax),
     })
   }
+}
+
+/**
+ * A fellowship needs its stipend, 6 to 24 months, a cohort start on or after the closing date and
+ * within a year from today, and at least one group who can apply.
+ */
+function checkFellowship(form, problems, today) {
+  const stipend = wholeNumber(form.fellowStipend)
+  if (tidy(form.fellowStipend) === '') problems.fellowStipend = errors.fellowStipend
+  else if (stipend === null || stipend > ROLE_LIMITS.payMax) problems.fellowStipend = errors.rupees
+  else if (stipend === 0) problems.fellowStipend = errors.fellowStipendZero
+  const { monthsMin, monthsMax, startMaxDays } = FELLOWSHIP_LIMITS
+  checkWhole(problems, 'fellowMonths', form.fellowMonths, {
+    min: monthsMin,
+    max: monthsMax,
+    required: true,
+    message: errors.fellowMonths(monthsMin, monthsMax),
+  })
+  if (!isCalendarDate(form.cohortStart)) problems.cohortStart = errors.cohortStart
+  else if (isCalendarDate(form.deadline) && form.cohortStart < form.deadline) problems.cohortStart = errors.cohortStartEarly
+  else if (daysBetween(today, form.cohortStart) > startMaxDays) problems.cohortStart = errors.cohortStartLate
+  if (form.openTo.length === 0) problems.openTo = errors.openTo
 }
 
 const CHECKS = {
@@ -393,6 +447,7 @@ const CHECKS = {
       }
     }
     if (form.type === 'internship') checkInternship(form, problems)
+    if (form.type === 'fellowship') checkFellowship(form, problems, today)
     const email = form.applyEmail.trim()
     if (!email) problems.applyEmail = errors.applyEmail
     else if (!EMAIL_PATTERN.test(email) || email.length > 254) problems.applyEmail = errors.applyEmailFormat
@@ -454,6 +509,11 @@ const SERVER_FIELDS = {
   'internship.credits': 'credits',
   'internship.duration': 'duration',
   'internship.durationUnit': 'durationUnit',
+  fellowship: 'fellowStipend',
+  'fellowship.stipend': 'fellowStipend',
+  'fellowship.months': 'fellowMonths',
+  'fellowship.startDate': 'cohortStart',
+  'fellowship.openTo': 'openTo',
 }
 
 /** The server's field errors ({ "pay.min": "…", "questions.0.prompt": "…" }) by the form's names. */
@@ -461,7 +521,8 @@ export function formErrors(fields, form) {
   const problems = {}
   for (const [key, message] of Object.entries(fields ?? {})) {
     const parts = key.split('.')
-    let name = SERVER_FIELDS[key] ?? parts[0]
+    // A deeper name ("fellowship.openTo.0") goes to its field ("openTo").
+    let name = SERVER_FIELDS[key] ?? SERVER_FIELDS[parts.slice(0, 2).join('.')] ?? parts[0]
     if (parts[0] === 'questions' && parts.length > 2) {
       const question = form.questions[Number(parts[1])]
       name = question ? `questions.${question.id}.${parts[2] === 'options' ? 'options' : 'prompt'}` : 'questions'

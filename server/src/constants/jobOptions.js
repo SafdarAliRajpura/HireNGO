@@ -11,8 +11,9 @@ export const CATEGORIES = [
   'rural-development',
 ]
 
-// A paid role, an unpaid volunteer opening or an internship (constants/internships.js).
-export const JOB_TYPES = ['job', 'volunteer', 'internship']
+// A paid role, an unpaid volunteer opening, an internship (constants/internships.js) or a
+// fellowship (constants/fellowships.js).
+export const JOB_TYPES = ['job', 'volunteer', 'internship', 'fellowship']
 
 export const WORK_MODES = ['on-site', 'hybrid', 'remote']
 

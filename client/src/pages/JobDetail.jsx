@@ -4,6 +4,7 @@ import JobsMessage from '../components/jobs/JobsMessage.jsx'
 import JobView from '../components/jobs/JobView.jsx'
 import PageLoader from '../components/layout/PageLoader.jsx'
 import ThreadLink from '../components/transitions/ThreadLink.jsx'
+import { fellowshipDetail } from '../data/fellowships.js'
 import { internshipDetail } from '../data/internships.js'
 import { pages } from '../data/pages.js'
 import useApi from '../hooks/useApi.js'
@@ -13,14 +14,16 @@ import usePageMeta from '../hooks/usePageMeta.js'
 const KINDS = {
   job: { api: '/opportunities', list: '/jobs', copy: pages.jobDetail },
   internship: { api: '/internships', list: '/internships', copy: { ...pages.jobDetail, ...internshipDetail } },
+  fellowship: { api: '/fellowships', list: '/fellowships', copy: { ...pages.jobDetail, ...fellowshipDetail } },
 }
 const WRAPPER = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
 const FOCUS_RING =
   'focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none'
 
 /**
- * A single role at /jobs/:slug, or an internship at /internships/:slug (kind 'internship'): what it
- * involves, how to apply, the NGO and similar roles.
+ * A single role at /jobs/:slug, an internship at /internships/:slug (kind 'internship') or a
+ * fellowship at /fellowships/:slug (kind 'fellowship'): what it involves, how to apply, the NGO
+ * and similar roles.
  */
 export default function JobDetail({ kind = 'job' }) {
   const { api, list, copy } = KINDS[kind] ?? KINDS.job

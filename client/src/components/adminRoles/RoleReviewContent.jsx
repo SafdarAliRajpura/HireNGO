@@ -1,16 +1,21 @@
 import { ExternalLink } from 'lucide-react'
 import { adminRoles } from '../../data/adminRoles.js'
 import { matchesByField } from '../../lib/adminRoles.js'
+import { fellowshipTerms } from '../../data/fellowships.js'
 import { internshipTerms } from '../../data/internships.js'
 import {
   causeOf,
   creditAnswer,
+  formatCohortStart,
   formatCommitment,
   formatDate,
   formatDuration,
+  formatFellowshipStipend,
+  formatMonths,
   formatPay,
   formatPlace,
   formatStipend,
+  openToLabels,
   rolePath,
 } from '../../lib/jobFormat.js'
 import DetailRow from '../adminVerifications/DetailRow.jsx'
@@ -20,6 +25,7 @@ const copy = adminRoles.review.role
 const SUBHEADING = 'text-sm font-semibold text-fg'
 const LINK =
   'inline-flex items-center gap-1.5 rounded-sm font-semibold text-accent-ink underline decoration-accent/50 underline-offset-4 hover:decoration-accent focus-visible:ring-2 focus-visible:ring-accent-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none'
+const FLAGGED = 'rounded-sm bg-madder/15 px-0.5 text-fg underline decoration-madder decoration-2 underline-offset-2'
 
 /** "2027-01-22" as a date in the reader's calendar, so the day never shifts. */
 function dayOf(text) {
@@ -36,8 +42,11 @@ export default function RoleReviewContent({ role, flags, showsPublicPage }) {
   const at = (field) => matches.get(field)
   const payFlagged = flags.some((flag) => flag.field === 'pay')
   const pay = role.type === 'job' && role.pay ? formatPay(role.pay) : null
-  const stipendFlagged = flags.some((flag) => flag.field === 'internship.stipend')
-  const stipend = role.type === 'internship' ? formatStipend(role.internship) : null
+  const stipendFlagged = flags.some((flag) => flag.field === `${role.type}.stipend`)
+  let stipend = null
+  if (role.type === 'internship') stipend = formatStipend(role.internship)
+  else if (role.type === 'fellowship') stipend = formatFellowshipStipend(role.fellowship)
+  const openTo = role.type === 'fellowship' ? openToLabels(role.fellowship) : []
 
   const list = (field) =>
     role[field]?.length > 0 && (
@@ -80,6 +89,16 @@ export default function RoleReviewContent({ role, flags, showsPublicPage }) {
             </DetailRow>
             <DetailRow label={internshipTerms.duration}>{formatDuration(role.internship) ?? copy.notGiven}</DetailRow>
             <DetailRow label={internshipTerms.credit}>{creditAnswer(role.internship)}</DetailRow>
+          </>
+        )}
+        {role.type === 'fellowship' && (
+          <>
+            <DetailRow label={fellowshipTerms.stipend}>
+              {stipend && stipendFlagged ? <mark className={FLAGGED}>{stipend}</mark> : (stipend ?? copy.notGiven)}
+            </DetailRow>
+            <DetailRow label={fellowshipTerms.length}>{formatMonths(role.fellowship) ?? copy.notGiven}</DetailRow>
+            <DetailRow label={fellowshipTerms.starts}>{formatCohortStart(role.fellowship) ?? copy.notGiven}</DetailRow>
+            <DetailRow label={fellowshipTerms.openTo}>{openTo.length > 0 ? openTo.join(', ') : copy.notGiven}</DetailRow>
           </>
         )}
         <DetailRow label={copy.openings}>{role.openings ?? copy.notGiven}</DetailRow>

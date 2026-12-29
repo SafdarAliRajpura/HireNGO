@@ -155,6 +155,35 @@ describe('the body sent to the API', () => {
     expect(bodyFrom(ready()).internship).toBeNull()
   })
 
+  it('sends a fellowship its terms and no pay, and other roles no fellowship terms', () => {
+    const fellow = ready({
+      type: 'fellowship',
+      fellowStipend: '22,000',
+      fellowMonths: '18',
+      cohortStart: '2027-04-01',
+      openTo: ['graduates', 'professionals'],
+    })
+    expect(bodyFrom(fellow)).toMatchObject({
+      pay: null,
+      internship: null,
+      fellowship: { stipend: 22000, months: 18, startDate: '2027-04-01', openTo: ['graduates', 'professionals'] },
+    })
+    expect(bodyFrom({ ...fellow, cohortStart: '2027-02-30', fellowMonths: '' }).fellowship).toMatchObject({
+      months: null,
+      startDate: null,
+    })
+    expect(bodyFrom(ready()).fellowship).toBeNull()
+    const body = bodyFrom(fellow)
+    expect(bodyFrom(formFrom({ id: 'r3', status: 'draft', ...body }))).toEqual(body)
+  })
+
+  it('asks a fellowship for a CV until the NGO chooses', () => {
+    expect(changeForm(emptyForm(TODAY), 'type', 'fellowship').requiresCv).toBe(true)
+    expect(changeForm(emptyForm(TODAY), 'type', 'internship').requiresCv).toBe(false)
+    const chosen = changeForm(emptyForm(TODAY), 'requiresCv', false)
+    expect(changeForm(chosen, 'type', 'fellowship').requiresCv).toBe(false)
+  })
+
   it('gives back the same terms for an internship it was loaded from', () => {
     const body = bodyFrom(ready({ type: 'internship', internPaid: 'unpaid', duration: '3', credit: true, credits: '' }))
     expect(bodyFrom(formFrom({ id: 'r2', status: 'draft', ...body }))).toEqual(body)
@@ -231,6 +260,39 @@ describe('checking a step', () => {
     expect(intern({ internPaid: 'unpaid', duration: '2', credit: true, credits: '31' })).toEqual({ credits: errors.credits(30) })
   })
 
+  it('checks a fellowship’s stipend, length, cohort start and who can apply', () => {
+    // The closing date is 30 days from TODAY: 2027-02-09.
+    const fellow = (fields) =>
+      validateStep(
+        'logistics',
+        ready({
+          type: 'fellowship',
+          fellowStipend: '20000',
+          fellowMonths: '12',
+          cohortStart: '2027-03-01',
+          openTo: ['graduates'],
+          ...fields,
+        }),
+        { today: TODAY },
+      )
+    expect(fellow({})).toEqual({})
+    expect(fellow({ fellowStipend: '', fellowMonths: '', cohortStart: '', openTo: [] })).toEqual({
+      fellowStipend: errors.fellowStipend,
+      fellowMonths: errors.fellowMonths(6, 24),
+      cohortStart: errors.cohortStart,
+      openTo: errors.openTo,
+    })
+    expect(fellow({ fellowStipend: '0' })).toEqual({ fellowStipend: errors.fellowStipendZero })
+    expect(fellow({ fellowStipend: 'lots' })).toEqual({ fellowStipend: errors.rupees })
+    expect(fellow({ fellowMonths: '5' })).toEqual({ fellowMonths: errors.fellowMonths(6, 24) })
+    expect(fellow({ fellowMonths: '25' })).toEqual({ fellowMonths: errors.fellowMonths(6, 24) })
+    expect(fellow({ cohortStart: '2027-02-08' })).toEqual({ cohortStart: errors.cohortStartEarly })
+    expect(fellow({ cohortStart: '2027-02-09' })).toEqual({})
+    expect(fellow({ cohortStart: '2028-01-11' })).toEqual({ cohortStart: errors.cohortStartLate })
+    expect(fellow({ cohortStart: '2028-01-10' })).toEqual({})
+    expect(fellow({})).not.toHaveProperty('payMin')
+  })
+
   it('needs each question written, and two different choices', () => {
     const blank = newQuestion('text')
     const choice = { ...newQuestion('choice'), prompt: 'Shift?', options: ['Morning', 'morning'] }
@@ -293,6 +355,18 @@ describe('problems from the server', () => {
     const fields = { 'internship.paid': 'a', 'internship.stipend': 'b', 'internship.duration': 'c', 'internship.credits': 'd' }
     const problems = formErrors(fields, ready())
     expect(problems).toEqual({ internPaid: 'a', stipend: 'b', duration: 'c', credits: 'd' })
+    expect(firstStepWith(problems)).toBe(2)
+  })
+
+  it('names a fellowship’s terms as the form does, on the logistics step', () => {
+    const fields = {
+      'fellowship.stipend': 'a',
+      'fellowship.months': 'b',
+      'fellowship.startDate': 'c',
+      'fellowship.openTo.0': 'd',
+    }
+    const problems = formErrors(fields, ready())
+    expect(problems).toEqual({ fellowStipend: 'a', fellowMonths: 'b', cohortStart: 'c', openTo: 'd' })
     expect(firstStepWith(problems)).toBe(2)
   })
 

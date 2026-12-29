@@ -5,6 +5,7 @@ import mongoose from 'mongoose'
 import { SAMPLE_CREATOR_ID } from '../constants/organizations.js'
 import Opportunity from '../models/Opportunity.js'
 import Organization from '../models/Organization.js'
+import { istDateOf } from '../utils/istDate.js'
 import slugify from '../utils/slugify.js'
 import { opportunities } from './opportunities.js'
 import { organizations } from './organizations.js'
@@ -44,6 +45,13 @@ function endOfDayIn(days) {
   return date
 }
 
+/** The first of the month on or after the day `days` from now, in India: "2027-03-01". */
+function cohortStart(days, now) {
+  const [year, month, day] = istDateOf(new Date(now + days * DAY_MS)).split('-').map(Number)
+  const [startYear, startMonth] = day === 1 ? [year, month] : month === 12 ? [year + 1, 1] : [year, month + 1]
+  return `${startYear}-${String(startMonth).padStart(2, '0')}-01`
+}
+
 /** Drops the collections from before roles moved to organizations, where they still exist. */
 async function dropOldCollections() {
   const { db } = mongoose.connection
@@ -53,15 +61,17 @@ async function dropOldCollections() {
 
 /**
  * An open, listed sample role of `org`, published `publishedDaysAgo` days ago and closing
- * `closesInDays` days from now. Applications go to the organization's sample address.
+ * `closesInDays` days from now. Applications go to the organization's sample address. A
+ * fellowship's cohort starts on the first of the month after `startsInDays` from now.
  */
-function sampleOpportunity({ organization: key, publishedDaysAgo, closesInDays, ...role }, org, now) {
+function sampleOpportunity({ organization: key, publishedDaysAgo, closesInDays, startsInDays, ...role }, org, now) {
   return {
     ...role,
+    ...(role.fellowship && { fellowship: { ...role.fellowship, startDate: cohortStart(startsInDays, now) } }),
     slug: slugify(`${role.title} ${key}`),
     organization: org._id,
     organizationName: org.name,
-    requiresCv: role.type === 'job',
+    requiresCv: role.type === 'job' || role.type === 'fellowship',
     applyEmail: org.email,
     status: 'open',
     listed: true,

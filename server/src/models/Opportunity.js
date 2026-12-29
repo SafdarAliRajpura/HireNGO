@@ -18,11 +18,12 @@ import {
   ROLE_DECISION_REASON_IDS,
 } from '../constants/roleReview.js'
 import { ROLE_SDGS_MAX, SDG_MAX, SDG_MIN, sdgsForCauses } from '../constants/sdgs.js'
+import { fellowshipSchema } from './Fellowship.js'
 import { internshipSchema } from './Internship.js'
 
 const { ObjectId } = mongoose.Schema.Types
 
-const TYPE_MESSAGE = 'Choose the kind of role: a paid job, a volunteer role or an internship.'
+const TYPE_MESSAGE = 'Choose the kind of role: a paid job, a volunteer role, an internship or a fellowship.'
 
 // A draft may be saved half written; every other role needs these fields (B6).
 const unlessDraft = (message) => [
@@ -94,9 +95,10 @@ const reviewSchema = new mongoose.Schema(
   { _id: false },
 )
 
-// A paid job, volunteer role or internship posted by an organization (docs/MVP_SPEC.md, 7.6). It
-// replaced the Job model, whose fields and checks it keeps. The public pages are /jobs and
-// /jobs/:slug, and /internships and /internships/:slug for internships.
+// A paid job, volunteer role, internship or fellowship posted by an organization (docs/MVP_SPEC.md,
+// 7.6). It replaced the Job model, whose fields and checks it keeps. The public pages are /jobs and
+// /jobs/:slug, /internships and /internships/:slug for internships, and /fellowships and
+// /fellowships/:slug for fellowships.
 const opportunitySchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 120 },
@@ -127,6 +129,8 @@ const opportunitySchema = new mongoose.Schema(
     pay: { type: paySchema, default: undefined },
     // An internship's stipend, length and academic credit (models/Internship.js).
     internship: { type: internshipSchema, default: undefined },
+    // A fellowship's stipend, length, cohort start and who can apply (models/Fellowship.js).
+    fellowship: { type: fellowshipSchema, default: undefined },
     summary: {
       type: String,
       required: unlessDraft('Write a one-line summary.'),
@@ -170,8 +174,8 @@ opportunitySchema.index({ status: 1, deadline: 1 })
 opportunitySchema.index({ status: 1, 'review.flaggedAt': 1 })
 opportunitySchema.index({ 'review.decision': 1, 'review.decidedAt': -1 })
 
-// Paid roles need pay; volunteer openings and internships must not have any. An internship needs
-// its terms, and no other role has them. On-site and hybrid roles need a city. A draft is checked
+// Paid roles need pay; volunteer openings, internships and fellowships must not have any. An
+// internship or a fellowship needs its terms, and no other role has them. On-site and hybrid roles need a city. A draft is checked
 // when it is published instead.
 opportunitySchema.pre('validate', function checkOpportunity() {
   // A live role made without goals (the sample data, say) starts with its cause's. A draft keeps
@@ -194,6 +198,16 @@ opportunitySchema.pre('validate', function checkOpportunity() {
     if (!terms?.duration) this.invalidate('internship.duration', 'Say how long the internship lasts.')
   } else if (this.internship) {
     this.invalidate('internship', 'Only an internship has internship terms.')
+  }
+  if (this.type === 'fellowship') {
+    if (this.pay) this.invalidate('pay', 'A fellowship has a stipend, not pay.')
+    const terms = this.fellowship
+    if (terms?.stipend == null) this.invalidate('fellowship.stipend', 'A fellowship needs its monthly stipend.')
+    if (!terms?.months) this.invalidate('fellowship.months', 'Say how many months the fellowship lasts.')
+    if (!terms?.startDate) this.invalidate('fellowship.startDate', 'Set the date the cohort starts.')
+    if (!terms?.openTo?.length) this.invalidate('fellowship.openTo', 'Say who can apply.')
+  } else if (this.fellowship) {
+    this.invalidate('fellowship', 'Only a fellowship has fellowship terms.')
   }
   if (this.pay?.max != null && this.pay.max < this.pay.min) {
     this.invalidate('pay.max', 'Maximum pay cannot be less than minimum pay.')

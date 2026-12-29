@@ -107,6 +107,7 @@ const ROLE_FIELDS = [
   'location',
   'pay',
   'internship',
+  'fellowship',
   'summary',
   'description',
   'responsibilities',

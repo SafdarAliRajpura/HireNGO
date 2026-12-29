@@ -2,12 +2,12 @@ import { CLOSED_PAGE_DAYS } from '../constants/jobOptions.js'
 import Opportunity from '../models/Opportunity.js'
 import { isPublic } from './publicNgos.js'
 
-// Listing open roles, shared by the jobs and internships listings, the related roles on a role's
-// page, the NGO profiles and the talent home's "Roles for you"; and a role's own page.
+// Listing open roles, shared by the jobs, internships and fellowships listings, the related roles
+// on a role's page, the NGO profiles and the talent home's "Roles for you"; and a role's own page.
 
 // What a card shows of a role: the long text, the apply address and everything internal stay out.
 export const CARD_FIELDS =
-  'title slug organization category sdgs type commitment hoursPerWeek mode location pay internship summary skills openings publishedAt deadline status'
+  'title slug organization category sdgs type commitment hoursPerWeek mode location pay internship fellowship summary skills openings publishedAt deadline status'
 // What a card shows of the organization. Its staff contact never leaves the server.
 const ORG_CARD_FIELDS = 'name slug city state verification.status'
 
@@ -98,7 +98,7 @@ function stem(word) {
 
 /**
  * Every word must appear somewhere in the role: its title, summary, skills, cause, type
- * (job, volunteer or internship), work mode, commitment, city, state or NGO name, at the start of
+ * (job, volunteer, internship or fellowship), work mode, commitment, city, state or NGO name, at the start of
  * a word. So "teacher pune" finds a teaching role in Pune and "remote volunteer" finds remote
  * volunteer openings. Case is ignored.
  */

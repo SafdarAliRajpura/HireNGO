@@ -54,6 +54,11 @@ export const roleWizard = {
           label: 'An internship',
           description: 'A learning role for students and graduates, with or without a stipend.',
         },
+        {
+          value: 'fellowship',
+          label: 'A fellowship',
+          description: 'A paid programme of 6 to 24 months, for a cohort that starts together.',
+        },
       ],
     },
     title: { label: 'Role title', hint: 'Plain and short, such as Programme Coordinator or Weekend Reading Buddy.' },
@@ -130,7 +135,17 @@ export const roleWizard = {
       },
       credits: { label: 'Credits', hint: 'If you know how many. Leave empty if it depends on the college.' },
     },
-    requiresCv: { label: 'Ask applicants for a CV', hint: 'Turned on for paid jobs and off for other roles, until you change it.' },
+    // A fellowship's terms, in place of pay.
+    fellowship: {
+      stipend: { label: 'Stipend a month (₹)', hint: 'In whole rupees, such as 20000. Every fellowship pays one.' },
+      months: { label: 'Length in months', hint: 'From 6 to 24.' },
+      startDate: { label: 'Cohort starts', hint: 'On or after the closing date, and within a year from today.' },
+      openTo: { legend: 'Who can apply', hint: 'Tick everyone who may apply. People filter fellowships by this.' },
+    },
+    requiresCv: {
+      label: 'Ask applicants for a CV',
+      hint: 'Turned on for paid jobs and fellowships and off for other roles, until you change it.',
+    },
     applyEmail: {
       label: 'Apply email',
       hint: 'Shown on the role’s page. Applications go here until applying on HireNGO opens.',
@@ -241,7 +256,7 @@ export const roleWizard = {
   },
   failedTitle: 'That did not go through',
   errors: {
-    type: 'Choose the kind of role: a paid job, a volunteer role or an internship.',
+    type: 'Choose the kind of role: a paid job, a volunteer role, an internship or a fellowship.',
     title: 'Give the role a title.',
     titleTooLong: (max) => `Keep the title to ${max} characters.`,
     category: 'Choose the cause this role serves.',
@@ -270,6 +285,13 @@ export const roleWizard = {
     stipendZero: 'The stipend must be more than ₹0. For no stipend, choose unpaid.',
     duration: (weeks, months) => `Enter how long it lasts: 1 to ${weeks} weeks, or 1 to ${months} months.`,
     credits: (max) => `Enter whole credits from 1 to ${max}, or leave it empty.`,
+    fellowStipend: 'Enter the monthly stipend, in rupees.',
+    fellowStipendZero: 'The stipend must be more than ₹0.',
+    fellowMonths: (min, max) => `Enter how many months it lasts, from ${min} to ${max}.`,
+    cohortStart: 'Pick the date the cohort starts.',
+    cohortStartEarly: 'The cohort must start on or after the closing date.',
+    cohortStartLate: 'The cohort must start within a year from today.',
+    openTo: 'Tick at least one group who can apply.',
     applyEmail: 'Enter the email address applications go to.',
     applyEmailFormat: 'Enter an email address such as jobs@example.org.',
     prompt: 'Write the question, or remove it.',

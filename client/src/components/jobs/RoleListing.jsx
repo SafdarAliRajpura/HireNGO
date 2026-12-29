@@ -23,15 +23,17 @@ const SKELETONS = Array.from({ length: 6 }, (_, i) => i)
 const GRID = 'grid gap-6 sm:grid-cols-2'
 
 /**
- * A listing of open roles: the jobs at /jobs and the internships at /internships. The search sits
- * above the results and the filters in a sidebar beside them (above them on phones, behind a
- * "Filters" button). The filters live in the URL; each card opens the role's own page.
- * page is the listing's copy (pages.jobs or internshipsPage). listing says how its filters read
- * from and write to the URL and which API path gives the results ({ read, toParams, apiPath,
- * count, none }, from lib/jobFilters.js or lib/internshipFilters.js). Filters is its sidebar's
- * filters component, given { filters, onChange }.
+ * A listing of open roles: the jobs at /jobs, the internships at /internships and the fellowships
+ * at /fellowships. The search sits above the results and the filters in a sidebar beside them
+ * (above them on phones, behind a "Filters" button). The filters live in the URL; each card opens
+ * the role's own page.
+ * page is the listing's copy (pages.jobs, internshipsPage or fellowshipsPage). listing says how
+ * its filters read from and write to the URL and which API path gives the results ({ read,
+ * toParams, apiPath, count, none }, from lib/jobFilters.js, lib/internshipFilters.js or
+ * lib/fellowshipFilters.js). Filters is its sidebar's filters component, given { filters,
+ * onChange }. intro, if given, shows between the header and the search.
  */
-export default function RoleListing({ page, listing, Filters }) {
+export default function RoleListing({ page, listing, Filters, intro = null }) {
   usePageMeta(page.meta)
   const headingId = useId()
   const loaderDone = useLoaderDone()
@@ -164,6 +166,8 @@ export default function RoleListing({ page, listing, Filters }) {
           </motion.p>
         </motion.div>
       </section>
+
+      {intro}
 
       <div className={`${WRAPPER} pb-20 md:pb-28`}>
         {/* Phones: search, the Filters button, then the results. From lg the filters move into a

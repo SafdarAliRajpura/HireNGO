@@ -10,6 +10,7 @@ import ChoiceCards from '../forms/ChoiceCards.jsx'
 import FieldMessage from '../forms/FieldMessage.jsx'
 import SelectField from '../forms/SelectField.jsx'
 import TextField from '../forms/TextField.jsx'
+import FellowshipTerms from './FellowshipTerms.jsx'
 
 const fields = roleWizard.fields
 const MODE_ICONS = { 'on-site': Building2, hybrid: Shuffle, remote: Laptop }
@@ -24,8 +25,8 @@ const PAIR = 'grid gap-6 sm:grid-cols-2 sm:items-end'
 
 /**
  * Step 3: where the work happens (a city and state unless it is remote), the commitment and
- * hours, openings, the closing date, pay for a paid job or an internship's stipend, length and
- * academic credit, the CV box and the apply email.
+ * hours, openings, the closing date, pay for a paid job, an internship's stipend, length and
+ * academic credit or a fellowship's terms (FellowshipTerms), the CV box and the apply email.
  */
 export default function LogisticsStep({ form, errors, idOf, today, onChange }) {
   const text = (field) => ({
@@ -152,6 +153,10 @@ export default function LogisticsStep({ form, errors, idOf, today, onChange }) {
             )}
           </div>
         </>
+      )}
+
+      {form.type === 'fellowship' && (
+        <FellowshipTerms form={form} errors={errors} idOf={idOf} today={today} onChange={onChange} />
       )}
 
       <CheckboxField

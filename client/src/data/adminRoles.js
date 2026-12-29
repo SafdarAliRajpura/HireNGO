@@ -66,6 +66,7 @@ export const adminRoles = {
     option: (n, m) => `Screening question ${n}, choice ${m}`,
     pay: 'Pay',
     internship: 'Stipend',
+    fellowship: 'Stipend',
   },
 
   review: {
@@ -103,7 +104,7 @@ export const adminRoles = {
     role: {
       facts: 'Details',
       type: 'Type',
-      types: { job: 'Paid job', volunteer: 'Volunteer role', internship: 'Internship' },
+      types: { job: 'Paid job', volunteer: 'Volunteer role', internship: 'Internship', fellowship: 'Fellowship' },
       cause: 'Cause',
       commitment: 'Commitment',
       place: 'Where',

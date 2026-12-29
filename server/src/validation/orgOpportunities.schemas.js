@@ -11,6 +11,7 @@ import {
   WORK_MODES,
   YES_NO,
 } from '../constants/jobOptions.js'
+import { FELLOWSHIP_AUDIENCES, FELLOWSHIP_LIMITS } from '../constants/fellowships.js'
 import { DURATION_UNITS, INTERNSHIP_LIMITS } from '../constants/internships.js'
 import { EMAIL_MAX_LENGTH } from '../constants/organizations.js'
 import { MAX_PAGE } from '../constants/paging.js'
@@ -103,6 +104,29 @@ const internship = z
     if (terms.duration != null && terms.duration > max) ctx.addIssue({ code: 'custom', path: ['duration'], message: durationMessage })
   })
 
+// A fellowship's terms. That each is given, and that the cohort starts on or after the closing
+// date, is checked on publish. Who can apply comes back without repeats, in the usual order.
+const fellowshipStipendMessage = `Enter the stipend in whole rupees, more than ₹0 and up to ${LIMITS.payMax.toLocaleString('en-IN')}.`
+const audienceMessage = `Choose who can apply from: ${FELLOWSHIP_AUDIENCES.join(', ')}.`
+const fellowship = z.strictObject({
+  stipend: z
+    .number({ error: fellowshipStipendMessage })
+    .int(fellowshipStipendMessage)
+    .min(1, fellowshipStipendMessage)
+    .max(LIMITS.payMax, fellowshipStipendMessage)
+    .nullable()
+    .default(null),
+  months: wholeIn('Months', FELLOWSHIP_LIMITS.monthsMin, FELLOWSHIP_LIMITS.monthsMax).default(null),
+  startDate: text('Cohort start')
+    .refine(isCalendarDate, 'Enter the cohort start as a date, such as 2027-07-01.')
+    .nullable()
+    .default(null),
+  openTo: z
+    .array(z.enum(FELLOWSHIP_AUDIENCES, { error: audienceMessage }), { error: audienceMessage })
+    .transform((list) => FELLOWSHIP_AUDIENCES.filter((audience) => list.includes(audience)))
+    .default([]),
+})
+
 const QUESTION_ID = /^q-[a-z0-9]{4,16}$/
 
 // Text questions have no choices and no preferred answer; a yes-or-no question prefers yes, no or
@@ -133,7 +157,7 @@ const roleFields = {
     .string({ error: (issue) => (issue.input === undefined ? 'Give the role a title.' : 'Title must be text.') })
     .transform(tidy)
     .pipe(z.string().min(1, 'Give the role a title.').max(LIMITS.title, `Keep the title to ${LIMITS.title} characters.`)),
-  type: choice(JOB_TYPES, 'Choose the kind of role: a paid job, a volunteer role or an internship.'),
+  type: choice(JOB_TYPES, 'Choose the kind of role: a paid job, a volunteer role, an internship or a fellowship.'),
   category: choice(CATEGORIES, 'Choose the cause this role serves.'),
   // A draft may have none; publishing needs one.
   sdgs: sdgList({ min: 0, max: ROLE_SDGS_MAX, tooMany: `Pick up to ${ROLE_SDGS_MAX} goals.` }),
@@ -179,8 +203,9 @@ const roleFields = {
       period: z.enum(PAY_PERIODS, { error: 'Pay is a month or a year.' }).default('month'),
     })
     .nullable(),
-  // Only an internship has these; null takes them off.
+  // Only an internship, or a fellowship, has its terms; null takes them off.
   internship: internship.nullable(),
+  fellowship: fellowship.nullable(),
   requiresCv: z.boolean({ error: 'requiresCv must be true or false.' }),
   // Checked as an email address on publish; a draft may hold one half typed.
   applyEmail: text('Apply email')

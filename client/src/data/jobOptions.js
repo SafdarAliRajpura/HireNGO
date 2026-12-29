@@ -5,6 +5,7 @@ export const jobTypes = [
   { id: 'job', label: 'Paid roles', tag: 'Paid' },
   { id: 'volunteer', label: 'Volunteer', tag: 'Volunteer' },
   { id: 'internship', label: 'Internships', tag: 'Internship' },
+  { id: 'fellowship', label: 'Fellowships', tag: 'Fellowship' },
 ]
 
 export const workModes = [

@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import adminRoutes from './admin.routes.js'
+import fellowshipsRoutes from './fellowships.routes.js'
 import filesRoutes from './files.routes.js'
 import internshipsRoutes from './internships.routes.js'
 import meRoutes from './me.routes.js'
@@ -15,6 +16,7 @@ const router = Router()
 
 router.use(opportunitiesRoutes)
 router.use(internshipsRoutes)
+router.use(fellowshipsRoutes)
 router.use(ngosRoutes)
 router.use(meRoutes)
 router.use(organizationsRoutes)

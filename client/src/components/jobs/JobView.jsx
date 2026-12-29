@@ -1,11 +1,22 @@
 import { useLenis } from 'lenis/react'
-import { ArrowRight, BadgeCheck, CalendarRange, Clock, GraduationCap, MapPin } from 'lucide-react'
+import { ArrowRight, BadgeCheck, CalendarClock, CalendarRange, Clock, GraduationCap, MapPin } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useId, useRef } from 'react'
+import { fellowshipDetail, fellowshipTerms } from '../../data/fellowships.js'
 import { internshipDetail } from '../../data/internships.js'
 import { pages } from '../../data/pages.js'
 import useLoaderDone from '../../hooks/useLoaderDone.js'
-import { causeOf, formatCommitment, formatCredit, formatDuration, formatPlace, isOpen } from '../../lib/jobFormat.js'
+import {
+  causeOf,
+  formatCohortStart,
+  formatCommitment,
+  formatCredit,
+  formatDuration,
+  formatMonths,
+  formatPlace,
+  isOpen,
+  openToLabels,
+} from '../../lib/jobFormat.js'
 import { fadeUp, reveal, stagger } from '../../lib/motion.js'
 import SdgSection from '../sdg/SdgSection.jsx'
 import ThreadLink from '../transitions/ThreadLink.jsx'
@@ -19,10 +30,11 @@ import TypeBadge from './TypeBadge.jsx'
 
 const copy = pages.jobDetail
 // With no similar roles, the cause has no open roles, so the closed notice opens the whole listing:
-// the jobs listing, or on an internship's page under /internships, the internships listing.
+// the jobs listing, or on an internship's or fellowship's page, the internships or fellowships listing.
 const LISTS = {
   job: { path: '/jobs', related: copy.related },
   internship: { path: '/internships', related: { ...copy.related, ...internshipDetail.related } },
+  fellowship: { path: '/fellowships', related: { ...copy.related, ...fellowshipDetail.related } },
 }
 const WRAPPER = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
 const FOCUS_RING =
@@ -31,8 +43,9 @@ const FOCUS_RING =
 /**
  * A role's page body: header, how to apply, the full description, the NGO and similar roles.
  * A closed role gets a notice under its header that leads on to the similar roles. An internship
- * shows its length and academic credit with the other facts. kind is the listing the page belongs
- * to ('job' under /jobs, 'internship' under /internships), which the similar roles lead back to.
+ * shows its length and academic credit with the other facts; a fellowship its length and cohort
+ * start, and who can apply. kind is the listing the page belongs to ('job' under /jobs,
+ * 'internship' under /internships, 'fellowship' under /fellowships), which the similar roles lead back to.
  * JobDetail keys it by slug, so its entrance plays again when another role opens.
  */
 export default function JobView({ job, related, backLink, kind = 'job' }) {
@@ -66,6 +79,12 @@ export default function JobView({ job, related, backLink, kind = 'job' }) {
     const credit = formatCredit(job.internship)
     if (duration) facts.push({ id: 'duration', Icon: CalendarRange, text: duration })
     if (credit) facts.push({ id: 'credit', Icon: GraduationCap, text: credit })
+  }
+  if (job.type === 'fellowship') {
+    const months = formatMonths(job.fellowship)
+    const starts = formatCohortStart(job.fellowship)
+    if (months) facts.push({ id: 'months', Icon: CalendarRange, text: months })
+    if (starts) facts.push({ id: 'starts', Icon: CalendarClock, text: fellowshipTerms.startsOn(starts) })
   }
 
   return (
@@ -132,6 +151,7 @@ export default function JobView({ job, related, backLink, kind = 'job' }) {
             <DetailSection title={copy.sections.about} paragraphs={job.description} />
             <DetailSection title={copy.sections.responsibilities} items={job.responsibilities} />
             <DetailSection title={copy.sections.requirements} items={job.requirements} />
+            {job.type === 'fellowship' && <DetailSection title={fellowshipTerms.openTo} items={openToLabels(job.fellowship)} />}
             <DetailSection title={copy.sections.skills} chips={job.skills} />
             <SdgSection title={copy.sections.sdgs} ids={job.sdgs} />
             <DetailSection title={copy.sections.benefits} items={job.benefits} />

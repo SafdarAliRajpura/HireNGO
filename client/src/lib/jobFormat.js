@@ -1,6 +1,7 @@
-// Formatting helpers for jobs: pay, dates and places, and an internship's terms. Wording comes
-// from data/.
+// Formatting helpers for jobs: pay, dates and places, and an internship's or fellowship's terms.
+// Wording comes from data/.
 import { categories } from '../data/categories.js'
+import { fellowshipAudiences, fellowshipTerms } from '../data/fellowships.js'
 import { internshipTerms } from '../data/internships.js'
 import { commitments, payPeriods, workModes } from '../data/jobOptions.js'
 import { pages } from '../data/pages.js'
@@ -38,9 +39,12 @@ export function formatPay(pay) {
   return parts ? `${parts.amount} ${parts.period}`.trim() : null
 }
 
-/** A role's own page: /internships/:slug for an internship, /jobs/:slug for any other role. */
+// Where each kind of role has its own pages; every other role is under /jobs.
+const ROLE_LISTS = { internship: '/internships', fellowship: '/fellowships' }
+
+/** A role's own page: /internships/:slug, /fellowships/:slug, or /jobs/:slug for any other role. */
 export function rolePath(role) {
-  return `${role.type === 'internship' ? '/internships' : '/jobs'}/${role.slug}`
+  return `${ROLE_LISTS[role.type] ?? '/jobs'}/${role.slug}`
 }
 
 /** An internship's stipend: { amount: "₹8,000", period: "a month" }, or null when it is unpaid or not set. */
@@ -73,6 +77,41 @@ export function formatCredit(terms) {
 export function creditAnswer(terms) {
   if (!terms?.credit) return internshipTerms.creditNotOffered
   return terms.credits ? internshipTerms.creditsShort(terms.credits) : internshipTerms.creditOffered
+}
+
+const audienceLabels = new Map(fellowshipAudiences.map((audience) => [audience.id, audience.label]))
+
+/** A fellowship's stipend: { amount: "₹22,000", period: "a month" }, or null while it is not set. */
+export function fellowshipStipendParts(terms) {
+  if (terms?.stipend == null) return null
+  return { amount: rupees.format(terms.stipend), period: fellowshipTerms.perMonth }
+}
+
+/** "₹22,000 a month", or null while it is not set. */
+export function formatFellowshipStipend(terms) {
+  const parts = fellowshipStipendParts(terms)
+  return parts ? `${parts.amount} ${parts.period}` : null
+}
+
+/** "18 months", or null without a length. */
+export function formatMonths(terms) {
+  return terms?.months ? fellowshipTerms.months(terms.months) : null
+}
+
+/** A day written as "2027-03-01", as "1 Mar 2027" in the reader's calendar, so it never shifts. */
+export function formatDay(text) {
+  const [year, month, day] = text.split('-').map(Number)
+  return shortDate.format(new Date(year, month - 1, day))
+}
+
+/** "1 Mar 2027", the day the cohort starts, or null while it is not set. */
+export function formatCohortStart(terms) {
+  return terms?.startDate ? formatDay(terms.startDate) : null
+}
+
+/** Who can apply, as labels in the usual order: ["Graduates", "Working professionals"]. */
+export function openToLabels(terms) {
+  return (terms?.openTo ?? []).map((id) => audienceLabels.get(id) ?? id)
 }
 
 /** "Full-time", or "Flexible hours · 4 hrs a week" when weekly hours are set. */

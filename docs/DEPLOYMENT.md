@@ -28,7 +28,7 @@ You need a Render account (sign in with GitHub), your Atlas cluster, a [Brevo](h
    Remove-Item Env:MONGODB_URI, Env:DEMO_PASSWORD
    ```
 
-   Single quotes keep a `$` in a password as typed. The check must print `True` before you seed. Values set in the terminal win over `server/.env`, so the seed touches the demo database only. It should end with `Seeded 12 NGOs with 28 roles.` and `Created 3 demo accounts: ...`; "bad auth" means the username or password in the connection string is wrong.
+   Single quotes keep a `$` in a password as typed. The check must print `True` before you seed. Values set in the terminal win over `server/.env`, so the seed touches the demo database only. It should end with `Seeded 12 NGOs with 32 roles.` and `Created 3 demo accounts: ...`; "bad auth" means the username or password in the connection string is wrong.
 
    In bash: `MONGODB_URI='<demo connection string>' DEMO_PASSWORD='<demo password>' npm run seed`.
 

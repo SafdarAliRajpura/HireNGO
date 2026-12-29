@@ -15,6 +15,7 @@ const About = lazy(() => import('./pages/About.jsx'))
 const Jobs = lazy(() => import('./pages/Jobs.jsx'))
 const JobDetail = lazy(() => import('./pages/JobDetail.jsx'))
 const Internships = lazy(() => import('./pages/Internships.jsx'))
+const Fellowships = lazy(() => import('./pages/Fellowships.jsx'))
 const Ngos = lazy(() => import('./pages/Ngos.jsx'))
 const NgoProfile = lazy(() => import('./pages/NgoProfile.jsx'))
 const Terms = lazy(() => import('./pages/Terms.jsx'))
@@ -48,6 +49,8 @@ export default function App() {
               <Route path="jobs/:slug" element={<JobDetail />} />
               <Route path="internships" element={<Internships />} />
               <Route path="internships/:slug" element={<JobDetail kind="internship" />} />
+              <Route path="fellowships" element={<Fellowships />} />
+              <Route path="fellowships/:slug" element={<JobDetail kind="fellowship" />} />
               <Route path="ngos" element={<Ngos />} />
               <Route path="ngos/:slug" element={<NgoProfile />} />
               <Route path="about" element={<About />} />

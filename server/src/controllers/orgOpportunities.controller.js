@@ -61,6 +61,7 @@ const COPIED_FIELDS = [
   'location',
   'pay',
   'internship',
+  'fellowship',
   'summary',
   'description',
   'responsibilities',
@@ -179,7 +180,8 @@ function toEditable(role) {
 
 // A place or pay with nothing filled in is left out of the role. An internship's stipend goes with
 // its being paid and its credits with its giving credit; its length in months is worked out here
-// too, so terms sent again unchanged do not count as a change.
+// too, so terms sent again unchanged do not count as a change. A fellowship's terms keep the
+// model's order for the same reason.
 const CLEANERS = {
   location: (location) =>
     location?.city || location?.state ? { city: location.city || undefined, state: location.state ?? undefined } : undefined,
@@ -197,6 +199,15 @@ const CLEANERS = {
           duration: terms.duration ?? undefined,
           durationUnit: terms.durationUnit,
           months: terms.duration ? monthsOf(terms.duration, terms.durationUnit) : undefined,
+        }
+      : undefined,
+  fellowship: (terms) =>
+    terms
+      ? {
+          stipend: terms.stipend ?? undefined,
+          months: terms.months ?? undefined,
+          startDate: terms.startDate ?? undefined,
+          openTo: terms.openTo,
         }
       : undefined,
 }

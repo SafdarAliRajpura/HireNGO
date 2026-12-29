@@ -60,13 +60,14 @@ export function textFlags(role) {
 
 /**
  * A pay-outlier flag when a paid role pays under ₹5,000 or over ₹3,00,000 a month, or an
- * internship's stipend is over ₹3,00,000 a month. A small stipend is usual for an internship.
+ * internship's or fellowship's stipend is over ₹3,00,000 a month. A small stipend is usual for both.
  */
 export function payFlags(role) {
-  if (role.type === 'internship') {
-    const stipend = role.internship?.paid ? role.internship.stipend : null
+  if (role.type === 'internship' || role.type === 'fellowship') {
+    const terms = role[role.type]
+    const stipend = role.type === 'internship' && !terms?.paid ? null : terms?.stipend
     if (stipend == null || stipend <= PAY_OUTLIER.monthlyMax) return []
-    return [{ rule: 'pay-outlier', field: 'internship.stipend', match: `₹${rupees.format(stipend)} a month` }]
+    return [{ rule: 'pay-outlier', field: `${role.type}.stipend`, match: `₹${rupees.format(stipend)} a month` }]
   }
   const pay = role.pay
   if (role.type !== 'job' || pay?.min == null) return []

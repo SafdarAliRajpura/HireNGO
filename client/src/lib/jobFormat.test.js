@@ -3,14 +3,20 @@ import {
   causeOf,
   creditAnswer,
   daysUntil,
+  fellowshipStipendParts,
+  formatCohortStart,
   formatCommitment,
   formatCredit,
+  formatDay,
   formatDeadline,
   formatDuration,
+  formatFellowshipStipend,
+  formatMonths,
   formatPay,
   formatPlace,
   formatStipend,
   isOpen,
+  openToLabels,
   payParts,
   rolePath,
   stipendParts,
@@ -140,5 +146,34 @@ describe('internship terms', () => {
     expect(creditAnswer({ credit: true, credits: 2 })).toBe('2 credits')
     expect(creditAnswer({ credit: true })).toBe('Offered')
     expect(creditAnswer({ credit: false })).toBe('Not offered')
+  })
+})
+
+describe('fellowship terms', () => {
+  it('links a fellowship to /fellowships', () => {
+    expect(rolePath({ type: 'fellowship', slug: 'rural-health-fellow' })).toBe('/fellowships/rural-health-fellow')
+  })
+
+  it('reads the stipend a month, or nothing before the NGO says', () => {
+    expect(fellowshipStipendParts({ stipend: 22000 })).toEqual({ amount: '₹22,000', period: 'a month' })
+    expect(formatFellowshipStipend({ stipend: 30000 })).toBe('₹30,000 a month')
+    expect(formatFellowshipStipend({})).toBeNull()
+    expect(fellowshipStipendParts(null)).toBeNull()
+  })
+
+  it('reads the length in months', () => {
+    expect(formatMonths({ months: 18 })).toBe('18 months')
+    expect(formatMonths({})).toBeNull()
+  })
+
+  it('reads the cohort start as the same day wherever the reader is', () => {
+    expect(formatDay('2027-03-01')).toBe('1 Mar 2027')
+    expect(formatCohortStart({ startDate: '2027-12-31' })).toBe('31 Dec 2027')
+    expect(formatCohortStart({})).toBeNull()
+  })
+
+  it('names who can apply', () => {
+    expect(openToLabels({ openTo: ['students', 'professionals'] })).toEqual(['Final-year students', 'Working professionals'])
+    expect(openToLabels(null)).toEqual([])
   })
 })
