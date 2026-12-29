@@ -57,6 +57,7 @@ This repository is a MERN monorepo: a React single-page app in `client/` and an 
 - Search open roles by cause, UN Sustainable Development Goal (SDG), state, city, paid, volunteer, internship or fellowship, commitment and work mode, with the filters kept in the URL
 - Internships at `/internships`, filtered by stipend, academic credit and length as well
 - Fellowships at `/fellowships`, with a short "What's a fellowship?" intro, filtered by stipend, length, cohort start and who can apply
+- An FAQ at `/faq` in three groups (general, job seekers and NGOs), with a search across all of them and a link to every question
 - Sign up with email or Google, then four short onboarding steps: intent, causes, skills and availability
 - A profile editor with a live preview of what NGOs see, a completeness meter and a PDF CV
 - "Roles for you" on the home page, and saved roles at `/app/saved`
@@ -73,6 +74,7 @@ This repository is a MERN monorepo: a React single-page app in `client/` and an 
 
 - A verification queue with automatic checks, badges and send-backs with a reason, recorded in an audit log that can't be edited
 - Scam checks on every published role (fees, payment IDs, contact details, unusual pay) that send risky roles to a review queue instead of going live
+- An FAQ editor at `/admin/faq` to add, edit, reorder and hide the questions on the FAQ page, each change saved in the audit log
 
 **Under the hood**
 
@@ -328,7 +330,7 @@ From the repository root, load 12 fictional NGOs and 32 open roles (five of them
 npm run seed
 ```
 
-It replaces whatever is in the `ngos` and `jobs` collections, and lists the same 12 NGOs in the NGO directory (`/ngos`) as verified organizations, replacing the ones an earlier seed listed. Organizations that people made are left alone, and a sample NGO whose address one of them already uses is skipped. Run it again any time to reset the sample roles; their posting and closing dates are counted from the day you run it, so they stay current.
+It replaces whatever is in the `ngos` and `jobs` collections, and lists the same 12 NGOs in the NGO directory (`/ngos`) as verified organizations, replacing the ones an earlier seed listed. Organizations that people made are left alone, and a sample NGO whose address one of them already uses is skipped. Run it again any time to reset the sample roles; their posting and closing dates are counted from the day you run it, so they stay current. The first seed also adds 15 starter questions to the FAQ; once there are questions, staff own them, so later seeds leave them alone.
 
 When `DEMO_PASSWORD` is set in `server/.env`, the seed also creates three demo accounts, already confirmed, that log in with that password at **http://localhost:5173/login**:
 
@@ -431,8 +433,8 @@ Every web route and API endpoint, with parameters, example responses and error c
 
 ## Roadmap
 
-- **Done:** foundations (Phase 0); identity and profiles (Phase 1); opportunities with posting, review, scam checks, saved roles and filters (Phase 2, steps 1 to 6); the NGO profile editor and the public NGO directory; UN goals (SDGs) on NGOs and roles with a filter (Week 2, step 1); internships with stipend, credit and length filters (Week 2, step 2); fellowships with stipend, length, cohort start and who-can-apply filters (Week 2, step 3)
-- **Next:** the rest of Week 2 (fellowships, the FAQ and Contact Us), then applying on the site instead of by email, and the newsletter endpoint
+- **Done:** foundations (Phase 0); identity and profiles (Phase 1); opportunities with posting, review, scam checks, saved roles and filters (Phase 2, steps 1 to 6); the NGO profile editor and the public NGO directory; UN goals (SDGs) on NGOs and roles with a filter (Week 2, step 1); internships with stipend, credit and length filters (Week 2, step 2); fellowships with stipend, length, cohort start and who-can-apply filters (Week 2, step 3); the FAQ, with a staff editor (Week 2, step 4)
+- **Next:** the rest of Week 2 (Contact Us, then the navigation links and a final check), then applying on the site instead of by email, and the newsletter endpoint
 
 The full plan is in the [product plan](docs/PRODUCT_PLAN.md) and the [MVP spec](docs/MVP_SPEC.md), and everything built so far, week by week, is in the [progress log](docs/PROGRESS.md). Sample content that still needs replacing is listed there too.
 

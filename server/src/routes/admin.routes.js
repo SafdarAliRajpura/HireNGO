@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { DECIDING_STAFF_ROLES } from '../constants/accounts.js'
+import { createFaq, listAdminFaqs, moveFaq, updateFaq } from '../controllers/adminFaqs.controller.js'
 import {
   approveVerification,
   getVerification,
@@ -24,6 +25,7 @@ import {
   roleDecisionBody,
   roleReviewQueueQuery,
 } from '../validation/admin.schemas.js'
+import { faqChangesBody, moveFaqBody, newFaqBody } from '../validation/faqs.schemas.js'
 
 const router = Router()
 
@@ -44,5 +46,12 @@ router.get('/admin/opportunities/:id', ...staff, getReviewRole)
 router.post('/admin/opportunities/:id/approve', ...deciding, approveReviewRole)
 router.post('/admin/opportunities/:id/reject', ...deciding, validate({ body: roleDecisionBody }), rejectReviewRole)
 router.post('/admin/opportunities/:id/remove', ...deciding, validate({ body: roleDecisionBody }), removeReviewRole)
+
+// The FAQ page's questions (Week 2). Any staff member may write them; support staff answer
+// people's questions, so they keep the answers up to date too.
+router.get('/admin/faqs', ...staff, listAdminFaqs)
+router.post('/admin/faqs', ...staff, validate({ body: newFaqBody }), createFaq)
+router.patch('/admin/faqs/:id', ...staff, validate({ body: faqChangesBody }), updateFaq)
+router.post('/admin/faqs/:id/move', ...staff, validate({ body: moveFaqBody }), moveFaq)
 
 export default router

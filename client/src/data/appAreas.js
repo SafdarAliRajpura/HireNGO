@@ -204,6 +204,13 @@ export const appAreas = [
         soon: soon(4, 'The causes, skills and cities people choose from.'),
       },
       {
+        id: 'faq',
+        path: 'faq',
+        label: 'FAQ',
+        icon: 'CircleQuestionMark',
+        soon: soon(4, 'The questions on the public FAQ page, to add, edit, reorder and hide.'),
+      },
+      {
         id: 'audit-log',
         path: 'audit-log',
         label: 'Audit log',

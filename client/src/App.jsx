@@ -18,6 +18,7 @@ const Internships = lazy(() => import('./pages/Internships.jsx'))
 const Fellowships = lazy(() => import('./pages/Fellowships.jsx'))
 const Ngos = lazy(() => import('./pages/Ngos.jsx'))
 const NgoProfile = lazy(() => import('./pages/NgoProfile.jsx'))
+const Faq = lazy(() => import('./pages/Faq.jsx'))
 const Terms = lazy(() => import('./pages/Terms.jsx'))
 const Privacy = lazy(() => import('./pages/Privacy.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
@@ -54,6 +55,7 @@ export default function App() {
               <Route path="ngos" element={<Ngos />} />
               <Route path="ngos/:slug" element={<NgoProfile />} />
               <Route path="about" element={<About />} />
+              <Route path="faq" element={<Faq />} />
               <Route path="terms" element={<Terms />} />
               <Route path="privacy" element={<Privacy />} />
               <Route path="login" element={<Login />} />

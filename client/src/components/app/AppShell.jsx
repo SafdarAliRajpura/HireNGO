@@ -21,6 +21,7 @@ const AdminVerifications = lazy(() => import('../../pages/app/AdminVerifications
 const AdminVerification = lazy(() => import('../../pages/app/AdminVerification.jsx'))
 const AdminOpportunities = lazy(() => import('../../pages/app/AdminOpportunities.jsx'))
 const AdminOpportunity = lazy(() => import('../../pages/app/AdminOpportunity.jsx'))
+const AdminFaq = lazy(() => import('../../pages/app/AdminFaq.jsx'))
 const AccountSettings = lazy(() => import('../../pages/app/AccountSettings.jsx'))
 
 // The pages that are built, by area and navigation item. The rest are placeholders (AreaPage).
@@ -34,7 +35,7 @@ const BUILT = {
     team: NgoTeam,
     settings: AccountSettings,
   },
-  staff: { verifications: AdminVerifications, opportunities: AdminOpportunities, settings: AccountSettings },
+  staff: { verifications: AdminVerifications, opportunities: AdminOpportunities, faq: AdminFaq, settings: AccountSettings },
 }
 
 // A page for one record under a navigation item, at its path plus /:id.

@@ -1106,6 +1106,26 @@ Only seed data exists, so nothing live needs migrating.
 
 As built: NGOs already sign up as organizations, so instead of a rename the `Ngo` model went and the seed loads the sample NGOs as verified organizations that own the sample roles. The seed replaces only the sample organizations and roles, leaves real ones alone and drops the old `ngos` and `jobs` collections. The client moved to the new endpoints at the same time, so `/api/v1/jobs` went with it rather than staying as an alias. The client has no status list yet; it gains one with the NGO's roles page.
 
+### 7.17 faqs
+
+New in Week 2: the questions on the FAQ page (`/faq`), which staff write at `/admin/faq`.
+
+| Field | Type | Notes |
+| :-- | :-- | :-- |
+| audience | `everyone`, `talent` or `ngo` | Who the question is for; the page has a tab for each |
+| question | string, 10 to 160 | Spaces tidied |
+| answer | string, 20 to 2,000 | Plain text; a blank line starts a paragraph |
+| slug | string | Made from the question when it is added and never changed, so `/faq#slug` links keep working |
+| position | number | The order within its audience |
+| visible | boolean | A hidden question leaves the page but stays for staff |
+| createdBy, updatedBy | ObjectId | Empty for the starter questions |
+
+As built (Week 2, step 4): `GET /api/v1/faqs` is public, and any staff member may add, edit, move, hide and show questions through `/api/v1/admin/faqs`, since support staff answer people's questions too. Nothing is deleted: a question is hidden instead. Each change is saved in one transaction with its audit entry (`faq.create`, `faq.edit`, `faq.hide`, `faq.show` or `faq.move`), and a move numbers its group afresh. `npm run seed` adds 15 starter questions, five for each group, only while there are none, so later seeds keep what staff wrote.
+
+**Indexes:**
+- `{ slug }` (unique)
+- `{ audience, position }`
+
 ---
 
 ## 8. API
@@ -1322,6 +1342,9 @@ In development, files are stored on local disk behind the same endpoints.
 | POST | `/admin/opportunities/:id/approve` | Mod | Opens the role |
 | POST | `/admin/opportunities/:id/reject` | Mod | `{ reason }`; back to draft |
 | POST | `/admin/opportunities/:id/remove` | Mod | `{ reason }`; closes it as `removed` |
+| GET, POST | `/admin/faqs` | Staff | Week 2: every question, or `{ audience, question, answer }` to add one |
+| PATCH | `/admin/faqs/:id` | Staff | Any of `audience`, `question`, `answer` and `visible` |
+| POST | `/admin/faqs/:id/move` | Staff | `{ direction }`: `up` or `down` |
 | GET | `/admin/reports` | Staff | `?status` and `severity` |
 | GET | `/admin/reports/:id` | Staff | With a preview of the target |
 | POST | `/admin/reports/:id/resolve` | Mod | `{ action, note }`, where action is `dismiss`, `remove`, `hide_message`, `warn`, `suspend_user` or `suspend_org` |
