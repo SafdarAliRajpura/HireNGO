@@ -95,7 +95,7 @@ The whole interface grows from one idea: **every person and every cause is a thr
 
 | Section | What it does |
 | :-- | :-- |
-| **Navbar** | A transparent bar that turns into a floating pill once the page scrolls, and slips away while you read down the page. It holds a stitched-outline button, a day/night toggle, an account button and a mobile menu that keeps keyboard focus inside it. Visitors get Sign up and Log in; signed-in people get their avatar, a link to their workroom and Sign out. "Post a Job" leads NGOs to sign up, or to the posting wizard once signed in. |
+| **Navbar** | A transparent bar that turns into a floating pill once the page scrolls, and slips away while you read down the page. It links to Home, Jobs, Internships, Fellowships, NGOs and About Us, and holds a stitched-outline button, a day/night toggle, an account button and a mobile menu that keeps keyboard focus inside it. Visitors get Sign up and Log in; signed-in people get their avatar, a link to their workroom and Sign out. "Post a Job" leads NGOs to sign up, or to the posting wizard once signed in. |
 | **Hero** | The headline rises word by word over a 3D loom of swaying warps, marigold wefts and glowing knots. Choosing a cause tag dyes the loom in that cause's colour, and the search bar leads to the jobs listing. |
 | **Partner ribbon** | Twelve partner NGO logos on a tilted woven ribbon, in two rows sliding in opposite directions like warp and weft. It is pure CSS, pauses on hover or focus and has a "Pause logos" switch. |
 | **Impact metrics** | NGOs, jobs and volunteers count up once, each over a small cloth that weaves itself row by row as its number grows. |
@@ -103,7 +103,7 @@ The whole interface grows from one idea: **every person and every cause is a thr
 | **Scroll thread** | One marigold thread draws itself down the landing page as you scroll, looping past each heading on alternate sides. |
 | **About, "The Weave"** | A weave header that drifts with the pointer, mission and vision cards tied by a knotted thread, values as fabric swatches that turn over, a story timeline stitched on scroll and advisor cards that tilt toward the cursor. |
 | **Terms and Privacy** | Readable legal pages with a sticky contents list that follows the reader along a thread, a reading-progress bar and an "On this page" box on small screens. |
-| **Footer** | A deep indigo band that opens with a woven selvedge. It has link columns, social links, a newsletter sign-up with inline validation and a giant cropped wordmark. |
+| **Footer** | A deep indigo band that opens with a woven selvedge. It has link columns (the platform's pages with How it works and For NGOs, then About Us, FAQ and Contact us, then the legal pages), social links, a newsletter sign-up with inline validation and a giant cropped wordmark. |
 | **Page transitions** | Internal links close a curtain of indigo threads over the page and part it on the new one. Focus moves to the new page's content and its title is announced. |
 | **Needle cursor** | On a mouse or trackpad, a small needle dot trails a fading thread and becomes a stitched ring over links and buttons. |
 | **Loading screen** | Threads spiral in from the edges and are pulled into a glowing knot, which blooms into the woven-H logo with the wordmark and a progress thread that fills as the page loads. Then the screen unweaves row by row, each row trailing a marigold thread. Later loads in the same session get a shorter version. |
@@ -436,8 +436,8 @@ Every web route and API endpoint, with parameters, example responses and error c
 
 ## Roadmap
 
-- **Done:** foundations (Phase 0); identity and profiles (Phase 1); opportunities with posting, review, scam checks, saved roles and filters (Phase 2, steps 1 to 6); the NGO profile editor and the public NGO directory; UN goals (SDGs) on NGOs and roles with a filter (Week 2, step 1); internships with stipend, credit and length filters (Week 2, step 2); fellowships with stipend, length, cohort start and who-can-apply filters (Week 2, step 3); the FAQ, with a staff editor (Week 2, step 4); Contact Us, with a staff inbox (Week 2, step 5)
-- **Next:** the rest of Week 2 (the navigation links and a final check), then applying on the site instead of by email, and the newsletter endpoint
+- **Done:** foundations (Phase 0); identity and profiles (Phase 1); opportunities with posting, review, scam checks, saved roles and filters (Phase 2, steps 1 to 6); the NGO profile editor and the public NGO directory; UN goals (SDGs) on NGOs and roles with a filter (Week 2, step 1); internships with stipend, credit and length filters (Week 2, step 2); fellowships with stipend, length, cohort start and who-can-apply filters (Week 2, step 3); the FAQ, with a staff editor (Week 2, step 4); Contact Us, with a staff inbox (Week 2, step 5); Internships and Fellowships in the navbar, FAQ and Contact us in the footer (Week 2, step 6)
+- **Next:** applying on the site instead of by email, and the newsletter endpoint
 
 The full plan is in the [product plan](docs/PRODUCT_PLAN.md) and the [MVP spec](docs/MVP_SPEC.md), and everything built so far, week by week, is in the [progress log](docs/PROGRESS.md). Sample content that still needs replacing is listed there too.
 

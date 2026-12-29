@@ -1,5 +1,3 @@
-import { site } from './site.js'
-
 // Footer link groups. A "to" starting with "mailto:" is an email link, not a route.
 export const footerLinks = [
   {
@@ -7,6 +5,8 @@ export const footerLinks = [
     links: [
       { label: 'Home', to: '/' },
       { label: 'Jobs and volunteering', to: '/jobs' },
+      { label: 'Internships', to: '/internships' },
+      { label: 'Fellowships', to: '/fellowships' },
       { label: 'NGO directory', to: '/ngos' },
       { label: 'How it works', to: '/#how-it-works' },
       { label: 'For NGOs', to: '/#partners' },
@@ -16,7 +16,8 @@ export const footerLinks = [
     title: 'Company',
     links: [
       { label: 'About Us', to: '/about' },
-      { label: 'Contact', to: `mailto:${site.email}` },
+      { label: 'FAQ', to: '/faq' },
+      { label: 'Contact us', to: '/contact' },
     ],
   },
   {

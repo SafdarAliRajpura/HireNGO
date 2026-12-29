@@ -87,7 +87,7 @@ export default function Navbar() {
           animate={pill ? BAR.pill : BAR.flat}
           transition={motionTransition}
           data-theme={open ? 'dark' : undefined}
-          className="pointer-events-auto relative mx-auto flex items-center justify-between gap-4 px-4 text-fg sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:px-8"
+          className="pointer-events-auto relative mx-auto flex items-center justify-between gap-4 px-4 text-fg sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-3 lg:px-5 xl:gap-6 xl:px-8"
         >
           {/* The pill's surface fades in underneath the content. */}
           <motion.div
@@ -119,7 +119,7 @@ export default function Navbar() {
           <div className="relative hidden items-center gap-2 justify-self-end lg:flex xl:gap-3">
             <ThemeToggle />
             {actions.map((action) => (
-              <ButtonLink key={action.id} to={action.to} variant={action.variant}>
+              <ButtonLink key={action.id} to={action.to} variant={action.variant} className="lg:px-4 xl:px-6">
                 {action.label}
               </ButtonLink>
             ))}
