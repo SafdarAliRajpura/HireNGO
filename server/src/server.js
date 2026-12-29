@@ -7,7 +7,7 @@ import { connectDB } from './config/db.js'
 import { closeHttpServer, tuneHttpServer } from './config/httpServer.js'
 import { closeMonitoring, reportError } from './config/monitoring.js'
 import { readClientBuild } from './middleware/serveClient.js'
-import { emailDelivery } from './services/mailer.js'
+import { contactInbox, emailDelivery } from './services/mailer.js'
 import { startRoleExpiry } from './services/roleExpiry.js'
 import { moveInternshipCommitments } from './services/internshipBackfill.js'
 import { backfillSdgs } from './services/sdgBackfill.js'
@@ -24,6 +24,10 @@ const STORAGE_STATUS = {
   s3: 'Files: stored in the STORAGE_BUCKET bucket',
   memory: 'Files: kept in memory until the API restarts (set the STORAGE_* settings to store them)',
   off: 'File storage is off: set the STORAGE_* settings, or NGO logos and documents cannot be uploaded',
+}
+const CONTACT_STATUS = {
+  copied: 'Contact messages: saved for staff and copied to the CONTACT_INBOX address',
+  saved: 'Contact messages: saved for staff at /admin/contact (set CONTACT_INBOX to email the team a copy too)',
 }
 const CLIENT_DIST = fileURLToPath(new URL('../../client/dist', import.meta.url))
 
@@ -96,6 +100,7 @@ async function start() {
   const files = storageMode()
   if (files === 'off') console.warn(STORAGE_STATUS.off)
   else console.log(STORAGE_STATUS[files])
+  console.log(contactInbox() ? CONTACT_STATUS.copied : CONTACT_STATUS.saved)
 
   // Express 5 passes listen errors (such as a port already in use) to this callback.
   const server = app.listen(PORT, (error) => {

@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { DECIDING_STAFF_ROLES } from '../constants/accounts.js'
+import { listContactMessages, setContactStatus } from '../controllers/adminContact.controller.js'
 import { createFaq, listAdminFaqs, moveFaq, updateFaq } from '../controllers/adminFaqs.controller.js'
 import {
   approveVerification,
@@ -25,6 +26,7 @@ import {
   roleDecisionBody,
   roleReviewQueueQuery,
 } from '../validation/admin.schemas.js'
+import { contactQueueQuery, contactStatusBody } from '../validation/contact.schemas.js'
 import { faqChangesBody, moveFaqBody, newFaqBody } from '../validation/faqs.schemas.js'
 
 const router = Router()
@@ -53,5 +55,9 @@ router.get('/admin/faqs', ...staff, listAdminFaqs)
 router.post('/admin/faqs', ...staff, validate({ body: newFaqBody }), createFaq)
 router.patch('/admin/faqs/:id', ...staff, validate({ body: faqChangesBody }), updateFaq)
 router.post('/admin/faqs/:id/move', ...staff, validate({ body: moveFaqBody }), moveFaq)
+
+// Messages sent through the Contact Us form (Week 2). Any staff member may read and handle them.
+router.get('/admin/contact', ...staff, validate({ query: contactQueueQuery }), listContactMessages)
+router.patch('/admin/contact/:id', ...staff, validate({ body: contactStatusBody }), setContactStatus)
 
 export default router

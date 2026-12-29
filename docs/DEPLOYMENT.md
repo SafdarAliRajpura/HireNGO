@@ -83,6 +83,7 @@ Someone who signs up with Google has no account type yet, so they land on `/welc
    | `VITE_SENTRY_DSN` | The React project's DSN, or empty. It is built into the app, so changing it needs a new deploy |
    | `BREVO_API_KEY` | The key from step 3. Without it the demo sends no email |
    | `EMAIL_FROM` | The sender address you confirmed in step 3 |
+   | `CONTACT_INBOX` | The team's address for copies of Contact us messages, or empty to read them only at `/admin/contact` |
    | `STORAGE_ENDPOINT` | `https://` and the bucket's endpoint, from step 4 |
    | `STORAGE_REGION` | The region in that endpoint, such as `eu-central-003` |
    | `STORAGE_BUCKET` | The bucket's name |

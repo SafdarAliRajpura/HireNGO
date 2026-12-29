@@ -55,6 +55,14 @@ describe('Brevo', () => {
     expect(body.htmlContent).toBe('<p>Hi Asha</p>')
   })
 
+  it('sets the reply-to address when the email has one, so answers go to the sender', async () => {
+    const fetch = stubBrevo(201, { messageId: '<2@relay.example>' })
+    await sendWithBrevo({ ...EMAIL, replyTo: 'asha@example.org' }, SETTINGS)
+    expect(JSON.parse(fetch.mock.calls[0][1].body).replyTo).toEqual({ email: 'asha@example.org' })
+    await sendWithBrevo(EMAIL, SETTINGS)
+    expect(JSON.parse(fetch.mock.calls[1][1].body)).not.toHaveProperty('replyTo')
+  })
+
   it('says why Brevo refused, without the key', async () => {
     stubBrevo(401, { code: 'unauthorized', message: 'Key not found' })
 

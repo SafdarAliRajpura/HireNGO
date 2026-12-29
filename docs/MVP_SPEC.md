@@ -1126,6 +1126,28 @@ As built (Week 2, step 4): `GET /api/v1/faqs` is public, and any staff member ma
 - `{ slug }` (unique)
 - `{ audience, position }`
 
+### 7.18 contactMessages
+
+New in Week 2: what people send through Contact us (`/contact`), which staff read at `/admin/contact`.
+
+| Field | Type | Notes |
+| :-- | :-- | :-- |
+| name | string, 2 to 80 | Spaces tidied |
+| email | string | Lower case; where the reply goes |
+| topic | `general`, `roles`, `ngo`, `account`, `safety`, `partnership` or `feedback` | |
+| message | string, 20 to 3,000 | Plain text |
+| reference | string | The last six characters of the id in capitals, quoted in both emails |
+| status | `new` or `handled` | |
+| handledAt, handledBy | date, ObjectId | Set when a staff member marks it handled; cleared when it moves back |
+| createdAt | date | Deleted 12 months later |
+
+As built (Week 2, step 5): `POST /api/v1/contact` is public, with at most 5 messages an hour per IP address, and a hidden field that bots fill in gets a normal answer while nothing is saved or sent. The sender's confirmation repeats nothing they wrote, so the form cannot be used to send someone else text through HireNGO; the copy to `CONTACT_INBOX` replies to the sender. Any staff member can read the inbox and mark messages handled or new, each change saved in one transaction with its audit entry (`contact.handle` or `contact.reopen`).
+
+**Indexes:**
+- `{ createdAt }` (TTL, 365 days)
+- `{ status, createdAt }`
+- `{ status, handledAt: -1 }`
+
 ---
 
 ## 8. API
@@ -1345,6 +1367,8 @@ In development, files are stored on local disk behind the same endpoints.
 | GET, POST | `/admin/faqs` | Staff | Week 2: every question, or `{ audience, question, answer }` to add one |
 | PATCH | `/admin/faqs/:id` | Staff | Any of `audience`, `question`, `answer` and `visible` |
 | POST | `/admin/faqs/:id/move` | Staff | `{ direction }`: `up` or `down` |
+| GET | `/admin/contact` | Staff | Week 2: Contact us messages, `?status` (`new` or `handled`) and `page` |
+| PATCH | `/admin/contact/:id` | Staff | `{ status }`: `handled` or `new` |
 | GET | `/admin/reports` | Staff | `?status` and `severity` |
 | GET | `/admin/reports/:id` | Staff | With a preview of the target |
 | POST | `/admin/reports/:id/resolve` | Mod | `{ action, note }`, where action is `dismiss`, `remove`, `hide_message`, `warn`, `suspend_user` or `suspend_org` |

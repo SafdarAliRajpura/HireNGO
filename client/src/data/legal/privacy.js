@@ -3,7 +3,7 @@ import { site } from '../site.js'
 
 export const privacy = {
   title: 'Privacy Policy',
-  lastUpdated: '2026-12-16',
+  lastUpdated: '2026-12-29',
   intro:
     'This policy explains what personal information HireNGO collects, why we collect it and the choices you have. We collect only what we need to connect people with NGOs, and we never sell your data.',
   sections: [
@@ -19,6 +19,7 @@ export const privacy = {
         'profile details, such as your skills, experience, causes you care about and your CV',
         'NGO details, such as registration numbers, addresses and the roles you post',
         'usage details, such as the pages you visit, your device type and approximate location',
+        'messages you send us through the contact form: your name, email address, the topic and what you wrote',
       ],
     },
     {
@@ -50,6 +51,7 @@ export const privacy = {
       heading: 'Data retention',
       paragraphs: [
         'We keep your information for as long as your account is open and for a short period after that, so we can handle any questions or disputes. Some records, such as those needed for tax or legal reasons, may be kept longer.',
+        'Messages sent through the contact form are deleted automatically 12 months after they arrive.',
         'When we no longer need your information, we delete it or make it anonymous.',
       ],
     },

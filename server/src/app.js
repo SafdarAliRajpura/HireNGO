@@ -5,6 +5,7 @@ import helmet from 'helmet'
 import { AUTH_BASE_PATH } from './auth/auth.js'
 import { appUrl } from './config/appUrl.js'
 import { contentSecurityPolicy } from './config/contentSecurityPolicy.js'
+import { CONTACT_PER_HOUR } from './constants/contact.js'
 import errorHandler from './middleware/errorHandler.js'
 import forwardClientIp from './middleware/forwardClientIp.js'
 import notFound from './middleware/notFound.js'
@@ -16,12 +17,16 @@ import { serveClient } from './middleware/serveClient.js'
 import { storageOrigin } from './services/storage.js'
 import apiRouter from './routes/index.js'
 
+const HOUR_MS = 60 * 60 * 1000
+const CONTACT_LIMITED = 'You have already sent several messages in the last hour. Please try again later.'
+
 /**
  * Builds the Express app. auth is the sign-in service from createAuth(); without it the
  * sign-in endpoints answer 404 and signed-in routes 503. client is the React build from
- * readClientBuild(), served in production next to the API. Tests can also pass a small rate limit.
+ * readClientBuild(), served in production next to the API. Tests can also pass their own rate
+ * limits, for the whole API (rateLimit) and for the contact form (contactLimit).
  */
-export function createApp({ auth, client, rateLimit } = {}) {
+export function createApp({ auth, client, rateLimit, contactLimit } = {}) {
   const app = express()
   app.locals.auth = auth
   const siteUrl = appUrl()
@@ -51,6 +56,12 @@ export function createApp({ auth, client, rateLimit } = {}) {
 
   // Our own routes refuse changes from other sites before reading the body.
   app.use('/api', sameOrigin(siteUrl))
+  // The contact form takes a few messages an hour from one address. Only messages it accepts
+  // count, so someone fixing a mistake is never locked out.
+  app.post(
+    '/api/v1/contact',
+    apiRateLimit({ limit: CONTACT_PER_HOUR, windowMs: HOUR_MS, message: CONTACT_LIMITED, skipFailedRequests: true, ...contactLimit }),
+  )
   app.use(express.json({ limit: '1mb' }))
   app.use(rejectOperatorKeys)
   app.use('/api', apiRouter)

@@ -175,6 +175,13 @@ export const appAreas = [
         soon: soon(4, 'Roles held back by the scam checks, to approve or reject.'),
       },
       {
+        id: 'contact',
+        path: 'contact',
+        label: 'Messages',
+        icon: 'Inbox',
+        soon: soon(4, 'Messages sent through the Contact us page, to reply to and mark handled.'),
+      },
+      {
         id: 'reports',
         path: 'reports',
         label: 'Reports',

@@ -38,6 +38,8 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      - key: CONTACT_INBOX
+        sync: false
       # File storage on Backblaze B2 (docs/decisions/0004-file-storage.md). Values go in on the
       # service's Environment page.
       - key: STORAGE_ENDPOINT

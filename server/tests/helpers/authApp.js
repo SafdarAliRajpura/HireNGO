@@ -9,11 +9,11 @@ export const AUTH = '/api/v1/auth'
 
 /**
  * The app with sign-in, on the test database. Call it after useTestDatabase() has connected.
- * options go to createAuth (checkBreachedPasswords, say).
+ * options go to createAuth (checkBreachedPasswords, say), appOptions to createApp (contactLimit, say).
  */
-export function createAuthApp(options = {}) {
+export function createAuthApp(options = {}, appOptions = {}) {
   const auth = createAuth({ db: mongoose.connection.db, client: mongoose.connection.getClient(), ...options })
-  return createApp({ auth })
+  return createApp({ auth, ...appOptions })
 }
 
 /**

@@ -1,5 +1,3 @@
-import { site } from './site.js'
-
 // Copy for the FAQ page (/faq). The questions themselves come from GET /api/v1/faqs, and staff
 // write them at /admin/faq. Headings are { lead, emphasis }; the emphasis is in italics.
 
@@ -68,6 +66,6 @@ export const faqPage = {
     heading: { lead: 'Still', emphasis: 'stuck?' },
     body: 'Write to us with your question, and someone from the HireNGO team will get back to you.',
     action: 'Contact us',
-    to: `mailto:${site.email}`,
+    to: '/contact',
   },
 }

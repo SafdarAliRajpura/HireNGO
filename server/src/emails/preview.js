@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DEV_APP_URL as appUrl } from '../config/appUrl.js'
 import * as emails from '../auth/emails.js'
+import * as contact from './contact.js'
 import * as roleReview from './roleReview.js'
 import * as team from './team.js'
 import * as verification from './verification.js'
@@ -26,6 +27,14 @@ const sentBack = {
 const role = { _id: 'sample', title: 'Programme Coordinator', slug: 'programme-coordinator-seva-shiksha-trust', status: 'open' }
 const decided = (reasonCode, reason) => ({ ...role, review: { reasonCode, reason } })
 
+const contactMessage = {
+  name: 'Asha Rao',
+  email: 'talent@hirengo.example',
+  topic: 'roles',
+  reference: '3F9A2C',
+  message: 'I applied for the Programme Coordinator role last week.\n\nHow do I know the NGO has read my application?',
+}
+
 const samples = {
   'verify-email': emails.verifyEmail({ user, url: `${api}/verify-email?token=sample&callbackURL=%2Fverify-email`, appUrl }),
   'existing-account': emails.existingAccount({ user, appUrl }),
@@ -42,6 +51,8 @@ const samples = {
     appUrl,
   }),
   'role-removed': roleReview.roleRemoved({ user: owner, org, role: decided('unclear', 'This is not a real opening.'), appUrl }),
+  'contact-received': contact.contactReceived({ message: contactMessage, appUrl }),
+  'contact-copy': contact.contactCopy({ message: contactMessage, to: 'team@hirengo.example', appUrl }),
   'team-invite': team.teamInvite({
     invite: { email: 'ravi@example.org', role: 'recruiter', expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
     org,

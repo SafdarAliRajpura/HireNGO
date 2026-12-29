@@ -58,6 +58,7 @@ This repository is a MERN monorepo: a React single-page app in `client/` and an 
 - Internships at `/internships`, filtered by stipend, academic credit and length as well
 - Fellowships at `/fellowships`, with a short "What's a fellowship?" intro, filtered by stipend, length, cohort start and who can apply
 - An FAQ at `/faq` in three groups (general, job seekers and NGOs), with a search across all of them and a link to every question
+- Contact us at `/contact`: pick a topic, write a message and get a reference and a confirmation email
 - Sign up with email or Google, then four short onboarding steps: intent, causes, skills and availability
 - A profile editor with a live preview of what NGOs see, a completeness meter and a PDF CV
 - "Roles for you" on the home page, and saved roles at `/app/saved`
@@ -75,6 +76,7 @@ This repository is a MERN monorepo: a React single-page app in `client/` and an 
 - A verification queue with automatic checks, badges and send-backs with a reason, recorded in an audit log that can't be edited
 - Scam checks on every published role (fees, payment IDs, contact details, unusual pay) that send risky roles to a review queue instead of going live
 - An FAQ editor at `/admin/faq` to add, edit, reorder and hide the questions on the FAQ page, each change saved in the audit log
+- An inbox at `/admin/contact` for Contact us messages: reply by email and mark them handled, with a copy of each to the team's inbox
 
 **Under the hood**
 
@@ -301,6 +303,7 @@ Open `server/.env` and put your Atlas connection string in `MONGODB_URI`. The fi
 | `SENTRY_DSN` | Error tracking: the DSN of a Sentry Node.js project. Leave empty to keep it off | none |
 | `BREVO_API_KEY` | Sends email through [Brevo](https://www.brevo.com), together with `EMAIL_FROM`. Without both, development prints each email to the API log and production sends none | none |
 | `EMAIL_FROM` | The sender address for emails, added and verified in Brevo | none |
+| `CONTACT_INBOX` | The team's email address that gets a copy of every Contact us message, with replies going to the sender. Leave empty to read them only at `/admin/contact` | none |
 | `STORAGE_ENDPOINT`, `STORAGE_REGION`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | File storage for NGO logos and verification documents: a private [Backblaze B2](https://www.backblaze.com/cloud-storage) bucket, or any S3-compatible one ([decision 0004](docs/decisions/0004-file-storage.md)). Without all five, development keeps files in memory until the API restarts and production refuses uploads | none |
 | `DEMO_PASSWORD` | Password for the demo accounts that `npm run seed` creates, 10 to 128 characters. Leave empty to skip them | none |
 
@@ -433,8 +436,8 @@ Every web route and API endpoint, with parameters, example responses and error c
 
 ## Roadmap
 
-- **Done:** foundations (Phase 0); identity and profiles (Phase 1); opportunities with posting, review, scam checks, saved roles and filters (Phase 2, steps 1 to 6); the NGO profile editor and the public NGO directory; UN goals (SDGs) on NGOs and roles with a filter (Week 2, step 1); internships with stipend, credit and length filters (Week 2, step 2); fellowships with stipend, length, cohort start and who-can-apply filters (Week 2, step 3); the FAQ, with a staff editor (Week 2, step 4)
-- **Next:** the rest of Week 2 (Contact Us, then the navigation links and a final check), then applying on the site instead of by email, and the newsletter endpoint
+- **Done:** foundations (Phase 0); identity and profiles (Phase 1); opportunities with posting, review, scam checks, saved roles and filters (Phase 2, steps 1 to 6); the NGO profile editor and the public NGO directory; UN goals (SDGs) on NGOs and roles with a filter (Week 2, step 1); internships with stipend, credit and length filters (Week 2, step 2); fellowships with stipend, length, cohort start and who-can-apply filters (Week 2, step 3); the FAQ, with a staff editor (Week 2, step 4); Contact Us, with a staff inbox (Week 2, step 5)
+- **Next:** the rest of Week 2 (the navigation links and a final check), then applying on the site instead of by email, and the newsletter endpoint
 
 The full plan is in the [product plan](docs/PRODUCT_PLAN.md) and the [MVP spec](docs/MVP_SPEC.md), and everything built so far, week by week, is in the [progress log](docs/PROGRESS.md). Sample content that still needs replacing is listed there too.
 
